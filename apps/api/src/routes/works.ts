@@ -15,9 +15,11 @@ import {
   getFeed,
   getMasterWorks,
   getSimilarWorks,
+  listFavoriteWorks,
   listOwnWorks,
   readPhoto,
   removeWork,
+  setFavoriteWork,
   setLike,
 } from '../services/works';
 
@@ -42,6 +44,20 @@ export function workRoutes({ app, ctx, currentUser }: Api): void {
     await setLike(ctx, currentUser(req).id, req.params.id, false);
     return OK;
   });
+
+  app.get('/me/favorites/works', { schema: list }, (req) => listFavoriteWorks(ctx, currentUser(req).id));
+  app.put('/me/favorites/works/:id', { schema: { params: idParams, response: { 200: ok } } }, async (req) => {
+    await setFavoriteWork(ctx, currentUser(req).id, req.params.id, true);
+    return OK;
+  });
+  app.delete(
+    '/me/favorites/works/:id',
+    { schema: { params: idParams, response: { 200: ok } } },
+    async (req) => {
+      await setFavoriteWork(ctx, currentUser(req).id, req.params.id, false);
+      return OK;
+    },
+  );
 
   // One screen of the feed loads many pictures, so they do not count towards the request limit.
   app.get(

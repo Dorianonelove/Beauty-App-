@@ -63,7 +63,7 @@ it('adds a client who called, outside hours if needed, but never over a visit', 
   const m = await h.createMaster();
   const guest = (time: string) =>
     h.call('POST', '/master/bookings', m.token, {
-      serviceId: m.serviceId,
+      serviceIds: [m.serviceId],
       date: TUE,
       time,
       guestName: 'Марина',
@@ -103,7 +103,7 @@ it('erases a deleted client and cancels their future visits', async () => {
   await h.call('DELETE', '/me', client.token);
   expect((await h.call('GET', '/me', client.token)).status).toBe(401);
   const seen = (await h.call('GET', `/master/bookings/${body.id}`, m.token)).body;
-  expect(seen).toMatchObject({ status: 'cancelled_by_client', client: { name: 'Аккаунт удалён' } });
+  expect(seen).toMatchObject({ status: 'cancelled_by_client', client: { name: '' } });
   const again = await h.signIn('Катя', client.phone);
   expect(again.id).not.toBe(client.id);
 });
@@ -116,6 +116,6 @@ it('erases a deleted master and cancels their clients’ visits', async () => {
   expect((await h.call('GET', `/masters/${m.id}`)).status).toBe(404);
   expect((await h.call('GET', `/bookings/${body.id}`, client.token)).body).toMatchObject({
     status: 'cancelled_by_master',
-    master: { name: 'Профиль удалён', isAvailable: false },
+    master: { name: '', isAvailable: false },
   });
 });

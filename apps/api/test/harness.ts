@@ -8,6 +8,7 @@ import { type AppOptions, buildApp } from '../src/app';
 import type { Context } from '../src/context';
 import { createDb } from '../src/db';
 import { migrateToLatest } from '../src/db/migrate';
+import { privateStorage } from '../src/documents';
 import { diskStorage } from '../src/photos';
 
 const ADMIN_URL = process.env.TEST_DATABASE_URL ?? 'postgres://beauty:beauty@localhost:5432/postgres';
@@ -33,6 +34,7 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     db,
     now: () => now,
     photos: diskStorage(photoDir),
+    documents: privateStorage(path.join(photoDir, 'documents')),
     codeSecret: 'test-secret-test-secret-test-secret',
     sms: { sendLoginCode: async (phone, code) => void codes.set(phone, code) },
   };
@@ -43,6 +45,8 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     rateLimitMax: 100_000,
     ...options,
   });
+  // The tests live in their own city; the real ones from the migration stay closed.
+  await db.updateTable('cities').set({ is_active: false }).execute();
   const city = await db
     .insertInto('cities')
     .values({ name: 'Тест', timezone: ZONE, currency: 'RUB', is_active: true })
@@ -89,7 +93,9 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
       name: o.name ?? 'Алина Соколова',
       cityId: city.id,
       about: '',
-      district: 'Центр',
+      phone: null,
+      languages: ['me', 'ru'],
+      hotDiscount: false,
       address: 'Улица 1, квартира 2',
       location: null,
       kidsAllowed: false,
@@ -151,8 +157,17 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     signIn,
     createMaster,
     setNow: (at: Date | string) => void (now = new Date(at)),
-    book: (token: string, serviceId: string, startsAt: string, idempotencyKey: string = randomUUID()) =>
-      call('POST', '/bookings', token, { serviceId, startsAt, idempotencyKey }),
+    book: (
+      token: string,
+      service: string | string[],
+      startsAt: string,
+      idempotencyKey: string = randomUUID(),
+    ) =>
+      call('POST', '/bookings', token, {
+        serviceIds: [service].flat(),
+        startsAt,
+        idempotencyKey,
+      }),
     async close() {
       await app.close();
       await db.destroy();

@@ -10,6 +10,8 @@ const schema = z.object({
   WEB_ORIGINS: z.string().default('http://localhost:8081'),
   /** Folder for uploaded photos. It must survive restarts and be part of backups. */
   PHOTO_DIR: z.string().default('./data/photos'),
+  /** Folder for masters' diplomas and permits. Never served over HTTP; back it up encrypted. */
+  DOCUMENT_DIR: z.string().default('./data/documents'),
   /** Set to true only behind a reverse proxy, otherwise clients can fake their IP. */
   TRUST_PROXY: z.stringbool().default(false),
 });

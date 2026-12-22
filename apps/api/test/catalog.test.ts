@@ -53,12 +53,41 @@ it('sorts and pages', async () => {
 
 it('shows the nearest free time in the master’s city', async () => {
   const card = (await search('category=hair')).body.items[0];
-  expect(card.nextSlot).toEqual({ startsAt: at('2026-06-04', '10:00'), date: '2026-06-04', time: '10:00' });
+  expect(card.nextSlot).toEqual({
+    startsAt: at('2026-06-04', '10:00'),
+    date: '2026-06-04',
+    time: '10:00',
+    discountPercent: 0,
+  });
 });
 
-it('never exposes the address or coordinates', async () => {
-  const text = JSON.stringify([(await search('')).body, (await h.call('GET', `/masters/${nails.id}`)).body]);
-  expect(text).not.toMatch(/address|квартира|"lat"/);
+it('finds a service by its name in another language', async () => {
+  const terms = `&terms=${encodeURIComponent('Стрижка с укладкой')}`;
+  expect((await search('q=haircut')).names).toEqual([]);
+  expect((await search(`q=haircut${terms}`)).names).toEqual(['Дарья']);
+});
+
+it('names the service that fits the price range', async () => {
+  const { body } = await search('minPriceMinor=100000&maxPriceMinor=150000');
+  expect(body.items).toMatchObject([{ name: 'Дарья Ким', matchedService: { priceMinor: 120_000 } }]);
+  expect((await search('minPriceMinor=85000&maxPriceMinor=100000')).names).toEqual([]);
+  expect((await search('')).body.items[0].matchedService).toBeNull();
+});
+
+it('filters by the languages a master speaks', async () => {
+  await h.db
+    .updateTable('masters')
+    .set({ languages: ['me', 'de'] })
+    .where('id', '=', hair.id)
+    .execute();
+  expect((await search('languages=de')).names).toEqual(['Дарья']);
+  expect((await search('languages=de&languages=ru&sort=price')).names).toEqual(['Алина', 'Дарья']);
+  expect((await search('languages=xx')).error).toBe('validation');
+});
+
+it('shows where to come and how to call', async () => {
+  const { body } = await h.call('GET', `/masters/${nails.id}`);
+  expect(body).toMatchObject({ address: 'Улица 1, квартира 2', location: { lat: 55.79, lng: 49.12 } });
 });
 
 it('hides a blocked owner', async () => {

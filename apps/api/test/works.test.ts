@@ -54,14 +54,17 @@ it('refuses files that are not pictures and tags from another category', async (
 });
 
 it('hides photos of unchecked masters and photos stopped by moderation', async () => {
-  const m = await h.createMaster({ photos: [{ category: 'nails', tags: ['Педикюр'] }], publish: false });
-  expect((await feed(`&tag=${encodeURIComponent('Педикюр')}`)).body.items).toEqual([]);
+  const m = await h.createMaster({
+    photos: [{ category: 'massage', tags: ['Общий массаж'] }],
+    publish: false,
+  });
+  expect((await feed('&category=massage')).body.items).toEqual([]);
   await h.db.updateTable('masters').set({ status: 'published' }).where('id', '=', m.id).execute();
-  const { body } = await upload(m.token, { tags: ['Педикюр'] });
-  expect((await feed(`&tag=${encodeURIComponent('Педикюр')}`)).body.items).toHaveLength(2);
+  const { body } = await upload(m.token, { category: 'massage', tags: ['Общий массаж'] });
+  expect((await feed('&category=massage')).body.items).toHaveLength(2);
   const { id, photo } = body.items.find((w: any) => w.caption === 'Тонкий френч');
   await h.db.updateTable('works').set({ hidden_at: START }).where('id', '=', id).execute();
-  expect((await feed(`&tag=${encodeURIComponent('Педикюр')}`)).body.items).toHaveLength(1);
+  expect((await feed('&category=massage')).body.items).toHaveLength(1);
   expect((await file(photo.large)).statusCode).toBe(404);
   expect((await h.call('GET', `/works/${id}/similar`)).status).toBe(404);
 });
@@ -96,10 +99,22 @@ it('counts likes once per person and knows who liked', async () => {
   expect((await h.call('PUT', `/works/${id}/like`)).status).toBe(401);
 });
 
+it('keeps favourite works per person', async () => {
+  const m = await h.createMaster();
+  const { token } = await h.signIn();
+  const [work] = (await h.call('GET', `/masters/${m.id}/works`)).body.items;
+  await h.call('PUT', `/me/favorites/works/${work.id}`, token);
+  expect((await h.call('GET', '/me/favorites/works', token)).body.items).toMatchObject([
+    { id: work.id, saved: true },
+  ]);
+  await h.call('DELETE', `/me/favorites/works/${work.id}`, token);
+  expect((await h.call('GET', '/me/favorites/works', token)).body.items).toEqual([]);
+});
+
 it('finds who does the same: one work per master, the closest first', async () => {
   const hair = (...tags: string[]) => ({ category: 'hair' as const, tags });
   const original = await h.createMaster({ photos: [hair('Каре', 'Окрашивание')] });
-  const partly = await h.createMaster({ photos: [hair('Каре'), hair('Каре', 'Стрижка')] });
+  const partly = await h.createMaster({ photos: [hair('Каре'), hair('Каре', 'Укладка')] });
   const fully = await h.createMaster({ photos: [hair('Каре'), hair('Каре', 'Окрашивание')] });
   await h.createMaster({ photos: [hair('Локоны')] });
   const [work] = (await h.call('GET', `/masters/${original.id}/works`)).body.items;

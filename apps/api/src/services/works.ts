@@ -9,7 +9,7 @@ import { toLocalDate } from '../domain/time';
 import { AppError } from '../errors';
 import { type PhotoSize, processPhoto } from '../photos';
 import { lockCalendar } from './bookings';
-import { averageScore, findPublished, loadScores } from './catalog';
+import { averageScore, documentsInOrder, findPublished, loadScores } from './catalog';
 import { toPhoto } from './photo-links';
 
 export async function countPhotos(db: Db, masterId: string): Promise<number> {
@@ -25,26 +25,28 @@ export async function countPhotos(db: Db, masterId: string): Promise<number> {
 const allWorks = (db: Db) =>
   db
     .selectFrom('works as w')
-    .innerJoin('masters as m', 'm.id', 'w.master_id')
-    .innerJoin('cities as c', 'c.id', 'm.city_id')
-    .innerJoin('users as u', 'u.id', 'm.user_id')
+    .innerJoin('masters', 'masters.id', 'w.master_id')
+    .innerJoin('cities as c', 'c.id', 'masters.city_id')
+    .innerJoin('users as u', 'u.id', 'masters.user_id')
     .selectAll('w')
-    .select(['m.name', 'm.district', 'c.timezone', 'c.currency'])
+    .select(['masters.name', 'masters.address', 'c.timezone', 'c.currency'])
     .where('w.hidden_at', 'is', null);
 
 /** Photos of unchecked, hidden or blocked masters never reach clients. */
 const visibleWorks = (db: Db) =>
   allWorks(db)
-    .where('m.status', '=', 'published')
+    .where('masters.status', '=', 'published')
     .where('u.blocked_at', 'is', null)
-    .where('u.deleted_at', 'is', null);
+    .where('u.deleted_at', 'is', null)
+    .where(documentsInOrder);
 
 type WorkRow = Awaited<ReturnType<ReturnType<typeof allWorks>['execute']>>[number];
 
 async function toWorks(db: Db, rows: WorkRow[], viewerId: string | undefined): Promise<Work[]> {
   if (rows.length === 0) return [];
   const masterIds = [...new Set(rows.map((r) => r.master_id))];
-  const [scores, prices, likes] = await Promise.all([
+  const ids = rows.map((r) => r.id);
+  const [scores, prices, likes, favorites] = await Promise.all([
     loadScores(db, masterIds),
     db
       .selectFrom('services')
@@ -60,15 +62,20 @@ async function toWorks(db: Db, rows: WorkRow[], viewerId: string | undefined): P
         sql<number>`count(*)::int`.as('count'),
         sql<boolean>`coalesce(bool_or(user_id = ${viewerId ?? null}::uuid), false)`.as('liked'),
       ])
-      .where(
-        'work_id',
-        'in',
-        rows.map((r) => r.id),
-      )
+      .where('work_id', 'in', ids)
       .groupBy('work_id')
       .execute(),
+    viewerId
+      ? db
+          .selectFrom('work_favorites')
+          .select('work_id')
+          .where('user_id', '=', viewerId)
+          .where('work_id', 'in', ids)
+          .execute()
+      : [],
   ]);
   const priceOf = new Map(prices.map((p) => [p.master_id, p.price]));
+  const saved = new Set(favorites.map((f) => f.work_id));
   const likesOf = new Map(likes.map((l) => [l.work_id, l]));
   return rows.map((r) => ({
     id: r.id,
@@ -79,10 +86,11 @@ async function toWorks(db: Db, rows: WorkRow[], viewerId: string | undefined): P
     date: toLocalDate(r.created_at, r.timezone),
     likes: likesOf.get(r.id)?.count ?? 0,
     liked: likesOf.get(r.id)?.liked ?? false,
+    saved: saved.has(r.id),
     master: {
       id: r.master_id,
       name: r.name,
-      district: r.district,
+      address: r.address,
       rating: averageScore(scores.get(r.master_id)),
       priceFromMinor: priceOf.get(r.master_id) ?? null,
       currency: r.currency,
@@ -105,11 +113,11 @@ export async function getFeed(
   viewerId: string | undefined,
 ): Promise<FeedResponse> {
   let query = visibleWorks(ctx.db)
-    .where('m.city_id', '=', q.cityId)
+    .where('masters.city_id', '=', q.cityId)
     .orderBy('w.created_at', 'desc')
     .orderBy('w.id', 'desc')
     .limit(q.limit + 1);
-  if (q.tag) query = query.where(sql<boolean>`w.tags @> array[${q.tag}]::text[]`);
+  if (q.category) query = query.where('w.category', '=', q.category);
   if (q.cursor) {
     const { at, id } = decodeCursor(q.cursor);
     query = query.where(sql<boolean>`(w.created_at, w.id) < (${at}::timestamptz, ${id}::uuid)`);
@@ -132,15 +140,18 @@ export async function getMasterWorks(ctx: Context, ref: string, viewerId: string
 }
 
 /**
- * "Хочу так же": the chosen work first, then one work per master from the same city and category
+ * The chosen work first, then one work per master from the same city and category
  * that shares a tag, the closest match and the better rated master on top.
  */
 export async function getSimilarWorks(ctx: Context, workId: string, viewerId: string | undefined) {
   const { db } = ctx;
-  const original = await visibleWorks(db).select('m.city_id').where('w.id', '=', workId).executeTakeFirst();
+  const original = await visibleWorks(db)
+    .select('masters.city_id')
+    .where('w.id', '=', workId)
+    .executeTakeFirst();
   if (!original) throw new AppError('not_found');
   const candidates = await visibleWorks(db)
-    .where('m.city_id', '=', original.city_id)
+    .where('masters.city_id', '=', original.city_id)
     .where('w.category', '=', original.category)
     .where('w.master_id', '!=', original.master_id)
     .where(sql<boolean>`w.tags && ${original.tags}::text[]`)
@@ -177,6 +188,33 @@ export async function setLike(ctx: Context, userId: string, workId: string, on: 
   await ctx.db
     .insertInto('work_likes')
     .values({ work_id: workId, user_id: userId })
+    .onConflict((oc) => oc.doNothing())
+    .execute();
+}
+
+export async function listFavoriteWorks(ctx: Context, userId: string) {
+  const rows = await visibleWorks(ctx.db)
+    .innerJoin('work_favorites as f', 'f.work_id', 'w.id')
+    .where('f.user_id', '=', userId)
+    .orderBy('f.created_at', 'desc')
+    .execute();
+  return { items: await toWorks(ctx.db, rows, userId) };
+}
+
+export async function setFavoriteWork(ctx: Context, userId: string, workId: string, on: boolean) {
+  if (!on) {
+    await ctx.db
+      .deleteFrom('work_favorites')
+      .where('work_id', '=', workId)
+      .where('user_id', '=', userId)
+      .execute();
+    return;
+  }
+  const work = await visibleWorks(ctx.db).where('w.id', '=', workId).executeTakeFirst();
+  if (!work) throw new AppError('not_found');
+  await ctx.db
+    .insertInto('work_favorites')
+    .values({ work_id: workId, user_id: userId, created_at: ctx.now() })
     .onConflict((oc) => oc.doNothing())
     .execute();
 }

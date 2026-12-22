@@ -1,5 +1,6 @@
 import { buildApp } from './app';
 import { createDb } from './db';
+import { privateStorage } from './documents';
 import { loadEnv } from './env';
 import { diskStorage } from './photos';
 import { runMaintenance } from './services/maintenance';
@@ -11,6 +12,7 @@ const ctx = {
   db,
   sms: createSmsSender(env.NODE_ENV),
   photos: diskStorage(env.PHOTO_DIR),
+  documents: privateStorage(env.DOCUMENT_DIR),
   now: () => new Date(),
   codeSecret: env.CODE_SECRET,
 };

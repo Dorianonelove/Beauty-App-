@@ -5,6 +5,7 @@ import {
   type MasterSettingsBody,
   MIN_PHOTOS,
   type MyMaster,
+  needsDocuments,
   type ServiceBody,
   type WorkingInterval,
 } from '@beauty/contract';
@@ -59,6 +60,11 @@ export async function getMyMaster(ctx: Context, user: UserRow): Promise<MyMaster
     .execute();
   const hours = (await loadHours(ctx.db, [master.id])).get(master.id)!;
   const photoCount = await countPhotos(ctx.db, master.id);
+  const documents = await ctx.db
+    .selectFrom('master_documents')
+    .select('kind')
+    .where('master_id', '=', master.id)
+    .execute();
   return {
     photoCount,
     id: master.id,
@@ -67,7 +73,10 @@ export async function getMyMaster(ctx: Context, user: UserRow): Promise<MyMaster
     name: master.name,
     cityId: master.city_id,
     about: master.about,
-    district: master.district,
+    phone: master.contact_phone,
+    languages: master.languages,
+    hotDiscount: master.hot_discount,
+    documents: { status: master.documents_status, uploaded: documents.map((d) => d.kind) },
     address: master.address,
     location: master.lat !== null && master.lng !== null ? { lat: master.lat, lng: master.lng } : null,
     kidsAllowed: master.kids_allowed,
@@ -97,7 +106,9 @@ export async function saveMasterSettings(ctx: Context, user: UserRow, input: Mas
   const values = {
     name: input.name,
     about: input.about,
-    district: input.district,
+    contact_phone: input.phone,
+    languages: input.languages,
+    hot_discount: input.hotDiscount,
     address: input.address,
     lat: input.location?.lat ?? null,
     lng: input.location?.lng ?? null,
@@ -118,6 +129,10 @@ export async function submitForReview(ctx: Context, user: UserRow) {
   const mine = await getMyMaster(ctx, user);
   if (mine.services.length === 0 || mine.schedule.length === 0 || mine.photoCount < MIN_PHOTOS) {
     throw new AppError('profile_incomplete');
+  }
+  const { status } = mine.documents;
+  if (mine.services.some((s) => needsDocuments(s.category)) && (status === 'none' || status === 'rejected')) {
+    throw new AppError('documents_required');
   }
   const { numUpdatedRows } = await ctx.db
     .updateTable('masters')
