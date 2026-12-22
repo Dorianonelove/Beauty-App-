@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Belora",
+    "slug": "beauty-app",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "beautyapp",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": { "CFBundleDevelopmentRegion": "ru" }
+    },
+    "android": { "predictiveBackGestureEnabled": false },
+    "web": { "output": "single" },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-splash-screen", { "backgroundColor": "#7a2e5a" }],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Местоположение нужно, чтобы показать мастеров рядом с вами.",
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}

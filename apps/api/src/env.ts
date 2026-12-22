@@ -1,0 +1,20 @@
+import { z } from 'zod';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  DATABASE_URL: z.string().min(1),
+  PORT: z.coerce.number().default(3000),
+  /** Secret mixed into login code hashes. */
+  CODE_SECRET: z.string().min(32),
+  /** Comma-separated web origins allowed to call the API. */
+  WEB_ORIGINS: z.string().default('http://localhost:8081'),
+  /** Set to true only behind a reverse proxy, otherwise clients can fake their IP. */
+  TRUST_PROXY: z.stringbool().default(false),
+});
+export type Env = z.infer<typeof schema>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const parsed = schema.safeParse(source);
+  if (!parsed.success) throw new Error(`Invalid environment:\n${z.prettifyError(parsed.error)}`);
+  return parsed.data;
+}
