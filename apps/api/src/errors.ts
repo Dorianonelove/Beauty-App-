@@ -12,6 +12,8 @@ const STATUS: Record<ErrorCode, number> = {
   code_invalid: 422,
   code_expired: 422,
   profile_incomplete: 422,
+  photo_invalid: 422,
+  too_many_photos: 422,
   own_service: 422,
   slot_taken: 409,
   time_occupied: 409,

@@ -144,6 +144,22 @@ interface ReviewsTable {
   created_at: Date;
   hidden_at: Date | null;
 }
+interface WorksTable {
+  id: Generated<string>;
+  master_id: string;
+  photo_key: string;
+  width: number;
+  height: number;
+  category: CategoryCode;
+  tags: string[];
+  caption: string;
+  created_at: Date;
+  hidden_at: Date | null;
+}
+interface WorkLikesTable {
+  work_id: string;
+  user_id: string;
+}
 interface FavoritesTable {
   user_id: string;
   master_id: string;
@@ -166,6 +182,8 @@ export interface Database {
   visit_marks: VisitMarksTable;
   reviews: ReviewsTable;
   favorites: FavoritesTable;
+  works: WorksTable;
+  work_likes: WorkLikesTable;
 }
 
 export type UserRow = Selectable<UsersTable>;

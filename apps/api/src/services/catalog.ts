@@ -16,6 +16,7 @@ import type { ServiceRow } from '../db/types';
 import { addDays, toLocalDate } from '../domain/time';
 import { AppError } from '../errors';
 import { nextSlots } from './availability';
+import { loadCovers } from './photo-links';
 import { getSettings } from './settings';
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
@@ -86,7 +87,7 @@ interface Scores {
   punctuality: number;
 }
 
-async function loadScores(db: Db, masterIds: string[]): Promise<Map<string, Scores>> {
+export async function loadScores(db: Db, masterIds: string[]): Promise<Map<string, Scores>> {
   if (masterIds.length === 0) return new Map();
   const rows = await db
     .selectFrom('reviews')
@@ -104,6 +105,9 @@ async function loadScores(db: Db, masterIds: string[]): Promise<Map<string, Scor
   return new Map(rows.map((r) => [r.master_id, r]));
 }
 
+export const averageScore = (s: Scores | undefined) =>
+  s ? (s.quality + s.cleanliness + s.punctuality) / 3 : null;
+
 interface CardOptions {
   category?: CategoryCode | undefined;
   from?: Point | undefined;
@@ -117,8 +121,9 @@ async function buildCards(
 ): Promise<{ card: MasterCard; services: ServiceRow[] }[]> {
   const { db } = ctx;
   const ids = masters.map((m) => m.id);
-  const [services, scores, { rules }] = await Promise.all([
+  const [services, covers, scores, { rules }] = await Promise.all([
     loadServices(db, ids),
+    loadCovers(db, ids),
     loadScores(db, ids),
     getSettings(db),
   ]);
@@ -146,7 +151,7 @@ async function buildCards(
         name: m.name,
         categories: [...new Set(own.map((s) => s.category))],
         district: m.district,
-        rating: score ? (score.quality + score.cleanliness + score.punctuality) / 3 : null,
+        rating: averageScore(score),
         reviewCount: score?.count ?? 0,
         distanceKm: distanceKm(from, m),
         priceFromMinor: Math.min(...relevant.get(m.id)!.map((s) => s.price_minor)),
@@ -155,6 +160,7 @@ async function buildCards(
         parking: m.parking,
         sterileTools: m.sterile_tools,
         nextSlot: slots.get(m.id) ?? null,
+        cover: covers.get(m.id) ?? null,
       },
     };
   });

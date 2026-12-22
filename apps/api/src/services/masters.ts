@@ -1,11 +1,12 @@
 import { randomBytes } from 'node:crypto';
-import type {
-  blockBody,
-  MasterDay,
-  MasterSettingsBody,
-  MyMaster,
-  ServiceBody,
-  WorkingInterval,
+import {
+  type blockBody,
+  type MasterDay,
+  type MasterSettingsBody,
+  MIN_PHOTOS,
+  type MyMaster,
+  type ServiceBody,
+  type WorkingInterval,
 } from '@beauty/contract';
 import type { z } from 'zod';
 import type { Context } from '../context';
@@ -16,6 +17,7 @@ import { AppError } from '../errors';
 import { loadBusy, loadHours } from './availability';
 import { ACTIVE_STATUSES, lockCalendar, masterRows, toMasterBookings } from './bookings';
 import { toService } from './catalog';
+import { countPhotos } from './works';
 
 const TRANSLIT: Record<string, string> = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k',
@@ -56,7 +58,9 @@ export async function getMyMaster(ctx: Context, user: UserRow): Promise<MyMaster
     .orderBy('created_at')
     .execute();
   const hours = (await loadHours(ctx.db, [master.id])).get(master.id)!;
+  const photoCount = await countPhotos(ctx.db, master.id);
   return {
+    photoCount,
     id: master.id,
     slug: master.slug,
     status: master.status,
@@ -112,7 +116,9 @@ export async function saveMasterSettings(ctx: Context, user: UserRow, input: Mas
 
 export async function submitForReview(ctx: Context, user: UserRow) {
   const mine = await getMyMaster(ctx, user);
-  if (mine.services.length === 0 || mine.schedule.length === 0) throw new AppError('profile_incomplete');
+  if (mine.services.length === 0 || mine.schedule.length === 0 || mine.photoCount < MIN_PHOTOS) {
+    throw new AppError('profile_incomplete');
+  }
   const { numUpdatedRows } = await ctx.db
     .updateTable('masters')
     .set({ status: 'review' })

@@ -14,6 +14,7 @@ import { AppError } from './errors';
 import { clientRoutes } from './routes/client';
 import { masterRoutes } from './routes/master';
 import { publicRoutes } from './routes/public';
+import { workRoutes } from './routes/works';
 import { authenticate } from './services/auth';
 
 declare module 'fastify' {
@@ -104,6 +105,7 @@ export async function buildApp(ctx: Context, options: AppOptions) {
       publicRoutes(api);
       clientRoutes(api);
       masterRoutes(api);
+      workRoutes(api);
     },
     { prefix: '/v1' },
   );

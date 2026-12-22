@@ -47,6 +47,7 @@ export const myMaster = masterSettingsBody.extend({
   status: masterStatus,
   services: z.array(service),
   schedule: z.array(workingInterval),
+  photoCount: z.int(),
 });
 export type MyMaster = z.infer<typeof myMaster>;
 

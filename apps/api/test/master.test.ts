@@ -19,8 +19,11 @@ it('keeps an unchecked master out of the catalog and direct links', async () => 
 });
 
 it('does not send an empty profile for review', async () => {
-  const m = await h.createMaster({ services: [], publish: false });
-  expect((await h.call('POST', '/master/submit', m.token)).status).toBe(422);
+  for (const missing of [{ services: [] }, { schedule: [] }, { photos: [] }]) {
+    const m = await h.createMaster({ ...missing, publish: false });
+    expect((await h.call('POST', '/master/submit', m.token)).error).toBe('profile_incomplete');
+    expect((await h.call('GET', '/master', m.token)).body.status).toBe('draft');
+  }
 });
 
 it('shows a day with visits, closed time and free gaps', async () => {

@@ -23,6 +23,7 @@
     "luxon": "^3.7.2",
     "openapi-types": "^13.1.1",
     "pg": "^8.23.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

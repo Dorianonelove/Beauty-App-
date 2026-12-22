@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { categoryCode, localDate, minorUnits, slot } from './common';
+import { photo } from './works';
 
 export const service = z.object({
   id: z.uuid(),
@@ -30,6 +31,8 @@ export const masterCard = masterFeatures.extend({
   priceFromMinor: minorUnits,
   currency: z.string(),
   nextSlot: slot.nullable(),
+  /** The latest visible work. */
+  cover: photo.nullable(),
 });
 export type MasterCard = z.infer<typeof masterCard>;
 

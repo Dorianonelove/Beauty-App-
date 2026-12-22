@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import type { ServiceBody, WorkingInterval } from '@beauty/contract';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import type { CategoryCode, ServiceBody, WorkingInterval } from '@beauty/contract';
 import { sql } from 'kysely';
 import { type AppOptions, buildApp } from '../src/app';
 import type { Context } from '../src/context';
 import { createDb } from '../src/db';
 import { migrateToLatest } from '../src/db/migrate';
+import { diskStorage } from '../src/photos';
 
 const ADMIN_URL = process.env.TEST_DATABASE_URL ?? 'postgres://beauty:beauty@localhost:5432/postgres';
 
@@ -22,11 +26,13 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
   const db = createDb(url.toString());
   await migrateToLatest(db);
 
+  const photoDir = await mkdtemp(path.join(tmpdir(), 'photos-'));
   let now = START;
   const codes = new Map<string, string>();
   const ctx: Context = {
     db,
     now: () => now,
+    photos: diskStorage(photoDir),
     codeSecret: 'test-secret-test-secret-test-secret',
     sms: { sendLoginCode: async (phone, code) => void codes.set(phone, code) },
   };
@@ -73,6 +79,8 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     schedule?: WorkingInterval[];
     settings?: object;
     publish?: boolean;
+    /** Ready-made rows without files; the upload itself has its own test. */
+    photos?: { category: CategoryCode; tags: string[] }[];
   }
 
   async function createMaster(o: MasterOptions = {}) {
@@ -101,6 +109,23 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     }
     const everyDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, start: '10:00', end: '19:00' }));
     await call('PUT', '/master/schedule', user.token, { intervals: o.schedule ?? everyDay });
+    const created = await call('GET', '/master', user.token);
+    const photos =
+      o.photos ?? Array.from({ length: 3 }, () => ({ category: 'nails' as const, tags: ['Френч'] }));
+    for (const [i, photo] of photos.entries()) {
+      await db
+        .insertInto('works')
+        .values({
+          ...photo,
+          master_id: created.body.id,
+          photo_key: randomUUID(),
+          width: 100,
+          height: 100,
+          caption: '',
+          created_at: new Date(+START - i * 60_000),
+        })
+        .execute();
+    }
     await call('POST', '/master/submit', user.token);
     const { body } = await call('GET', '/master', user.token);
     if (o.publish ?? true) {
@@ -131,6 +156,7 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     async close() {
       await app.close();
       await db.destroy();
+      await rm(photoDir, { recursive: true });
       await sql.raw(`drop database ${name}`).execute(admin);
       await admin.destroy();
     },

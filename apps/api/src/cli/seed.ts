@@ -1,9 +1,11 @@
 /** Fills a development database with made-up masters. Never runs in production. */
 import { randomUUID } from 'node:crypto';
-import type { CategoryCode } from '@beauty/contract';
+import { type CategoryCode, WORK_TAGS } from '@beauty/contract';
+import sharp from 'sharp';
 import { createDb } from '../db';
 import { addDays, atTime, toLocalDate, weekdayOf } from '../domain/time';
 import { loadEnv } from '../env';
+import { diskStorage, processPhoto } from '../photos';
 import { makeSlug } from '../services/masters';
 
 const env = loadEnv();
@@ -51,6 +53,27 @@ const city = await db
   .values({ name: 'Казань', timezone: zone, currency: 'RUB', is_active: true })
   .returning('id')
   .executeTakeFirstOrThrow();
+
+const photos = diskStorage(env.PHOTO_DIR);
+const PALETTES = [
+  ['#e9a3b5', '#c2274d', '#fbe3ea'],
+  ['#8fb6c9', '#2c3e63', '#e8f3f7'],
+  ['#d8b4e0', '#5e2045', '#f5e9f8'],
+  ['#f0c08a', '#a8462f', '#fdf0df'],
+  ['#a5c3a7', '#3d6b45', '#edf5ed'],
+] as const;
+
+/** An abstract picture instead of somebody's real work. */
+function demoPicture(seed: number): Buffer {
+  const [back, main, light] = PALETTES[seed % PALETTES.length]!;
+  const petals = Array.from({ length: 5 + (seed % 4) }, (_, i, all = 5 + (seed % 4)) => {
+    const angle = (360 / all) * i + seed * 13;
+    return `<ellipse cx="500" cy="300" rx="${90 + (seed % 3) * 20}" ry="190" fill="${i % 2 ? main : light}" opacity="0.85" transform="rotate(${angle} 500 500)"/>`;
+  }).join('');
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000"><rect width="1000" height="1000" fill="${back}"/><circle cx="820" cy="180" r="260" fill="${light}" opacity="0.4"/>${petals}<circle cx="500" cy="500" r="80" fill="${back}"/></svg>`,
+  );
+}
 
 let phone = 70000000000;
 const addUser = async (name: string) =>
@@ -110,6 +133,29 @@ for (const [index, [name, category, price, district, features, lat, lng]] of MAS
         ]),
     )
     .execute();
+
+  for (const [i, tag] of WORK_TAGS[category].slice(0, 3).entries()) {
+    const key = randomUUID();
+    const png = await sharp(demoPicture(index * 3 + i))
+      .png()
+      .toBuffer();
+    const photo = await processPhoto(png);
+    await photos.save(key, 'large', photo.large);
+    await photos.save(key, 'small', photo.small);
+    await db
+      .insertInto('works')
+      .values({
+        master_id: masterId,
+        photo_key: key,
+        width: photo.width,
+        height: photo.height,
+        category,
+        tags: [tag],
+        caption: 'Рисунок вместо фото, чтобы проверить ленту.',
+        created_at: new Date(Date.now() - (i * MASTERS.length + index) * 3_600_000),
+      })
+      .execute();
+  }
 
   // Reviews need finished visits, so each one gets a visit in the past. Some upcoming days are busy.
   const service = services[0]!;

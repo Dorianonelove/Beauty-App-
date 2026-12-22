@@ -7,9 +7,10 @@ import { ACTIVE_STATUSES, logEvent } from './bookings';
  * but nothing in them points to a person any more.
  */
 export async function deleteAccount(ctx: Context, user: UserRow): Promise<void> {
-  await ctx.db.transaction().execute(async (tx) => {
+  const photoKeys = await ctx.db.transaction().execute(async (tx) => {
     const now = ctx.now();
     await tx.selectFrom('users').select('id').where('id', '=', user.id).forUpdate().execute();
+    const photoKeys: string[] = [];
     const master = await tx
       .selectFrom('masters')
       .select('id')
@@ -51,6 +52,12 @@ export async function deleteAccount(ctx: Context, user: UserRow): Promise<void> 
       await tx.deleteFrom('working_hours').where('master_id', '=', master.id).execute();
       await tx.deleteFrom('time_blocks').where('master_id', '=', master.id).execute();
       await tx.deleteFrom('favorites').where('master_id', '=', master.id).execute();
+      const works = await tx
+        .deleteFrom('works')
+        .where('master_id', '=', master.id)
+        .returning('photo_key')
+        .execute();
+      photoKeys.push(...works.map((w) => w.photo_key));
     }
     for (const { id } of cancelled) {
       await logEvent(tx, now, {
@@ -60,6 +67,7 @@ export async function deleteAccount(ctx: Context, user: UserRow): Promise<void> 
         details: { reason: 'account_deleted' },
       });
     }
+    await tx.deleteFrom('work_likes').where('user_id', '=', user.id).execute();
     await tx.deleteFrom('favorites').where('user_id', '=', user.id).execute();
     await tx.deleteFrom('sessions').where('user_id', '=', user.id).execute();
     if (user.phone) await tx.deleteFrom('login_codes').where('phone', '=', user.phone).execute();
@@ -68,5 +76,7 @@ export async function deleteAccount(ctx: Context, user: UserRow): Promise<void> 
       .set({ phone: null, name: null, deleted_at: now })
       .where('id', '=', user.id)
       .execute();
+    return photoKeys;
   });
+  await Promise.all(photoKeys.map((key) => ctx.photos.remove(key)));
 }

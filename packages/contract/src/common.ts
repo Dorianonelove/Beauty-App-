@@ -48,6 +48,8 @@ export const ERROR_CODES = [
   'review_exists',
   'time_occupied',
   'profile_incomplete',
+  'photo_invalid',
+  'too_many_photos',
 ] as const;
 export const errorCode = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCode>;
