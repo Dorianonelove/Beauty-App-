@@ -43,16 +43,16 @@ export const catalogQuery = z
     q: z.string().trim().max(80).optional(),
     /** Has free time today or tomorrow. */
     soon: flag,
-    maxDistanceKm: z.coerce.number().positive().max(100).optional(),
-    maxPriceMinor: z.coerce.number().int().positive().optional(),
+    maxDistanceKm: z.coerce.number<number>().positive().max(100).optional(),
+    maxPriceMinor: z.coerce.number<number>().int().positive().optional(),
     kidsAllowed: flag,
     parking: flag,
     sterileTools: flag,
-    lat: z.coerce.number().min(-90).max(90).optional(),
-    lng: z.coerce.number().min(-180).max(180).optional(),
+    lat: z.coerce.number<number>().min(-90).max(90).optional(),
+    lng: z.coerce.number<number>().min(-180).max(180).optional(),
     sort: z.enum(CATALOG_SORTS).default('rating'),
-    offset: z.coerce.number().int().min(0).default(0),
-    limit: z.coerce.number().int().min(1).max(50).default(20),
+    offset: z.coerce.number<number>().int().min(0).default(0),
+    limit: z.coerce.number<number>().int().min(1).max(50).default(20),
   })
   .refine((v) => (v.lat === undefined) === (v.lng === undefined), 'lat and lng go together')
   .refine(
@@ -86,8 +86,8 @@ export const review = z.object({
 });
 export type Review = z.infer<typeof review>;
 export const pageQuery = z.object({
-  offset: z.coerce.number().int().min(0).default(0),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  offset: z.coerce.number<number>().int().min(0).default(0),
+  limit: z.coerce.number<number>().int().min(1).max(50).default(20),
 });
 export const reviewsResponse = z.object({ total: z.int(), items: z.array(review) });
 

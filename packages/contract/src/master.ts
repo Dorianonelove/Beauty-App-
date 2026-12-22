@@ -64,6 +64,8 @@ export const blockBody = localRange.refine((v) => v.start < v.end, 'start must b
 export const dayQuery = z.object({ date: localDate.optional() });
 export const masterDay = z.object({
   today: localDate,
+  /** The clock in the master's city right now. */
+  now: localTime,
   date: localDate,
   isWorkingDay: z.boolean(),
   earnedMinor: minorUnits,

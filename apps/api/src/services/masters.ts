@@ -258,6 +258,7 @@ export async function getMasterDay(ctx: Context, user: UserRow, requested?: stri
   const free = subtract(working, now > day.start ? [...taken, passed] : taken);
   return {
     today,
+    now: toLocalTime(now, zone),
     date,
     isWorkingDay: working.length > 0,
     earnedMinor: rows.filter((r) => r.status !== 'no_show').reduce((sum, r) => sum + r.price_minor, 0),
