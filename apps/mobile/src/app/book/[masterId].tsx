@@ -1,8 +1,8 @@
-import type { ClientBooking, Slot } from '@beauty/contract';
+import { type ClientBooking, discounted } from '@beauty/contract';
 import { randomUUID } from 'expo-crypto';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { api, ApiError } from '@/api/client';
 import {
   useAvailability,
@@ -11,46 +11,67 @@ import {
   useCreateBooking,
   useMaster,
 } from '@/api/queries';
+import { Avatar, Place } from '@/features/MasterViews';
+import { ServiceList, useServiceNames } from '@/features/ServicePicker';
 import { SlotPicker } from '@/features/SlotPicker';
-import { capitalize, dayLabel, duration, money } from '@/lib/format';
+import { WaitButton } from '@/features/WaitButton';
+import { capitalize, useI18n } from '@/i18n';
 import { useSession } from '@/lib/session';
 import { Button } from '@/ui/controls';
 import { ActionError, Failure, Loading, Screen } from '@/ui/layout';
 import { Text } from '@/ui/Text';
-import { useColors } from '@/ui/theme';
+import { useToast } from '@/ui/Toast';
+
+const MAX_SERVICES = 10;
+
+type Params = {
+  masterId: string;
+  /** What to tick at the start: exact services joined by a comma, or the first one of a category. */
+  serviceId?: string;
+  category?: string;
+  startsAt?: string;
+  bookingId?: string;
+};
 
 /** One screen for a new booking and, with `bookingId`, for moving an existing one. */
 export default function BookScreen() {
-  const params = useLocalSearchParams<{ masterId: string; serviceId?: string; bookingId?: string }>();
+  const params = useLocalSearchParams<Params>();
   const router = useRouter();
   const { me } = useSession();
+  const { t, when, duration, money } = useI18n();
+  const toast = useToast();
+  const namesOf = useServiceNames();
   const master = useMaster(params.masterId);
   const bookings = useBookings();
   const moving = bookings.data?.items.find((b) => b.id === params.bookingId);
 
-  const [chosenService, setChosenService] = useState(params.serviceId);
-  const [slot, setSlot] = useState<Slot | null>(null);
-  const services = master.data?.services ?? [];
-  const service = services.find((s) => s.id === chosenService) ?? services[0];
+  const offered = master.data?.services ?? [];
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const asked = params.serviceId?.split(',') ?? [];
+  const suggested = offered.filter((s) => asked.includes(s.id));
+  if (suggested.length === 0) {
+    const first = offered.find((s) => s.category === params.category) ?? offered[0];
+    if (first) suggested.push(first);
+  }
+  const chosenIds = picked ?? suggested.map((s) => s.id);
+  const chosen = moving ? moving.services : offered.filter((s) => chosenIds.includes(s.id));
+  const serviceIds = chosen.map((s) => s.id);
+  const durationMin = chosen.reduce((sum, s) => sum + s.durationMin, 0);
 
   const availability = useAvailability(
-    params.bookingId
-      ? moving
-        ? `/masters/${params.masterId}/availability`
-        : null
-      : service
-        ? `/masters/${params.masterId}/availability`
-        : null,
-    moving
-      ? { serviceId: moving.serviceId, rescheduleBookingId: moving.id }
-      : service
-        ? { serviceId: service.id }
-        : {},
+    (params.bookingId ? moving : serviceIds.length) ? `/masters/${params.masterId}/availability` : null,
+    moving ? { rescheduleBookingId: moving.id } : { serviceIds },
   );
+  // Times of the previous set of services stay on the screen for a moment, but cannot be booked.
+  const counting = availability.isPlaceholderData || chosen.length === 0;
+  const [startsAt, setStartsAt] = useState<string | null>(params.startsAt ?? null);
+  const slot = counting
+    ? null
+    : (availability.data?.days.flatMap((d) => d.slots).find((s) => s.startsAt === startsAt) ?? null);
 
   const create = useCreateBooking();
-  const move = useCalendarMutation((startsAt: string) =>
-    api.post<ClientBooking>(`/bookings/${params.bookingId}/reschedule`, { startsAt }),
+  const move = useCalendarMutation((to: string) =>
+    api.post<ClientBooking>(`/bookings/${params.bookingId}/reschedule`, { startsAt: to }),
   );
   const action = params.bookingId ? move : create;
 
@@ -62,10 +83,16 @@ export default function BookScreen() {
   function submit() {
     if (!slot) return;
     const onError = (error: Error) => {
-      if (error instanceof ApiError && error.code === 'slot_taken') setSlot(null);
+      if (error instanceof ApiError && error.code === 'slot_taken') setStartsAt(null);
     };
     if (params.bookingId) {
-      move.mutate(slot.startsAt, { onError, onSuccess: () => router.dismissTo('/bookings') });
+      move.mutate(slot.startsAt, {
+        onError,
+        onSuccess: () => {
+          toast(t('Запись перенесена'));
+          router.dismissTo('/bookings');
+        },
+      });
       return;
     }
     if (!me?.name) {
@@ -73,11 +100,10 @@ export default function BookScreen() {
       router.push('/login');
       return;
     }
-    if (!service) return;
-    const choice = `${service.id}|${slot.startsAt}`;
+    const choice = `${serviceIds.join()}|${slot.startsAt}`;
     if (attempt.current?.choice !== choice) attempt.current = { choice, key: randomUUID() };
     create.mutate(
-      { serviceId: service.id, startsAt: slot.startsAt, idempotencyKey: attempt.current.key },
+      { serviceIds, startsAt: slot.startsAt, idempotencyKey: attempt.current.key },
       {
         onError,
         onSuccess: (booking) => router.replace({ pathname: '/booked/[id]', params: { id: booking.id } }),
@@ -96,7 +122,7 @@ export default function BookScreen() {
   );
 
   const failure = master.error ?? (params.bookingId ? bookings.error : null) ?? availability.error;
-  const title = params.bookingId ? 'Перенос записи' : 'Запись';
+  const title = t(params.bookingId ? 'Перенос записи' : 'Запись');
   if (!master.data || (params.bookingId && !moving)) {
     return (
       <Screen title={title}>
@@ -109,7 +135,9 @@ export default function BookScreen() {
     );
   }
 
-  const price = moving ?? service;
+  const currency = moving?.currency ?? master.data.currency;
+  const full = chosen.reduce((sum, s) => sum + s.priceMinor, 0);
+  const total = chosen.reduce((sum, s) => sum + discounted(s.priceMinor, slot?.discountPercent ?? 0), 0);
   return (
     <Screen
       title={title}
@@ -117,15 +145,25 @@ export default function BookScreen() {
         <>
           <ActionError error={action.error} />
           <View style={styles.total}>
-            <Text style={styles.fill}>
-              {slot && availability.data
-                ? `${capitalize(dayLabel(slot.date, availability.data.today))} в ${slot.time}`
-                : 'Выберите время'}
-            </Text>
-            {price ? <Text variant="heading">{money(price.priceMinor, price.currency)}</Text> : null}
+            <View style={styles.fill}>
+              <Text>
+                {chosen.length === 0
+                  ? t('Выберите услугу')
+                  : slot && availability.data
+                    ? capitalize(when(slot, availability.data.today))
+                    : t('Выберите время')}
+              </Text>
+              {durationMin ? <Text variant="small">{duration(durationMin)}</Text> : null}
+            </View>
+            {total < full ? (
+              <Text variant="small" style={{ textDecorationLine: 'line-through' }}>
+                {money(full, currency)}
+              </Text>
+            ) : null}
+            {chosen.length ? <Text variant="heading">{money(total, currency)}</Text> : null}
           </View>
           <Button
-            title={params.bookingId ? 'Перенести запись' : 'Записаться'}
+            title={t(params.bookingId ? 'Перенести' : 'Записаться')}
             disabled={!slot}
             loading={action.isPending}
             onPress={submit}
@@ -133,86 +171,58 @@ export default function BookScreen() {
         </>
       }
     >
-      <View>
-        <Text variant="strong">{master.data.name}</Text>
-        <Text variant="small">{master.data.district}</Text>
+      <View style={styles.total}>
+        <Avatar id={master.data.id} name={master.data.name} />
+        <View style={styles.fill}>
+          <Text variant="strong">{master.data.name}</Text>
+          <Place address={master.data.address} distanceKm={master.data.distanceKm} />
+        </View>
       </View>
       {moving ? (
-        <Text>
-          {moving.serviceTitle}, сейчас {dayLabel(moving.date, bookings.data?.today ?? moving.date)} в{' '}
-          {moving.time}
-        </Text>
+        <View>
+          <Text variant="strong">{namesOf(moving)}</Text>
+          <Text variant="small">{capitalize(when(moving, bookings.data!.today))}</Text>
+        </View>
       ) : (
         <View>
-          <Text variant="heading">Услуга</Text>
-          {services.map((s) => (
-            <ServiceOption
-              key={s.id}
-              title={s.title}
-              details={duration(s.durationMin)}
-              price={money(s.priceMinor, s.currency)}
-              selected={s.id === service?.id}
-              onPress={() => {
-                setChosenService(s.id);
-                setSlot(null);
-              }}
-            />
-          ))}
+          <Text variant="heading">{t('Услуги')}</Text>
+          <Text variant="small">{t('Можно выбрать несколько услуг')}</Text>
+          <ServiceList
+            services={offered}
+            selected={serviceIds}
+            onPress={(id) =>
+              setPicked(
+                serviceIds.includes(id)
+                  ? serviceIds.filter((x) => x !== id)
+                  : [...serviceIds, id].slice(0, MAX_SERVICES),
+              )
+            }
+          />
         </View>
       )}
-      {availability.data ? (
-        <SlotPicker availability={availability.data} selected={slot} onSelect={setSlot} />
+      {availability.data && chosen.length ? (
+        <SlotPicker
+          availability={availability.data}
+          selected={slot}
+          onSelect={(next) => setStartsAt(next?.startsAt ?? null)}
+          {...(moving
+            ? {}
+            : {
+                whenFull: (date) => (
+                  <WaitButton masterId={params.masterId} date={date} durationMin={durationMin} />
+                ),
+              })}
+        />
       ) : failure ? (
         <Failure error={failure} onRetry={() => void availability.refetch()} />
-      ) : (
+      ) : chosen.length ? (
         <Loading />
-      )}
+      ) : null}
     </Screen>
-  );
-}
-
-interface OptionProps {
-  title: string;
-  details: string;
-  price: string;
-  selected: boolean;
-  onPress: () => void;
-}
-function ServiceOption({ title, details, price, selected, onPress }: OptionProps) {
-  const colors = useColors();
-  return (
-    <Pressable
-      role="radio"
-      aria-checked={selected}
-      aria-label={`${title}, ${details}, ${price}`}
-      onPress={onPress}
-      style={[styles.option, { borderColor: colors.line }]}
-    >
-      <View
-        style={[
-          styles.radio,
-          { borderColor: selected ? colors.accent : colors.muted, borderWidth: selected ? 7 : 2 },
-        ]}
-      />
-      <View style={styles.fill}>
-        <Text variant="strong">{title}</Text>
-        <Text variant="small">{details}</Text>
-      </View>
-      <Text variant="strong">{price}</Text>
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   total: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 62,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-  },
-  radio: { width: 24, height: 24, borderRadius: 12 },
 });

@@ -1,4 +1,13 @@
 import type {
+  ChatResponse,
+  ChatSide,
+  ChatsResponse,
+  ComplaintBody,
+  HotResponse,
+  NewMessageBody,
+  ChatMessage,
+  WaitlistResponse,
+  CategoryCode,
   AppConfig,
   AvailabilityResponse,
   CatalogQuery,
@@ -68,8 +77,42 @@ export function useCatalog(query: CatalogQuery | null) {
   });
 }
 
-export const useMaster = (ref: string) =>
-  useQuery({ queryKey: keys.master(ref), queryFn: () => api.get<MasterProfile>(`/masters/${ref}`) });
+/** Everybody who fits the filters, for the map. */
+export const useMapMasters = (query: CatalogQuery | null) =>
+  useQuery({
+    queryKey: keys.catalog({ ...query, map: true }),
+    queryFn: () => api.get<CatalogResponse>('/masters', { ...query, limit: 500 }),
+    placeholderData: keepPreviousData,
+    enabled: query !== null,
+  });
+
+/** How many masters a filter would leave, for the button that closes it. */
+export const useMasterCount = (query: CatalogQuery | null) =>
+  useQuery({
+    queryKey: keys.catalog({ ...query, count: true }),
+    queryFn: () => api.get<CatalogResponse>('/masters', { ...query, limit: 1 }),
+    placeholderData: keepPreviousData,
+    enabled: query !== null,
+  }).data?.total;
+
+export const useHotOffers = (
+  cityId: string | undefined,
+  category: CategoryCode | null,
+  point: { lat: number; lng: number } | null,
+) =>
+  useQuery({
+    queryKey: ['calendar', 'hot', cityId, category, point],
+    queryFn: () => api.get<HotResponse>('/hot', { cityId, category: category ?? undefined, ...point }),
+    placeholderData: keepPreviousData,
+    enabled: cityId !== undefined,
+  });
+
+export const useMaster = (ref: string, enabled = true) =>
+  useQuery({
+    enabled,
+    queryKey: keys.master(ref),
+    queryFn: () => api.get<MasterProfile>(`/masters/${ref}`),
+  });
 
 export const useReviews = (ref: string) =>
   useInfiniteQuery({
@@ -86,13 +129,15 @@ export const useReviews = (ref: string) =>
 /** Free time goes stale quickly, so it is always asked for again when a screen opens. */
 export function useAvailability(
   path: string | null,
-  query: { serviceId?: string; rescheduleBookingId?: string },
+  query: { serviceIds?: string[]; rescheduleBookingId?: string },
 ) {
   return useQuery({
     queryKey: keys.availability(path ?? '', query),
     queryFn: () => api.get<AvailabilityResponse>(path!, query),
     enabled: path !== null,
     staleTime: 0,
+    // Adding a service keeps the days on the screen while the times are counted again.
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -133,7 +178,7 @@ export function useCalendarMutation<Input, Output>(mutationFn: (input: Input) =>
 }
 
 export const useCreateBooking = () =>
-  useCalendarMutation((body: { serviceId: string; startsAt: string; idempotencyKey: string }) =>
+  useCalendarMutation((body: { serviceIds: string[]; startsAt: string; idempotencyKey: string }) =>
     api.post<ClientBooking>('/bookings', body),
   );
 
@@ -151,10 +196,11 @@ export function useCreateReview(id: string) {
 
 /* ---------- Works ---------- */
 
-export const useFeed = (cityId: string | undefined, tag: string | undefined) =>
+export const useFeed = (cityId: string | undefined, category: CategoryCode | null) =>
   useInfiniteQuery({
-    queryKey: [...keys.works, 'feed', cityId, tag ?? ''],
-    queryFn: ({ pageParam }) => api.get<FeedResponse>('/feed', { cityId, tag, cursor: pageParam }),
+    queryKey: [...keys.works, 'feed', cityId, category],
+    queryFn: ({ pageParam }) =>
+      api.get<FeedResponse>('/feed', { cityId, category: category ?? undefined, cursor: pageParam }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
@@ -182,6 +228,24 @@ export function useToggleLike() {
   });
 }
 
+export function useFavoriteWorks() {
+  const { me } = useSession();
+  return useQuery({
+    queryKey: [...keys.works, 'favorites'],
+    queryFn: () => api.get<{ items: Work[] }>('/me/favorites/works'),
+    enabled: me !== null,
+  });
+}
+
+export function useToggleFavoriteWork() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, on }: { id: string; on: boolean }) =>
+      on ? api.put(`/me/favorites/works/${id}`) : api.delete(`/me/favorites/works/${id}`),
+    onSettled: () => client.invalidateQueries({ queryKey: keys.works }),
+  });
+}
+
 export const useOwnWorks = () =>
   useQuery({
     queryKey: [...keys.works, 'own'],
@@ -202,6 +266,82 @@ export function useSaveWorks<Input>(mutationFn: (input: Input) => Promise<{ item
     },
   });
 }
+
+/* ---------- Waitlist ---------- */
+
+export function useWaitlist() {
+  const { me } = useSession();
+  return useQuery({
+    queryKey: ['calendar', 'waitlist'],
+    queryFn: () => api.get<WaitlistResponse>('/me/waitlist'),
+    enabled: me !== null,
+  });
+}
+
+export const useToggleWait = () =>
+  useCalendarMutation(
+    ({ masterId, date, durationMin }: { masterId: string; date: string; durationMin: number | null }) => {
+      const path = `/masters/${masterId}/waitlist/${date}`;
+      return durationMin === null ? api.delete(path) : api.put(path, { durationMin });
+    },
+  );
+
+/* ---------- Chat ---------- */
+
+const chatRoot = (side: ChatSide) => (side === 'client' ? '/chats' : '/master/chats');
+
+export function useChats(side: ChatSide) {
+  const { me } = useSession();
+  return useQuery({
+    queryKey: ['chats', side],
+    queryFn: () => api.get<ChatsResponse>(chatRoot(side)),
+    enabled: me !== null && (side === 'client' || me.isMaster),
+    refetchInterval: 30_000,
+  });
+}
+export const useUnread = (side: ChatSide): number =>
+  useChats(side).data?.items.reduce((sum, c) => sum + c.unread, 0) ?? 0;
+
+const chatKey = (side: ChatSide, peerId: string) => ['chats', side, peerId] as const;
+
+/** The first page is the newest one; each next page goes further into the past. */
+export const useChat = (side: ChatSide, peerId: string, enabled: boolean) =>
+  useInfiniteQuery({
+    queryKey: chatKey(side, peerId),
+    queryFn: ({ pageParam }) => api.get<ChatResponse>(`${chatRoot(side)}/${peerId}`, { before: pageParam }),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (last) => (last.hasOlder ? last.messages[0]?.id : undefined),
+    enabled,
+    // Until there are push notifications, an open conversation asks for new messages itself.
+    refetchInterval: 5_000,
+  });
+
+export function useSendMessage(side: ChatSide, peerId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: NewMessageBody) => api.post<ChatMessage>(`${chatRoot(side)}/${peerId}/messages`, body),
+    onSettled: () => client.invalidateQueries({ queryKey: ['chats', side] }),
+  });
+}
+
+export function useMarkRead(side: ChatSide, peerId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (upTo: number) => api.post(`${chatRoot(side)}/${peerId}/read`, { upTo }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['chats', side], exact: true }),
+  });
+}
+
+export function useBlockChat(side: ChatSide, peerId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (blocked: boolean) => api.post(`${chatRoot(side)}/${peerId}/block`, { blocked }),
+    onSuccess: () => client.invalidateQueries({ queryKey: chatKey(side, peerId) }),
+  });
+}
+
+export const useComplain = () =>
+  useMutation({ mutationFn: (body: ComplaintBody) => api.post('/complaints', body) });
 
 /* ---------- Master's cabinet ---------- */
 

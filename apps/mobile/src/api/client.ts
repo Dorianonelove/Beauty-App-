@@ -27,11 +27,13 @@ export function setSessionLostHandler(handler: () => void): void {
   onSessionLost = handler;
 }
 
-type Query = Record<string, string | number | boolean | undefined>;
+type Query = Record<string, string | number | boolean | readonly string[] | undefined>;
 
 export function queryString(query: Query): string {
   const pairs = Object.entries(query).flatMap(([key, value]) =>
-    value === undefined || value === '' ? [] : `${key}=${encodeURIComponent(String(value))}`,
+    value === undefined || value === ''
+      ? []
+      : [value].flat().map((v) => `${key}=${encodeURIComponent(String(v))}`),
   );
   return pairs.length ? `?${pairs.join('&')}` : '';
 }

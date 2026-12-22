@@ -1,9 +1,11 @@
-import type { Photo as PhotoData, Work } from '@beauty/contract';
+import { CATEGORY_NAMES, type Photo as PhotoData, type Work } from '@beauty/contract';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { photoUrl } from '@/api/client';
-import { useToggleLike } from '@/api/queries';
+import { useToggleFavoriteWork, useToggleLike } from '@/api/queries';
+import { useI18n } from '@/i18n';
+import { useSavedNote } from '@/lib/saved-note';
 import { useSession } from '@/lib/session';
 import { Button } from '@/ui/controls';
 import { Icon } from '@/ui/Icon';
@@ -16,12 +18,12 @@ interface PhotoProps {
   label: string;
   size?: 'large' | 'small';
   /** A square of this side; without it the photo takes the full width in its own proportions. */
-  side?: number;
+  side?: number | '100%';
 }
 export function Photo({ photo, label, size = 'large', side }: PhotoProps) {
   const colors = useColors();
   // Very tall photos are cropped, so one work never takes several screens of the feed.
-  const aspectRatio = Math.max(photo.width / photo.height, 0.75);
+  const aspectRatio = side ? 1 : Math.max(photo.width / photo.height, 0.75);
   return (
     <Image
       source={photoUrl(photo[size])}
@@ -29,14 +31,20 @@ export function Photo({ photo, label, size = 'large', side }: PhotoProps) {
       alt={label}
       contentFit="cover"
       transition={150}
-      style={[
-        { backgroundColor: colors.soft },
-        side
-          ? { width: side, height: side, borderRadius: side * 0.22 }
-          : { width: '100%', aspectRatio, borderRadius: 24 },
-      ]}
+      style={{
+        backgroundColor: colors.soft,
+        width: side ?? '100%',
+        aspectRatio,
+        borderRadius: typeof side === 'number' ? side * 0.22 : 24,
+      }}
     />
   );
+}
+
+/** What is in the picture, in the reader's language. */
+export function useWorkTitle() {
+  const { tr } = useI18n();
+  return (work: Pick<Work, 'tags'>) => work.tags.map(tr).join(', ');
 }
 
 export function LikeButton({ work }: { work: Work }) {
@@ -50,7 +58,7 @@ export function LikeButton({ work }: { work: Work }) {
   return (
     <Pressable
       role="button"
-      aria-label={`Нравится, ${likes}`}
+      aria-label={`♥ ${likes}`}
       aria-pressed={liked}
       accessibilityState={{ selected: liked }}
       onPress={() => (me ? toggle.mutate({ id: work.id, on: !liked }) : router.push('/login'))}
@@ -62,9 +70,44 @@ export function LikeButton({ work }: { work: Work }) {
   );
 }
 
-export function WorkPost({ work, showMaster }: { work: Work; showMaster: boolean }) {
+export function useSaveWork(work: Pick<Work, 'id' | 'saved'>) {
+  const router = useRouter();
+  const { me } = useSession();
+  const note = useSavedNote();
+  const toggle = useToggleFavoriteWork();
+  const saved = toggle.isPending ? toggle.variables.on : work.saved;
+  return {
+    saved,
+    onPress: () => {
+      if (!me) return router.push('/login');
+      toggle.mutate({ id: work.id, on: !saved }, { onSuccess: () => note(!saved) });
+    },
+  };
+}
+
+/** Books the service category shown in the picture. */
+export function useBookWork() {
+  const router = useRouter();
+  return (work: Work) =>
+    router.push({
+      pathname: '/book/[masterId]',
+      params: { masterId: work.master.id, category: work.category },
+    });
+}
+
+interface PostProps {
+  work: Work;
+  showMaster: boolean;
+  /** On the page of the work itself the picture leads nowhere. */
+  linked?: boolean;
+}
+export function WorkPost({ work, showMaster, linked = true }: PostProps) {
   const router = useRouter();
   const colors = useColors();
+  const { t } = useI18n();
+  const book = useBookWork();
+  const save = useSaveWork(work);
+  const title = useWorkTitle()(work);
   const { master } = work;
   return (
     <View style={[styles.post, { borderColor: colors.line }]}>
@@ -77,33 +120,37 @@ export function WorkPost({ work, showMaster }: { work: Work; showMaster: boolean
           <Avatar id={master.id} name={master.name} size={44} />
           <View style={styles.fill}>
             <Text variant="strong">{master.name}</Text>
-            <Text variant="small">{master.district}</Text>
+            <Text variant="small">{t(CATEGORY_NAMES[work.category])}</Text>
           </View>
           <Rating rating={master.rating} />
         </Pressable>
       ) : null}
-      <Photo photo={work.photo} label={`${work.tags.join(', ')}, работа мастера ${master.name}`} />
+      <Pressable
+        role="link"
+        disabled={!linked}
+        onPress={() => router.push({ pathname: '/work/[id]', params: { id: work.id } })}
+      >
+        <Photo photo={work.photo} label={`${title}, ${master.name}`} />
+      </Pressable>
       <View style={styles.row}>
         <View style={styles.fill}>
-          <Text variant="strong">{work.tags.join(', ')}</Text>
+          <Text variant="strong">{title}</Text>
           {work.caption ? <Text>{work.caption}</Text> : null}
         </View>
         <LikeButton work={work} />
       </View>
       <View style={styles.row}>
         <View style={styles.fill}>
-          <Button
-            title="Записаться"
-            compact
-            onPress={() => router.push({ pathname: '/book/[masterId]', params: { masterId: master.id } })}
-          />
+          <Button title={t('Записаться')} compact onPress={() => book(work)} />
         </View>
         <View style={styles.fill}>
           <Button
-            title="Хочу так же"
+            title={t('Избранное')}
+            icon="bookmark"
+            pressed={save.saved}
             compact
             kind="secondary"
-            onPress={() => router.push({ pathname: '/similar/[id]', params: { id: work.id } })}
+            onPress={save.onPress}
           />
         </View>
       </View>

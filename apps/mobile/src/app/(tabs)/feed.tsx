@@ -1,28 +1,35 @@
-import { WORK_TAGS } from '@beauty/contract';
+import { CATEGORY_CODES, CATEGORY_NAMES, type CategoryCode } from '@beauty/contract';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConfig, useFeed } from '@/api/queries';
 import { WorkPost } from '@/features/WorkViews';
-import { Chip } from '@/ui/controls';
-import { Box, Failure, Loading } from '@/ui/layout';
+import { useI18n } from '@/i18n';
+import { Chip, IconButton } from '@/ui/controls';
+import { Box, Chips, Failure, Loading } from '@/ui/layout';
 import { Text } from '@/ui/Text';
 
-const TAGS = Object.values(WORK_TAGS).flat();
+/** The rest open with a button, so that photos are not pushed off the first screen. */
+const MAIN: readonly CategoryCode[] = ['nails', 'lashes', 'brows', 'hair', 'makeup', 'skin'];
 
 export default function FeedScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { t } = useI18n();
   const config = useConfig();
   const cityId = config.data?.cities[0]?.id;
-  const [tag, setTag] = useState<string>();
-  const feed = useFeed(cityId, tag);
+  const [category, setCategory] = useState<CategoryCode | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const feed = useFeed(cityId, category);
   const error = config.error ?? feed.error;
+  const others = CATEGORY_CODES.filter((c) => !MAIN.includes(c) && (showAll || c === category));
 
   const empty = error ? (
     <Failure error={error} onRetry={() => void (config.error ? config.refetch() : feed.refetch())} />
   ) : feed.isSuccess || (config.isSuccess && !cityId) ? (
     <Box>
-      <Text>{tag ? 'С такой работой пока никого нет.' : 'Здесь появятся работы мастеров.'}</Text>
+      <Text>{t('Фото работ пока нет.')}</Text>
     </Box>
   ) : (
     <Loading />
@@ -34,23 +41,35 @@ export default function FeedScreen() {
       renderItem={({ item }) => <WorkPost work={item} showMaster />}
       ListHeaderComponent={
         <View style={{ gap: 16, paddingBottom: 20 }}>
-          <Text variant="title">Лента работ</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginHorizontal: -16 }}
-            contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}
-          >
-            <Chip title="Все" selected={!tag} onPress={() => setTag(undefined)} />
-            {TAGS.map((t) => (
+          <View style={{ flexDirection: 'row' }}>
+            <View style={{ flex: 1 }}>
+              <Text variant="title">{t('Лента работ')}</Text>
+              <Text variant="small">{t('Свежие работы мастеров вашего города')}</Text>
+            </View>
+            <IconButton
+              icon="bookmark"
+              color="accent"
+              label={t('Избранное')}
+              onPress={() => router.push('/favorites')}
+            />
+          </View>
+          <Chips>
+            <Chip title={t('Все')} selected={!category} onPress={() => setCategory(null)} />
+            {[...MAIN, ...others].map((c) => (
               <Chip
-                key={t}
-                title={t}
-                selected={tag === t}
-                onPress={() => setTag(tag === t ? undefined : t)}
+                key={c}
+                title={t(CATEGORY_NAMES[c])}
+                selected={category === c}
+                onPress={() => setCategory(c)}
               />
             ))}
-          </ScrollView>
+            <Chip
+              title={t('Все категории')}
+              trailing={showAll ? 'up' : 'down'}
+              selected={false}
+              onPress={() => setShowAll(!showAll)}
+            />
+          </Chips>
         </View>
       }
       ListEmptyComponent={empty}

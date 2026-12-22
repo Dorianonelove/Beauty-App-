@@ -1,14 +1,18 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useCreateReview } from '@/api/queries';
+import { useI18n } from '@/i18n';
 import { Button, Chip, Field, StarPicker } from '@/ui/controls';
-import { ActionError, Screen, useGoBack } from '@/ui/layout';
+import { ActionError, Chips, Screen, useGoBack } from '@/ui/layout';
 import { Text } from '@/ui/Text';
+import { useToast } from '@/ui/Toast';
 
 export default function ReviewScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack();
+  const { t } = useI18n();
+  const toast = useToast();
   const [quality, setQuality] = useState(0);
   const [cleanliness, setCleanliness] = useState(0);
   const [punctuality, setPunctuality] = useState(0);
@@ -17,18 +21,23 @@ export default function ReviewScreen() {
   const send = useCreateReview(id);
   return (
     <Screen
-      title="Как прошёл визит?"
+      title={t('Как прошёл визит?')}
       footer={
         <>
           <ActionError error={send.error} />
           <Button
-            title="Отправить отзыв"
+            title={t('Отправить отзыв')}
             disabled={!quality || !cleanliness || !punctuality}
             loading={send.isPending}
             onPress={() =>
               send.mutate(
                 { quality, cleanliness, punctuality, priceMatched, text: text.trim() },
-                { onSuccess: goBack },
+                {
+                  onSuccess: () => {
+                    toast(t('Спасибо за отзыв!'));
+                    goBack();
+                  },
+                },
               )
             }
           />
@@ -36,27 +45,26 @@ export default function ReviewScreen() {
       }
     >
       <View>
-        <StarPicker label="Качество" value={quality} onChange={setQuality} />
-        <StarPicker label="Чистота" value={cleanliness} onChange={setCleanliness} />
-        <StarPicker label="Пунктуальность" value={punctuality} onChange={setPunctuality} />
+        <StarPicker label={t('Качество')} value={quality} onChange={setQuality} />
+        <StarPicker label={t('Чистота')} value={cleanliness} onChange={setCleanliness} />
+        <StarPicker label={t('Пунктуальность')} value={punctuality} onChange={setPunctuality} />
       </View>
       <View style={{ gap: 10 }}>
-        <Text variant="strong">Цена совпала с указанной?</Text>
-        <View style={styles.row}>
-          <Chip title="Да" selected={priceMatched === true} onPress={() => setPriceMatched(true)} />
-          <Chip title="Нет" selected={priceMatched === false} onPress={() => setPriceMatched(false)} />
-        </View>
+        <Text variant="strong">{t('Цена совпала с указанной?')}</Text>
+        <Chips>
+          <Chip title={t('Да')} selected={priceMatched === true} onPress={() => setPriceMatched(true)} />
+          <Chip title={t('Нет')} selected={priceMatched === false} onPress={() => setPriceMatched(false)} />
+        </Chips>
       </View>
       <Field
-        label="Комментарий, если хочется"
+        label={t('Комментарий')}
+        placeholder={t('Что понравилось или что исправить')}
         value={text}
         onChangeText={setText}
         multiline
         maxLength={1000}
-        hint="Отзыв увидят все. Мастер не может его удалить."
+        hint={t('Отзыв увидят все. Мастер не может его удалить.')}
       />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ row: { flexDirection: 'row', gap: 10 } });

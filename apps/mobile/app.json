@@ -8,26 +8,65 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "infoPlist": { "CFBundleDevelopmentRegion": "ru" }
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
-    "android": { "predictiveBackGestureEnabled": false },
-    "web": { "output": "single" },
+    "android": {
+      "predictiveBackGestureEnabled": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-foreground.png",
+        "backgroundColor": "#7a2e5a"
+      },
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "web": {
+      "output": "single"
+    },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-image-picker",
-        { "photosPermission": "Доступ к фото нужен, чтобы добавить работы в ваш профиль." }
+        {
+          "photosPermission": "Belora needs your photos so you can add works to your profile.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ],
-      ["expo-splash-screen", { "backgroundColor": "#7a2e5a" }],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#7a2e5a",
+          "image": "./assets/icon-foreground.png",
+          "imageWidth": 240
+        }
+      ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Местоположение нужно, чтобы показать мастеров рядом с вами.",
-          "isAndroidBackgroundLocationEnabled": false
+          "locationWhenInUsePermission": "Your location shows masters near you, and marks your workplace if you are a master.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
         }
       ]
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    },
+    "icon": "./assets/icon.png",
+    "locales": {
+      "ru": "./locales/ru.json",
+      "uk": "./locales/uk.json",
+      "sr-Latn": "./locales/sr-Latn.json"
+    }
   }
 }

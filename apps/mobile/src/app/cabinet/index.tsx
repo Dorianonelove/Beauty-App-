@@ -2,6 +2,7 @@ import {
   type MasterBooking,
   type MasterDay,
   MIN_PHOTOS,
+  needsDocuments,
   type MyMaster,
   type VisitOutcome,
 } from '@beauty/contract';
@@ -15,30 +16,36 @@ import {
   useMyMaster,
   usePendingRequests,
   useSaveMaster,
+  useUnread,
 } from '@/api/queries';
+import { DocumentsBox } from '@/features/DocumentsBox';
+import { call } from '@/features/ContactButtons';
+import { Avatar, Rating } from '@/features/MasterViews';
+import { useServiceNames } from '@/features/ServicePicker';
 import { DayButton } from '@/features/SlotPicker';
-import { addDays, capitalize, dayLabel, decimal, fullDate, money, plural } from '@/lib/format';
+import { addDays, capitalize, type Message, useI18n } from '@/i18n';
 import { minutes, timeOptions } from '@/lib/schedule';
 import { useSession } from '@/lib/session';
-import { Button, Chip, LinkButton } from '@/ui/controls';
-import { ActionError, Box, Failure, Loading, Screen, Sheet, Tag } from '@/ui/layout';
+import { Button, Chip, IconButton, LinkButton, MenuRow } from '@/ui/controls';
+import { ActionError, Box, Chips, Failure, Loading, Screen, Sheet, Tag } from '@/ui/layout';
 import { Text } from '@/ui/Text';
 import { useColors } from '@/ui/theme';
 
 export default function CabinetScreen() {
   const router = useRouter();
   const { me } = useSession();
+  const { t } = useI18n();
   const master = useMyMaster();
   if (!me) {
     return (
-      <Screen title="Кабинет мастера">
-        <Button title="Войти" onPress={() => router.push('/login')} />
+      <Screen title={t('Кабинет мастера')}>
+        <Button title={t('Войти')} onPress={() => router.push('/login')} />
       </Screen>
     );
   }
   if (me.isMaster && !master.data) {
     return (
-      <Screen title="Кабинет мастера">
+      <Screen title={t('Кабинет мастера')}>
         {master.error ? <Failure error={master.error} onRetry={() => void master.refetch()} /> : <Loading />}
       </Screen>
     );
@@ -51,19 +58,25 @@ export default function CabinetScreen() {
 /** Four short steps and a button that sends the profile for a check. */
 function Onboarding({ master }: { master: MyMaster | undefined }) {
   const router = useRouter();
+  const { t } = useI18n();
   const submit = useSaveMaster(() => api.post<MyMaster>('/master/submit'));
   const hasServices = (master?.services.length ?? 0) > 0;
   const hasPhotos = (master?.photoCount ?? 0) >= MIN_PHOTOS;
   const hasSchedule = (master?.schedule.length ?? 0) > 0;
+  // Without documents the server refuses, so the button waits for them too.
+  const lacksDocuments =
+    master !== undefined &&
+    master.services.some((s) => needsDocuments(s.category)) &&
+    (master.documents.status === 'none' || master.documents.status === 'rejected');
   return (
     <Screen
-      title="Кабинет мастера"
+      title={t('Кабинет мастера')}
       footer={
         <>
           <ActionError error={submit.error} />
           <Button
-            title="Отправить на проверку"
-            disabled={!hasServices || !hasSchedule || !hasPhotos}
+            title={t('Отправить на проверку')}
+            disabled={!hasServices || !hasSchedule || !hasPhotos || lacksDocuments}
             loading={submit.isPending}
             onPress={() => submit.mutate()}
           />
@@ -72,47 +85,51 @@ function Onboarding({ master }: { master: MyMaster | undefined }) {
     >
       {master?.status === 'rejected' ? (
         <Box tone="pink">
-          <Text color="onPink">Профиль не прошёл проверку. Поправьте его и отправьте ещё раз.</Text>
+          <Text color="onPink">{t('Профиль не прошёл проверку. Поправьте его и отправьте ещё раз.')}</Text>
         </Box>
       ) : (
-        <Text>
-          Заполните четыре раздела. После проверки клиентки увидят вас в каталоге и смогут записываться.
-        </Text>
+        <Text>{t('Заполните все разделы. После проверки клиентки увидят вас и смогут записываться.')}</Text>
       )}
-      <Step title="1. О себе и адрес" done={!!master} onPress={() => router.push('/cabinet/settings')} />
       <Step
-        title="2. Услуги и цены"
+        title={`1. ${t('О себе и адрес')}`}
+        done={!!master}
+        onPress={() => router.push('/cabinet/settings')}
+      />
+      <Step
+        title={`2. ${t('Услуги и цены')}`}
         done={hasServices}
         disabled={!master}
         onPress={() => router.push('/cabinet/services')}
       />
       <Step
-        title="3. График работы"
+        title={`3. ${t('График работы')}`}
         done={hasSchedule}
         disabled={!master}
         onPress={() => router.push('/cabinet/schedule')}
       />
       <Step
-        title={`4. Фото работ, хотя бы ${MIN_PHOTOS}`}
+        title={`4. ${t('Фото работ')} (${MIN_PHOTOS}+)`}
         done={hasPhotos}
         disabled={!master}
         onPress={() => router.push('/cabinet/works')}
       />
+      {master ? <DocumentsBox master={master} /> : null}
     </Screen>
   );
 }
 
 function Step(props: { title: string; done: boolean; disabled?: boolean; onPress: () => void }) {
+  const { t } = useI18n();
   return (
     <Box>
       <View style={styles.row}>
         <Text variant="strong" style={styles.fill}>
           {props.title}
         </Text>
-        {props.done ? <Tag tone="ok" title="Готово" /> : null}
+        {props.done ? <Tag tone="ok" title={t('Готово')} /> : null}
       </View>
       <Button
-        title={props.done ? 'Изменить' : 'Заполнить'}
+        title={t(props.done ? 'Изменить' : 'Заполнить')}
         compact
         disabled={props.disabled ?? false}
         kind={props.done ? 'secondary' : 'primary'}
@@ -131,6 +148,8 @@ type Dialog =
 
 function Calendar({ master }: { master: MyMaster }) {
   const router = useRouter();
+  const { t, money, fullDate } = useI18n();
+  const unread = useUnread('master');
   const [picked, setPicked] = useState<string>();
   const day = useMasterDay(picked, true);
   const pending = usePendingRequests(master.manualConfirmation);
@@ -145,27 +164,33 @@ function Calendar({ master }: { master: MyMaster }) {
   }
   const data = day.data;
   const requests = pending.data?.items ?? [];
-  const confirmed = data?.bookings.filter((b) => b.status !== 'pending') ?? [];
 
   return (
     <Screen
-      title="Кабинет мастера"
+      title={t('Кабинет мастера')}
       refreshing={day.isRefetching && !day.isPlaceholderData}
       onRefresh={() => void Promise.all([day.refetch(), pending.refetch()])}
     >
       {master.status === 'review' ? (
         <Box tone="pink">
-          <Text color="onPink">Профиль на проверке. Клиентки увидят его, когда он будет одобрен.</Text>
+          <Text color="onPink">{t('Профиль на проверке. Клиентки увидят его, когда он будет одобрен.')}</Text>
         </Box>
       ) : null}
       {master.status === 'hidden' ? (
         <Box tone="pink">
-          <Text color="onPink">Профиль скрыт из каталога. Напишите в поддержку.</Text>
+          <Text color="onPink">{t('Профиль скрыт из каталога. Напишите в поддержку.')}</Text>
         </Box>
       ) : null}
+      <DocumentsBox master={master} />
+      <MenuRow
+        icon="talk"
+        title={t('Сообщения')}
+        badge={unread}
+        onPress={() => router.push({ pathname: '/chats/[side]', params: { side: 'master' } })}
+      />
       {requests.length && data ? (
         <View style={{ gap: 12 }}>
-          <Text variant="heading">Ждут ответа</Text>
+          <Text variant="heading">{t('Ждут ответа')}</Text>
           {requests.map((b) => (
             <Request
               key={b.id}
@@ -198,17 +223,18 @@ function Calendar({ master }: { master: MyMaster }) {
             ))}
           </ScrollView>
           <Box>
-            <Text variant="heading">{money(data.earnedMinor, data.currency)}</Text>
+            <Text variant="heading">
+              {money(data.earnedMinor, data.currency)} {t('за день')}
+            </Text>
             <Text variant="small">
-              {plural(data.bookings.length, 'запись', 'записи', 'записей')} за день
-              {confirmed.length < data.bookings.length ? ', часть ждёт ответа' : ''}
+              {t('Записи')}: {data.bookings.length}
             </Text>
           </Box>
-          <Text variant="heading">{capitalize(fullDate(data.date))}</Text>
-          {!data.isWorkingDay && data.bookings.length === 0 ? <Text>Выходной</Text> : null}
+          <Text variant="heading">{fullDate(data.date)}</Text>
+          {!data.isWorkingDay && data.bookings.length === 0 ? <Text>{t('Выходной')}</Text> : null}
           <DayList day={data} onDialog={setDialog} />
           <Button
-            title="Записать клиентку"
+            title={t('Записать клиентку')}
             onPress={() => router.push({ pathname: '/cabinet/guest', params: { date: data.date } })}
           />
         </>
@@ -216,10 +242,10 @@ function Calendar({ master }: { master: MyMaster }) {
         <Loading />
       )}
       <View>
-        <LinkButton title="О себе и адрес" onPress={() => router.push('/cabinet/settings')} />
-        <LinkButton title="Услуги и цены" onPress={() => router.push('/cabinet/services')} />
-        <LinkButton title="Фото работ" onPress={() => router.push('/cabinet/works')} />
-        <LinkButton title="График работы" onPress={() => router.push('/cabinet/schedule')} />
+        <MenuRow title={t('О себе и адрес')} onPress={() => router.push('/cabinet/settings')} />
+        <MenuRow title={t('Услуги и цены')} onPress={() => router.push('/cabinet/services')} />
+        <MenuRow title={t('Фото работ')} onPress={() => router.push('/cabinet/works')} />
+        <MenuRow title={t('График работы')} onPress={() => router.push('/cabinet/schedule')} />
       </View>
       {dialog?.kind === 'cancel' ? <CancelSheet booking={dialog.booking} onClose={close} /> : null}
       {dialog?.kind === 'mark' ? <MarkSheet booking={dialog.booking} onClose={close} /> : null}
@@ -232,6 +258,7 @@ function Calendar({ master }: { master: MyMaster }) {
 
 /** Visits, closed time and free gaps of one day in the order of the clock. */
 function DayList({ day, onDialog }: { day: MasterDay; onDialog: (dialog: Dialog) => void }) {
+  const { t } = useI18n();
   const open = useCalendarMutation((id: string) => api.delete(`/master/blocks/${id}`));
   const rows = [
     ...day.bookings.map((b) => ({
@@ -245,9 +272,9 @@ function DayList({ day, onDialog }: { day: MasterDay; onDialog: (dialog: Dialog)
       node: (
         <View style={styles.row}>
           <Text variant="small" style={styles.fill}>
-            Закрыто вами до {b.end}
+            {t('Закрыто вами')}, {b.start}–{b.end}
           </Text>
-          <LinkButton title="Открыть" onPress={() => open.mutate(b.id)} />
+          <LinkButton title={t('Открыть')} onPress={() => open.mutate(b.id)} />
         </View>
       ),
     })),
@@ -257,9 +284,9 @@ function DayList({ day, onDialog }: { day: MasterDay; onDialog: (dialog: Dialog)
       node: (
         <View style={styles.row}>
           <Text variant="small" style={styles.fill}>
-            Свободно до {gap.end}
+            {t('свободно')}, {gap.start}–{gap.end}
           </Text>
-          <LinkButton title="Закрыть" onPress={() => onDialog({ kind: 'close', gap })} />
+          <LinkButton title={t('Закрыть')} onPress={() => onDialog({ kind: 'close', gap })} />
         </View>
       ),
     })),
@@ -288,33 +315,49 @@ function DayRow({ time, children }: { time: string; children: ReactNode }) {
   );
 }
 
+/** Below this score the master is advised to ask for money in advance. */
+const TRUSTED_FROM = 4;
+
 function ClientInfo({ booking: b }: { booking: MasterBooking }) {
-  const { reliability, guestPhone } = b.client;
+  const router = useRouter();
+  const { t, money } = useI18n();
+  const namesOf = useServiceNames();
+  const { id, name, reliability, guestPhone } = b.client;
+  const doubtful = reliability?.score != null && reliability.score < TRUSTED_FROM;
   return (
-    <>
-      <Text variant="strong">{b.client.name}</Text>
-      <Text variant="small">
-        {b.serviceTitle}, {money(b.priceMinor, b.currency)}, до {b.endTime}
-      </Text>
-      {guestPhone ? <Text variant="small">{guestPhone}</Text> : null}
-      {reliability ? (
+    <View style={styles.row}>
+      <Avatar id={id ?? b.id} name={name || '–'} size={40} />
+      <View style={[styles.fill, { gap: 3 }]}>
+        <Text variant="strong">{name || t('Аккаунт удалён')}</Text>
+        {reliability?.score != null ? <Rating rating={reliability.score} count={reliability.visits} /> : null}
         <Text variant="small">
-          {reliability.score === null
-            ? 'Первый визит через приложение'
-            : `Надёжность ${decimal(reliability.score)}, ${plural(reliability.visits, 'визит', 'визита', 'визитов')}`}
+          {namesOf(b)}, {b.time}–{b.endTime}, {money(b.priceMinor, b.currency)}
         </Text>
-      ) : null}
-      {reliability?.warning ? (
-        <Tag
-          tone="pink"
-          title={`Не пришла ${plural(reliability.noShows, 'раз', 'раза', 'раз')}, можно отказать`}
+        {guestPhone ? <Text variant="small">{`\u2068${guestPhone}\u2069`}</Text> : null}
+        <Chips>
+          {id ? <Tag tone="ok" title={t('Запись из приложения')} /> : null}
+          {b.discountPercent > 0 ? <Tag tone="pink" title={`−${b.discountPercent}%`} /> : null}
+          {doubtful ? <Tag tone="pink" title={t('Нужна предоплата')} /> : null}
+          {reliability?.warning ? (
+            <Tag tone="pink" title={`${t('Не пришла')}: ${reliability.noShows}`} />
+          ) : null}
+        </Chips>
+      </View>
+      {id ? (
+        <IconButton
+          icon="talk"
+          color="accent"
+          label={t('Написать')}
+          onPress={() => router.push({ pathname: '/chats/[side]/[id]', params: { side: 'master', id } })}
         />
+      ) : guestPhone ? (
+        <IconButton icon="phone" color="accent" label={t('Позвонить')} onPress={() => call(guestPhone)} />
       ) : null}
-    </>
+    </View>
   );
 }
 
-const OUTCOMES: Record<VisitOutcome, string> = {
+const OUTCOMES: Record<VisitOutcome, Message> = {
   on_time: 'Пришла вовремя',
   late: 'Опоздала',
   cancelled_early: 'Отменила заранее',
@@ -323,25 +366,24 @@ const OUTCOMES: Record<VisitOutcome, string> = {
 
 function Visit({ booking: b, onDialog }: { booking: MasterBooking; onDialog: (dialog: Dialog) => void }) {
   const router = useRouter();
+  const { t } = useI18n();
   return (
     <View style={{ paddingVertical: 11, gap: 3 }}>
       <ClientInfo booking={b} />
-      {b.status === 'pending' ? <Tag tone="pink" title="Ждёт вашего ответа" /> : null}
-      {b.outcome ? (
-        <Tag title={b.disputed ? `${OUTCOMES[b.outcome]}, клиентка не согласна` : OUTCOMES[b.outcome]} />
-      ) : null}
+      {b.status === 'pending' ? <Tag tone="pink" title={t('Ждут ответа')} /> : null}
+      {b.outcome ? <Tag title={t(OUTCOMES[b.outcome])} /> : null}
       <View style={styles.actions}>
         {b.can.mark ? (
-          <LinkButton title="Отметить визит" onPress={() => onDialog({ kind: 'mark', booking: b })} />
+          <LinkButton title={t('Оценить')} onPress={() => onDialog({ kind: 'mark', booking: b })} />
         ) : null}
         {b.can.reschedule ? (
           <LinkButton
-            title="Перенести"
+            title={t('Перенести')}
             onPress={() => router.push({ pathname: '/cabinet/move/[id]', params: { id: b.id } })}
           />
         ) : null}
         {b.can.cancel ? (
-          <LinkButton title="Отменить" danger onPress={() => onDialog({ kind: 'cancel', booking: b })} />
+          <LinkButton title={t('Отменить')} danger onPress={() => onDialog({ kind: 'cancel', booking: b })} />
         ) : null}
       </View>
     </View>
@@ -357,58 +399,63 @@ function Request({
   today: string;
   onRefuse: () => void;
 }) {
+  const { t, when } = useI18n();
   const confirm = useCalendarMutation(() =>
     api.post<MasterBooking>(`/master/bookings/${booking.id}/confirm`),
   );
   return (
     <Box>
-      <Text variant="strong">
-        {capitalize(dayLabel(booking.date, today))} в {booking.time}
-      </Text>
+      <Text variant="strong">{capitalize(when(booking, today))}</Text>
       <ClientInfo booking={booking} />
       <ActionError error={confirm.error} />
       <Button
-        title="Подтвердить"
+        title={t('Подтвердить')}
         compact
         loading={confirm.isPending}
         onPress={() => confirm.mutate(undefined)}
       />
-      <LinkButton title="Отказать" danger onPress={onRefuse} />
+      <LinkButton title={t('Отказать')} danger onPress={onRefuse} />
     </Box>
   );
 }
 
 function CancelSheet({ booking, onClose }: { booking: MasterBooking; onClose: () => void }) {
+  const { t, fullDate } = useI18n();
   const cancel = useCalendarMutation(() => api.post<MasterBooking>(`/master/bookings/${booking.id}/cancel`));
   return (
-    <Sheet title="Отменить запись?" visible onClose={onClose}>
+    <Sheet title={t('Отменить запись?')} onClose={onClose}>
       <Text>
-        {booking.client.name}, {fullDate(booking.date)} в {booking.time}. Время снова станет свободным.
+        {booking.client.name}, {fullDate(booking.date)}, {booking.time}.{' '}
+        {t('Время сразу станет свободным для других.')}
       </Text>
       <ActionError error={cancel.error} />
       <Button
-        title="Да, отменить"
+        title={t('Да, отменить')}
         kind="danger"
         loading={cancel.isPending}
         onPress={() => cancel.mutate(undefined, { onSuccess: onClose })}
       />
-      <Button title="Оставить запись" kind="secondary" onPress={onClose} />
+      <Button title={t('Оставить запись')} kind="secondary" onPress={onClose} />
     </Sheet>
   );
 }
 
 function MarkSheet({ booking, onClose }: { booking: MasterBooking; onClose: () => void }) {
+  const { t } = useI18n();
   const mark = useCalendarMutation((outcome: VisitOutcome) =>
     api.post<MasterBooking>(`/master/bookings/${booking.id}/mark`, { outcome }),
   );
   return (
-    <Sheet title="Как прошёл визит?" visible onClose={onClose}>
-      <Text>{booking.client.name}. Изменить отметку потом не получится.</Text>
+    <Sheet title={t('Как прошёл визит?')} onClose={onClose}>
+      <Text variant="strong">{booking.client.name}</Text>
+      <Text>
+        {t('Оценка клиентки видна только мастерам.')} {t('Изменить её потом не получится.')}
+      </Text>
       <ActionError error={mark.error} />
       {(Object.keys(OUTCOMES) as VisitOutcome[]).map((outcome) => (
         <Button
           key={outcome}
-          title={OUTCOMES[outcome]}
+          title={t(OUTCOMES[outcome])}
           kind="secondary"
           loading={mark.isPending && mark.variables === outcome}
           disabled={mark.isPending}
@@ -425,38 +472,39 @@ interface CloseTimeProps {
   onClose: () => void;
 }
 function CloseTimeSheet({ date, gap, onClose }: CloseTimeProps) {
+  const { t } = useI18n();
   const [start, setStart] = useState(gap.start);
   const [end, setEnd] = useState(gap.end);
   const block = useCalendarMutation(() => api.post('/master/blocks', { date, start, end }));
   const options = timeOptions(gap.start, gap.end);
   return (
-    <Sheet title="Закрыть время" visible onClose={onClose}>
-      <Text>Клиентки не смогут записаться на это время.</Text>
-      <Text variant="strong">С</Text>
-      <View style={styles.chips}>
-        {options.slice(0, -1).map((t) => (
+    <Sheet title={t('Закрыть время')} onClose={onClose}>
+      <Text>{t('Клиентки не смогут записаться на это время.')}</Text>
+      <Text variant="strong">{t('От')}</Text>
+      <Chips>
+        {options.slice(0, -1).map((at) => (
           <Chip
-            key={t}
-            title={t}
-            selected={t === start}
+            key={at}
+            title={at}
+            selected={at === start}
             onPress={() => {
-              setStart(t);
-              if (minutes(end) <= minutes(t)) setEnd(gap.end);
+              setStart(at);
+              if (minutes(end) <= minutes(at)) setEnd(gap.end);
             }}
           />
         ))}
-      </View>
-      <Text variant="strong">До</Text>
-      <View style={styles.chips}>
+      </Chips>
+      <Text variant="strong">{t('До')}</Text>
+      <Chips>
         {options
-          .filter((t) => minutes(t) > minutes(start))
-          .map((t) => (
-            <Chip key={t} title={t} selected={t === end} onPress={() => setEnd(t)} />
+          .filter((at) => minutes(at) > minutes(start))
+          .map((at) => (
+            <Chip key={at} title={at} selected={at === end} onPress={() => setEnd(at)} />
           ))}
-      </View>
+      </Chips>
       <ActionError error={block.error} />
       <Button
-        title={`Закрыть с ${start} до ${end}`}
+        title={`${t('Закрыть')} ${start}–${end}`}
         loading={block.isPending}
         onPress={() => block.mutate(undefined, { onSuccess: onClose })}
       />
@@ -471,5 +519,4 @@ const styles = StyleSheet.create({
   days: { gap: 10, paddingHorizontal: 16 },
   dayRow: { flexDirection: 'row', gap: 10, borderBottomWidth: 1, minHeight: 56 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

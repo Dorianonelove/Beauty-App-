@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { categoryCode, languageCode, localDate, minorUnits, offeredSlot } from './common';
+import { categoryCode, type LanguageCode, languageCode, localDate, minorUnits, offeredSlot } from './common';
 import { photo } from './works';
 
 export const service = z.object({
@@ -18,6 +18,8 @@ export const masterFeatures = z.object({
   parking: z.boolean(),
   sterileTools: z.boolean(),
 });
+
+export type MasterFeatures = z.infer<typeof masterFeatures>;
 
 export const masterCard = masterFeatures.extend({
   id: z.uuid(),
@@ -78,7 +80,11 @@ export const catalogQuery = z
     (v) => v.lat !== undefined || (v.sort !== 'distance' && v.maxDistanceKm === undefined),
     'distance needs lat and lng',
   );
-export type CatalogQuery = z.input<typeof catalogQuery>;
+/** What the app sends. The lists are named here, because the schema also accepts a single value. */
+export type CatalogQuery = Omit<z.input<typeof catalogQuery>, 'terms' | 'languages'> & {
+  terms?: string[];
+  languages?: LanguageCode[];
+};
 
 export const catalogResponse = z.object({ today: localDate, total: z.int(), items: z.array(masterCard) });
 export type CatalogResponse = z.infer<typeof catalogResponse>;
