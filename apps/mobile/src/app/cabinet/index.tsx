@@ -1,4 +1,10 @@
-import type { MasterBooking, MasterDay, MyMaster, VisitOutcome } from '@beauty/contract';
+import {
+  type MasterBooking,
+  type MasterDay,
+  MIN_PHOTOS,
+  type MyMaster,
+  type VisitOutcome,
+} from '@beauty/contract';
 import { useRouter } from 'expo-router';
 import { type ComponentRef, type ReactNode, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -42,11 +48,12 @@ export default function CabinetScreen() {
   return <Calendar master={master.data} />;
 }
 
-/** Three short steps and a button that sends the profile for a check. */
+/** Four short steps and a button that sends the profile for a check. */
 function Onboarding({ master }: { master: MyMaster | undefined }) {
   const router = useRouter();
   const submit = useSaveMaster(() => api.post<MyMaster>('/master/submit'));
   const hasServices = (master?.services.length ?? 0) > 0;
+  const hasPhotos = (master?.photoCount ?? 0) >= MIN_PHOTOS;
   const hasSchedule = (master?.schedule.length ?? 0) > 0;
   return (
     <Screen
@@ -56,7 +63,7 @@ function Onboarding({ master }: { master: MyMaster | undefined }) {
           <ActionError error={submit.error} />
           <Button
             title="Отправить на проверку"
-            disabled={!hasServices || !hasSchedule}
+            disabled={!hasServices || !hasSchedule || !hasPhotos}
             loading={submit.isPending}
             onPress={() => submit.mutate()}
           />
@@ -69,7 +76,7 @@ function Onboarding({ master }: { master: MyMaster | undefined }) {
         </Box>
       ) : (
         <Text>
-          Заполните три раздела. После проверки клиентки увидят вас в каталоге и смогут записываться.
+          Заполните четыре раздела. После проверки клиентки увидят вас в каталоге и смогут записываться.
         </Text>
       )}
       <Step title="1. О себе и адрес" done={!!master} onPress={() => router.push('/cabinet/settings')} />
@@ -84,6 +91,12 @@ function Onboarding({ master }: { master: MyMaster | undefined }) {
         done={hasSchedule}
         disabled={!master}
         onPress={() => router.push('/cabinet/schedule')}
+      />
+      <Step
+        title={`4. Фото работ, хотя бы ${MIN_PHOTOS}`}
+        done={hasPhotos}
+        disabled={!master}
+        onPress={() => router.push('/cabinet/works')}
       />
     </Screen>
   );
@@ -205,6 +218,7 @@ function Calendar({ master }: { master: MyMaster }) {
       <View>
         <LinkButton title="О себе и адрес" onPress={() => router.push('/cabinet/settings')} />
         <LinkButton title="Услуги и цены" onPress={() => router.push('/cabinet/services')} />
+        <LinkButton title="Фото работ" onPress={() => router.push('/cabinet/works')} />
         <LinkButton title="График работы" onPress={() => router.push('/cabinet/schedule')} />
       </View>
       {dialog?.kind === 'cancel' ? <CancelSheet booking={dialog.booking} onClose={close} /> : null}

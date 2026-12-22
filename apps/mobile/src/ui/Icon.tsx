@@ -34,6 +34,12 @@ const SHAPES = {
       <Path d="m20 20-4-4" />
     </>
   ),
+  wall: (
+    <>
+      <Rect x="3" y="3" width="18" height="18" rx="3" />
+      <Path d="M3 9h18M9 21V9" />
+    </>
+  ),
   calendar: (
     <>
       <Rect x="3" y="5" width="18" height="16" rx="3" />

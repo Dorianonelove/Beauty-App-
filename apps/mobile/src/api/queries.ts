@@ -4,12 +4,14 @@ import type {
   CatalogQuery,
   CatalogResponse,
   ClientBooking,
+  FeedResponse,
   MasterBooking,
   MasterDay,
   MasterProfile,
   MyMaster,
   Review,
   ReviewBody,
+  Work,
 } from '@beauty/contract';
 import {
   keepPreviousData,
@@ -45,6 +47,7 @@ const keys = {
   bookings: ['calendar', 'bookings'],
   favorites: ['calendar', 'favorites'],
   cabinet: ['calendar', 'cabinet'],
+  works: ['works'],
   reviews: (ref: string) => ['reviews', ref],
 } as const;
 
@@ -143,6 +146,60 @@ export function useCreateReview(id: string) {
         client.invalidateQueries({ queryKey: keys.calendar }),
         client.invalidateQueries({ queryKey: ['reviews'] }),
       ]),
+  });
+}
+
+/* ---------- Works ---------- */
+
+export const useFeed = (cityId: string | undefined, tag: string | undefined) =>
+  useInfiniteQuery({
+    queryKey: [...keys.works, 'feed', cityId, tag ?? ''],
+    queryFn: ({ pageParam }) => api.get<FeedResponse>('/feed', { cityId, tag, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    placeholderData: keepPreviousData,
+    enabled: cityId !== undefined,
+  });
+
+export const useMasterWorks = (ref: string) =>
+  useQuery({
+    queryKey: [...keys.works, 'master', ref],
+    queryFn: () => api.get<{ items: Work[] }>(`/masters/${ref}/works`),
+  });
+
+export const useSimilarWorks = (id: string) =>
+  useQuery({
+    queryKey: [...keys.works, 'similar', id],
+    queryFn: () => api.get<{ items: Work[] }>(`/works/${id}/similar`),
+  });
+
+export function useToggleLike() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, on }: { id: string; on: boolean }) =>
+      on ? api.put(`/works/${id}/like`) : api.delete(`/works/${id}/like`),
+    onSettled: () => client.invalidateQueries({ queryKey: keys.works }),
+  });
+}
+
+export const useOwnWorks = () =>
+  useQuery({
+    queryKey: [...keys.works, 'own'],
+    queryFn: () => api.get<{ items: Work[] }>('/master/works'),
+  });
+
+/** Adding or removing a photo also changes the cover in the catalog and the profile checklist. */
+export function useSaveWorks<Input>(mutationFn: (input: Input) => Promise<{ items: Work[] }>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: (saved) => {
+      client.setQueryData([...keys.works, 'own'], saved);
+      return Promise.all([
+        client.invalidateQueries({ queryKey: keys.works }),
+        client.invalidateQueries({ queryKey: keys.calendar }),
+      ]);
+    },
   });
 }
 

@@ -1,6 +1,8 @@
 import { CATEGORY_NAMES, type CategoryCode, type MasterCard } from '@beauty/contract';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { photoUrl } from '@/api/client';
 import { dayLabel, decimal, money } from '@/lib/format';
 import { Icon } from '@/ui/Icon';
 import { Tag } from '@/ui/layout';
@@ -10,7 +12,7 @@ import { fonts, useColors } from '@/ui/theme';
 const TINTS = ['#f2b8c6', '#bcd6e0', '#e3c8ea', '#f6d5ae', '#c5dcc6'];
 const tintOf = (id: string) => TINTS[[...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % TINTS.length]!;
 
-/** Stands in for the master's photo until photo upload is built. */
+/** Stands in when a master has no photos to show. */
 export function CategoryArt({ id, category, size }: { id: string; category: CategoryCode; size: number }) {
   return (
     <View
@@ -70,7 +72,16 @@ export function MasterListItem({ master, today }: { master: MasterCard; today: s
       onPress={() => router.push({ pathname: '/master/[ref]', params: { ref: master.id } })}
       style={[styles.item, { borderColor: colors.line }]}
     >
-      <CategoryArt id={master.id} category={master.categories[0] ?? 'nails'} size={96} />
+      {master.cover ? (
+        <Image
+          source={photoUrl(master.cover.small)}
+          alt=""
+          contentFit="cover"
+          style={{ width: 96, height: 96, borderRadius: 21 }}
+        />
+      ) : (
+        <CategoryArt id={master.id} category={master.categories[0] ?? 'nails'} size={96} />
+      )}
       <View style={styles.itemText}>
         <Text variant="strong">{master.name}</Text>
         <Rating rating={master.rating} count={master.reviewCount} />

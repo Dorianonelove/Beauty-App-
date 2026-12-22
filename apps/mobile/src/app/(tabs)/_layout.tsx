@@ -30,6 +30,10 @@ export default function TabsLayout() {
         options={{ title: 'Поиск', tabBarIcon: ({ color }) => <Icon name="search" color={String(color)} /> }}
       />
       <Tabs.Screen
+        name="feed"
+        options={{ title: 'Лента', tabBarIcon: ({ color }) => <Icon name="wall" color={String(color)} /> }}
+      />
+      <Tabs.Screen
         name="bookings"
         options={{
           title: 'Записи',

@@ -2,8 +2,9 @@ import type { MasterProfile } from '@beauty/contract';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useFavorites, useMaster, useReviews, useToggleFavorite } from '@/api/queries';
+import { useFavorites, useMaster, useMasterWorks, useReviews, useToggleFavorite } from '@/api/queries';
 import { Avatar, placeOf, Rating } from '@/features/MasterViews';
+import { WorkPost } from '@/features/WorkViews';
 import { capitalize, dayLabel, decimal, duration, fullDate, money } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { Button, Chip, IconButton } from '@/ui/controls';
@@ -16,7 +17,7 @@ export default function MasterScreen() {
   const { ref } = useLocalSearchParams<{ ref: string }>();
   const router = useRouter();
   const master = useMaster(ref);
-  const [tab, setTab] = useState<'services' | 'reviews'>('services');
+  const [tab, setTab] = useState<'services' | 'works' | 'reviews'>('services');
 
   if (!master.data) {
     return (
@@ -67,9 +68,12 @@ export default function MasterScreen() {
       {m.about ? <Text>{m.about}</Text> : null}
       <View style={styles.tags}>
         <Chip title="Услуги" selected={tab === 'services'} onPress={() => setTab('services')} />
+        <Chip title="Работы" selected={tab === 'works'} onPress={() => setTab('works')} />
         <Chip title="Отзывы" selected={tab === 'reviews'} onPress={() => setTab('reviews')} />
       </View>
-      {tab === 'services' ? <Services master={m} onBook={book} /> : <Reviews master={m} />}
+      {tab === 'services' ? <Services master={m} onBook={book} /> : null}
+      {tab === 'works' ? <Works masterId={m.id} /> : null}
+      {tab === 'reviews' ? <Reviews master={m} /> : null}
     </Screen>
   );
 }
@@ -110,6 +114,20 @@ function Services({ master, onBook }: { master: MasterProfile; onBook: (serviceI
           <Text variant="strong">{money(s.priceMinor, s.currency)}</Text>
           <Icon name="next" color={colors.accent} size={20} />
         </Pressable>
+      ))}
+    </View>
+  );
+}
+
+function Works({ masterId }: { masterId: string }) {
+  const works = useMasterWorks(masterId);
+  if (works.error) return <Failure error={works.error} onRetry={() => void works.refetch()} />;
+  if (!works.data) return <Loading />;
+  if (works.data.items.length === 0) return <Text>Фото работ пока нет.</Text>;
+  return (
+    <View>
+      {works.data.items.map((w) => (
+        <WorkPost key={w.id} work={w} showMaster={false} />
       ))}
     </View>
   );
