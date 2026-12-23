@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Kasnije se to ne može promijeniti.",
   "Изменить номер": "Promijeni broj",
   "Имя": "Ime",
-  "Имя увидит мастер, к которому вы запишетесь.": "Ime će vidjeti majstor kod kojeg rezervirate.",
-  "Как вас зовут?": "Kako se zovete?",
   "Категория": "Kategorija",
   "Клиентки не смогут записаться на это время.": "Klijentice neće moći rezervirati ovo vrijeme.",
   "Код больше не действует. Запросите новый.": "Kod više ne vrijedi. Zatražite novi.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Ovo je radna verzija aplikacije",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Ovaj račun je blokiran. Pišite podršci.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Ova datoteka ne odgovara. Potreban je PDF, JPEG, PNG ili WebP.",
-  "Я сейчас на рабочем месте": "Sada sam na radnom mjestu"
+  "Я сейчас на рабочем месте": "Sada sam na radnom mjestu",
+  "Как к вам обращаться?": "Kako da vam se obraćamo?",
+  "Имя или ник": "Ime ili nadimak",
+  "Пропустить": "Preskoči",
+  "Так вас увидят мастера. Изменить можно в профиле.": "Ovako će vas vidjeti majstori. Možete promijeniti u profilu.",
+  "Здравствуйте, {0}!": "Pozdrav, {0}!"
 }

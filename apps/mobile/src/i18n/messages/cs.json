@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Později to už nepůjde změnit.",
   "Изменить номер": "Změnit číslo",
   "Имя": "Jméno",
-  "Имя увидит мастер, к которому вы запишетесь.": "Jméno uvidí odborník, ke kterému se objednáte.",
-  "Как вас зовут?": "Jak se jmenujete?",
   "Категория": "Kategorie",
   "Клиентки не смогут записаться на это время.": "Klientky si tento čas nebudou moci rezervovat.",
   "Код больше не действует. Запросите новый.": "Kód už neplatí. Vyžádejte si nový.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Toto je pracovní verze aplikace",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Tento účet je zablokován. Napište podpoře.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Tento soubor nevyhovuje. Je potřeba PDF, JPEG, PNG nebo WebP.",
-  "Я сейчас на рабочем месте": "Jsem teď na pracovišti"
+  "Я сейчас на рабочем месте": "Jsem teď na pracovišti",
+  "Как к вам обращаться?": "Jak vám máme říkat?",
+  "Имя или ник": "Jméno nebo přezdívka",
+  "Пропустить": "Přeskočit",
+  "Так вас увидят мастера. Изменить можно в профиле.": "Takto vás uvidí odborníci. Změnit to můžete v profilu.",
+  "Здравствуйте, {0}!": "Dobrý den, {0}!"
 }

@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Keyin uni o'zgartirib bo'lmaydi.",
   "Изменить номер": "Raqamni o'zgartirish",
   "Имя": "Ism",
-  "Имя увидит мастер, к которому вы запишетесь.": "Ismingizni siz yoziladigan usta ko'radi.",
-  "Как вас зовут?": "Ismingiz nima?",
   "Категория": "Toifa",
   "Клиентки не смогут записаться на это время.": "Mijozlar bu vaqtga yozila olmaydi.",
   "Код больше не действует. Запросите новый.": "Kod endi yaroqsiz. Yangisini so'rang.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Bu ilovaning dastlabki versiyasi",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Bu akkaunt bloklangan. Yordam xizmatiga yozing.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Bu fayl mos emas. PDF, JPEG, PNG yoki WebP kerak.",
-  "Я сейчас на рабочем месте": "Hozir ish joyidaman"
+  "Я сейчас на рабочем месте": "Hozir ish joyidaman",
+  "Как к вам обращаться?": "Sizga qanday murojaat qilaylik?",
+  "Имя или ник": "Ism yoki nik",
+  "Пропустить": "O'tkazib yuborish",
+  "Так вас увидят мастера. Изменить можно в профиле.": "Ustalar sizni shu nom bilan ko'radi. Profilda o'zgartirish mumkin.",
+  "Здравствуйте, {0}!": "Assalomu alaykum, {0}!"
 }

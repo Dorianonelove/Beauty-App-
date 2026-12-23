@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Mai târziu nu se mai poate schimba.",
   "Изменить номер": "Schimbă numărul",
   "Имя": "Nume",
-  "Имя увидит мастер, к которому вы запишетесь.": "Numele îl va vedea specialistul la care te programezi.",
-  "Как вас зовут?": "Cum te cheamă?",
   "Категория": "Categorie",
   "Клиентки не смогут записаться на это время.": "Clientele nu vor putea rezerva această oră.",
   "Код больше не действует. Запросите новый.": "Codul nu mai este valabil. Cere altul.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Aceasta este o versiune de lucru a aplicației",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Acest cont este blocat. Scrie la asistență.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Acest fișier nu se potrivește. Este nevoie de PDF, JPEG, PNG sau WebP.",
-  "Я сейчас на рабочем месте": "Sunt acum la locul de muncă"
+  "Я сейчас на рабочем месте": "Sunt acum la locul de muncă",
+  "Как к вам обращаться?": "Cum să îți spunem?",
+  "Имя или ник": "Nume sau poreclă",
+  "Пропустить": "Omite",
+  "Так вас увидят мастера. Изменить можно в профиле.": "Așa te vor vedea specialiștii. Poți schimba în profil.",
+  "Здравствуйте, {0}!": "Bună, {0}!"
 }

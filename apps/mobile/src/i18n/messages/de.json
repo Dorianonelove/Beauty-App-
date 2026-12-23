@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Später lässt sich das nicht mehr ändern.",
   "Изменить номер": "Nummer ändern",
   "Имя": "Name",
-  "Имя увидит мастер, к которому вы запишетесь.": "Ihren Namen sieht der Profi, bei dem Sie buchen.",
-  "Как вас зовут?": "Wie heißen Sie?",
   "Категория": "Kategorie",
   "Клиентки не смогут записаться на это время.": "Kundinnen können diese Zeit nicht buchen.",
   "Код больше не действует. Запросите новый.": "Der Code gilt nicht mehr. Fordern Sie einen neuen an.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Das ist eine Vorabversion der App",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Dieses Konto ist gesperrt. Schreiben Sie dem Support.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Diese Datei passt nicht. Nötig ist PDF, JPEG, PNG oder WebP.",
-  "Я сейчас на рабочем месте": "Ich bin jetzt am Arbeitsplatz"
+  "Я сейчас на рабочем месте": "Ich bin jetzt am Arbeitsplatz",
+  "Как к вам обращаться?": "Wie dürfen wir Sie nennen?",
+  "Имя или ник": "Name oder Spitzname",
+  "Пропустить": "Überspringen",
+  "Так вас увидят мастера. Изменить можно в профиле.": "So sehen Sie die Profis. Im Profil können Sie das ändern.",
+  "Здравствуйте, {0}!": "Hallo, {0}!"
 }

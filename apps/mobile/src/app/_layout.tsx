@@ -11,6 +11,7 @@ import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createQueryClient } from '@/api/queries';
 import { LanguagePicker } from '@/features/LanguagePicker';
+import { NameForm } from '@/features/NameForm';
 import { I18nProvider, useI18n } from '@/i18n';
 import { FiltersProvider } from '@/lib/filters';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -51,7 +52,7 @@ export default function RootLayout() {
 function Navigation() {
   const { colors, ready: themeReady } = useTheme();
   const { language, chosen, confirmChoice, ready: languageReady } = useI18n();
-  const { ready } = useSession();
+  const { ready, introduced } = useSession();
   const [fontsLoaded, fontError] = useFonts({
     Manrope_500Medium,
     Manrope_700Bold,
@@ -67,7 +68,13 @@ function Navigation() {
     <View style={[styles.page, { backgroundColor: colors.soft }]}>
       <View style={[styles.phone, { direction: language.rtl ? 'rtl' : 'ltr' }]}>
         <ToastProvider>
-          {chosen ? <Screens /> : <LanguagePicker first onDone={confirmChoice} />}
+          {!chosen ? (
+            <LanguagePicker first onDone={confirmChoice} />
+          ) : introduced ? (
+            <Screens />
+          ) : (
+            <NameForm first />
+          )}
         </ToastProvider>
       </View>
       <StatusBar style={colors.dark ? 'light' : 'dark'} />
@@ -80,6 +87,7 @@ function Screens() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="login" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="name" options={{ presentation: 'modal' }} />
       <Stack.Screen name="review/[id]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="booked/[id]" options={{ gestureEnabled: false }} />
     </Stack>

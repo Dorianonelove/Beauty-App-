@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Daha sonra değiştirilemez.",
   "Изменить номер": "Numarayı değiştir",
   "Имя": "Ad",
-  "Имя увидит мастер, к которому вы запишетесь.": "Adınızı randevu aldığınız uzman görecek.",
-  "Как вас зовут?": "Adınız nedir?",
   "Категория": "Kategori",
   "Клиентки не смогут записаться на это время.": "Müşteriler bu saate randevu alamayacak.",
   "Код больше не действует. Запросите новый.": "Kodun süresi doldu. Yenisini isteyin.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Bu, uygulamanın taslak sürümüdür",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Bu hesap engellendi. Desteğe yazın.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Bu dosya uygun değil. PDF, JPEG, PNG veya WebP gerekir.",
-  "Я сейчас на рабочем месте": "Şu an iş yerimdeyim"
+  "Я сейчас на рабочем месте": "Şu an iş yerimdeyim",
+  "Как к вам обращаться?": "Size nasıl hitap edelim?",
+  "Имя или ник": "Ad veya takma ad",
+  "Пропустить": "Atla",
+  "Так вас увидят мастера. Изменить можно в профиле.": "Uzmanlar sizi bu adla görecek. Profilden değiştirebilirsiniz.",
+  "Здравствуйте, {0}!": "Merhaba, {0}!"
 }

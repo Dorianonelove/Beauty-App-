@@ -16,7 +16,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { t, language } = useI18n();
   const { look } = useTheme();
-  const { me, signOut, refresh } = useSession();
+  const { me, name, signOut, refresh } = useSession();
   const saved = (useFavorites().data?.items.length ?? 0) + (useFavoriteWorks().data?.items.length ?? 0);
   const unread = useUnread('client');
   const [sheet, setSheet] = useState<'look' | 'delete' | null>(null);
@@ -30,7 +30,7 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <View>
-        <Text variant="title">{me?.name ?? t('Профиль')}</Text>
+        <Text variant="title">{name ?? t('Профиль')}</Text>
         {me ? <Text variant="small">{`\u2068${me.phone}\u2069`}</Text> : null}
       </View>
       {me ? (
@@ -70,7 +70,7 @@ export default function ProfileScreen() {
         ) : null}
         <MenuRow title={t('Язык')} value={language.name} onPress={() => router.push('/language')} />
         <MenuRow title={t('Оформление')} value={t(LOOKS[look])} onPress={() => setSheet('look')} />
-        {me ? <MenuRow title={t('Имя')} value={me.name ?? ''} onPress={() => router.push('/login')} /> : null}
+        <MenuRow title={t('Имя или ник')} value={name ?? ''} onPress={() => router.push('/name')} />
         <MenuRow title={t('Правила и согласие')} onPress={() => router.push('/legal')} />
       </View>
       {me ? (

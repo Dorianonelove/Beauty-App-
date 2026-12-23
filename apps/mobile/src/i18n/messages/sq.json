@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Më vonë nuk mund të ndryshohet.",
   "Изменить номер": "Ndrysho numrin",
   "Имя": "Emri",
-  "Имя увидит мастер, к которому вы запишетесь.": "Emrin do ta shohë mjeshtri te i cili rezervoni.",
-  "Как вас зовут?": "Si quheni?",
   "Категория": "Kategoria",
   "Клиентки не смогут записаться на это время.": "Klientet nuk do të mund ta rezervojnë këtë kohë.",
   "Код больше не действует. Запросите новый.": "Kodi nuk vlen më. Kërkoni një të ri.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Ky është version provë i aplikacionit",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Kjo llogari është bllokuar. Shkruajini mbështetjes.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Ky skedar nuk përshtatet. Duhet PDF, JPEG, PNG ose WebP.",
-  "Я сейчас на рабочем месте": "Jam tani në vendin e punës"
+  "Я сейчас на рабочем месте": "Jam tani në vendin e punës",
+  "Как к вам обращаться?": "Si t'ju drejtohemi?",
+  "Имя или ник": "Emri ose nofka",
+  "Пропустить": "Kalo",
+  "Так вас увидят мастера. Изменить можно в профиле.": "Kështu do t'ju shohin mjeshtrat. Mund ta ndryshoni te profili.",
+  "Здравствуйте, {0}!": "Përshëndetje, {0}!"
 }
