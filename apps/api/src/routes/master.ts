@@ -2,6 +2,8 @@ import {
   availabilityResponse,
   blockBody,
   dayQuery,
+  documentBody,
+  documentParams,
   guestBookingBody,
   idParams,
   markBody,
@@ -27,6 +29,7 @@ import {
   replyToReview,
   rescheduleAsMaster,
 } from '../services/bookings';
+import { uploadDocument } from '../services/documents';
 import {
   addBlock,
   addService,
@@ -53,6 +56,20 @@ export function masterRoutes({ app, ctx, currentUser }: Api): void {
     saveMasterSettings(ctx, currentUser(req), req.body),
   );
   app.post('/master/submit', { schema: mine }, (req) => submitForReview(ctx, currentUser(req)));
+  app.put(
+    '/master/documents/:kind',
+    {
+      bodyLimit: 8_500_000,
+      config: { rateLimit: { max: 20, timeWindow: '10 minutes' } },
+      schema: { ...mine, params: documentParams, body: documentBody },
+    },
+    async (req) => {
+      const user = currentUser(req);
+      const file = Buffer.from(req.body.fileBase64, 'base64');
+      await uploadDocument(ctx, await findOwnMaster(ctx, user), req.params.kind, file);
+      return getMyMaster(ctx, user);
+    },
+  );
   app.put('/master/schedule', { schema: { ...mine, body: scheduleBody } }, (req) =>
     saveSchedule(ctx, currentUser(req), req.body.intervals),
   );

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { personName, phone } from './auth';
-import { masterBooking, visitOutcome } from './bookings';
+import { masterBooking, serviceIds, visitOutcome } from './bookings';
 import { masterFeatures, service } from './catalog';
-import { categoryCode, localDate, localTime, minorUnits } from './common';
+import { categoryCode, LANGUAGE_CODES, languageCode, localDate, localTime, minorUnits } from './common';
 
 export const MASTER_STATUSES = ['draft', 'review', 'published', 'rejected', 'hidden'] as const;
 export const masterStatus = z.enum(MASTER_STATUSES);
@@ -12,10 +12,14 @@ export const masterSettingsBody = masterFeatures.extend({
   name: personName,
   cityId: z.uuid(),
   about: z.string().trim().max(1000),
-  district: z.string().trim().min(2).max(80),
+  /** Clients see it and can call. It may differ from the phone used to sign in. */
+  phone: phone.nullable(),
+  languages: z.array(languageCode).min(1).max(LANGUAGE_CODES.length),
   address: z.string().trim().min(5).max(200),
   location: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).nullable(),
   manualConfirmation: z.boolean(),
+  /** Offer time freed by a late cancellation at a discount. */
+  hotDiscount: z.boolean(),
 });
 export type MasterSettingsBody = z.infer<typeof masterSettingsBody>;
 
@@ -41,12 +45,28 @@ export const scheduleBody = z.object({
     ),
 });
 
+export const DOCUMENT_KINDS = ['diploma', 'permit'] as const;
+export const documentKind = z.enum(DOCUMENT_KINDS);
+export type DocumentKind = z.infer<typeof documentKind>;
+export const DOCUMENTS_STATUSES = ['none', 'review', 'verified', 'rejected'] as const;
+export const documentsStatus = z.enum(DOCUMENTS_STATUSES);
+export type DocumentsStatus = z.infer<typeof documentsStatus>;
+export const documentParams = z.object({ kind: documentKind });
+/** A PDF or a picture up to about 6 MB. Only the administrator can open it. */
+export const documentBody = z.object({ fileBase64: z.string().min(100).max(8_000_000) });
+
 export const myMaster = masterSettingsBody.extend({
   id: z.uuid(),
   slug: z.string(),
   status: masterStatus,
   services: z.array(service),
   schedule: z.array(workingInterval),
+  photoCount: z.int(),
+  documents: z.object({
+    status: documentsStatus,
+    /** Which files are already uploaded. */
+    uploaded: z.array(documentKind),
+  }),
 });
 export type MyMaster = z.infer<typeof myMaster>;
 
@@ -80,7 +100,7 @@ export type MasterDay = z.infer<typeof masterDay>;
 export const pendingResponse = z.object({ items: z.array(masterBooking) });
 
 export const guestBookingBody = z.object({
-  serviceId: z.uuid(),
+  serviceIds,
   date: localDate,
   time: localTime,
   guestName: personName,

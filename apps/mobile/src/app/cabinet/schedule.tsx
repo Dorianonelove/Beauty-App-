@@ -3,31 +3,28 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { api } from '@/api/client';
 import { useMyMaster, useSaveMaster } from '@/api/queries';
+import { addDays, capitalize, useI18n } from '@/i18n';
 import { type DayHours, dayProblem, timeOptions, toDays, toIntervals } from '@/lib/schedule';
 import { Button, Checkbox, Chip, LinkButton } from '@/ui/controls';
 import { ActionError, Box, Failure, Loading, Screen, Sheet, useGoBack } from '@/ui/layout';
 import { Text } from '@/ui/Text';
 
-const NAMES = ['', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+/** Any Sunday: the names of weekdays are taken from real dates. */
+const SUNDAY = '2026-01-04';
 const TIMES = timeOptions('06:00', '23:30');
 
 export default function ScheduleScreen() {
   const master = useMyMaster();
+  const { t } = useI18n();
   if (master.data) return <ScheduleForm master={master.data} />;
   return (
-    <Screen title="График работы">
+    <Screen title={t('График работы')}>
       {master.error ? <Failure error={master.error} onRetry={() => void master.refetch()} /> : <Loading />}
     </Screen>
   );
 }
 
 type Part = 'start' | 'end' | 'pauseStart' | 'pauseEnd';
-const PART_NAMES: Record<Part, string> = {
-  start: 'Начало дня',
-  end: 'Конец дня',
-  pauseStart: 'Начало перерыва',
-  pauseEnd: 'Конец перерыва',
-};
 const read = (d: DayHours, part: Part) =>
   ({ start: d.start, end: d.end, pauseStart: d.pause?.start, pauseEnd: d.pause?.end })[part];
 
@@ -39,6 +36,8 @@ function write(d: DayHours, part: Part, time: string): DayHours {
 
 function ScheduleForm({ master }: { master: MyMaster }) {
   const goBack = useGoBack();
+  const { t, date } = useI18n();
+  const nameOf = (weekday: number) => capitalize(date(addDays(SUNDAY, weekday), { weekday: 'long' }));
   const [days, setDays] = useState(() => toDays(master.schedule));
   const [editing, setEditing] = useState<{ weekday: number; part: Part } | null>(null);
   const save = useSaveMaster(() => api.put<MyMaster>('/master/schedule', { intervals: toIntervals(days) }));
@@ -58,12 +57,12 @@ function ScheduleForm({ master }: { master: MyMaster }) {
 
   return (
     <Screen
-      title="График работы"
+      title={t('График работы')}
       footer={
         <>
           <ActionError error={save.error} />
           <Button
-            title="Сохранить"
+            title={t('Сохранить')}
             disabled={days.length === 0 || days.some((d) => dayProblem(d) !== null)}
             loading={save.isPending}
             onPress={() => save.mutate(undefined, { onSuccess: goBack })}
@@ -71,10 +70,10 @@ function ScheduleForm({ master }: { master: MyMaster }) {
         </>
       }
     >
-      <Text>Отметьте рабочие дни. Уже сделанные записи не изменятся.</Text>
+      <Text>{t('Отметьте рабочие дни. Уже сделанные записи не изменятся.')}</Text>
       {[1, 2, 3, 4, 5, 6, 7].map((weekday) => {
         const day = days.find((d) => d.weekday === weekday);
-        const name = NAMES[weekday]!;
+        const name = nameOf(weekday);
         const problem = day ? dayProblem(day) : null;
         const chip = (part: Part) => (
           <Chip title={read(day!, part)!} selected={false} onPress={() => setEditing({ weekday, part })} />
@@ -90,25 +89,25 @@ function ScheduleForm({ master }: { master: MyMaster }) {
             {day ? (
               <>
                 <View style={styles.row}>
-                  <Text>с</Text>
+                  <Text>{t('От')}</Text>
                   {chip('start')}
-                  <Text>до</Text>
+                  <Text>{t('До')}</Text>
                   {chip('end')}
                 </View>
                 {day.pause ? (
                   <View style={styles.row}>
-                    <Text>Перерыв с</Text>
+                    <Text>{t('Перерыв')}</Text>
                     {chip('pauseStart')}
-                    <Text>до</Text>
+                    <Text>{t('До')}</Text>
                     {chip('pauseEnd')}
                     <LinkButton
-                      title="Убрать"
+                      title={t('Удалить')}
                       onPress={() => update(weekday, (d) => ({ ...d, pause: null }))}
                     />
                   </View>
                 ) : (
                   <LinkButton
-                    title="Добавить перерыв"
+                    title={t('Добавить перерыв')}
                     onPress={() =>
                       update(weekday, (d) => ({ ...d, pause: { start: '14:00', end: '15:00' } }))
                     }
@@ -116,7 +115,7 @@ function ScheduleForm({ master }: { master: MyMaster }) {
                 )}
                 {problem ? (
                   <Text role="alert" color="danger">
-                    {problem}
+                    {t(problem)}
                   </Text>
                 ) : null}
               </>
@@ -126,8 +125,7 @@ function ScheduleForm({ master }: { master: MyMaster }) {
       })}
       {editing && edited ? (
         <Sheet
-          title={`${PART_NAMES[editing.part]}, ${NAMES[editing.weekday]!.toLowerCase()}`}
-          visible
+          title={`${nameOf(editing.weekday)}${editing.part.startsWith('pause') ? `, ${t('Перерыв')}` : ''}: ${t(editing.part.toLowerCase().endsWith('start') ? 'От' : 'До')}`}
           onClose={() => setEditing(null)}
         >
           <View style={styles.row}>

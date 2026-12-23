@@ -10,8 +10,12 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createQueryClient } from '@/api/queries';
+import { LanguagePicker } from '@/features/LanguagePicker';
+import { I18nProvider, useI18n } from '@/i18n';
+import { FiltersProvider } from '@/lib/filters';
 import { SessionProvider, useSession } from '@/lib/session';
-import { useColors } from '@/ui/theme';
+import { ThemeProvider, useTheme } from '@/ui/theme';
+import { ToastProvider } from '@/ui/Toast';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -30,16 +34,23 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <SessionProvider>
-          <Navigation />
-        </SessionProvider>
+        <I18nProvider>
+          <ThemeProvider>
+            <SessionProvider>
+              <FiltersProvider>
+                <Navigation />
+              </FiltersProvider>
+            </SessionProvider>
+          </ThemeProvider>
+        </I18nProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );
 }
 
 function Navigation() {
-  const colors = useColors();
+  const { colors, ready: themeReady } = useTheme();
+  const { language, chosen, confirmChoice, ready: languageReady } = useI18n();
   const { ready } = useSession();
   const [fontsLoaded, fontError] = useFonts({
     Manrope_500Medium,
@@ -47,22 +58,31 @@ function Navigation() {
     Manrope_800ExtraBold,
     Unbounded_700Bold,
   });
-  const canShow = ready && (fontsLoaded || fontError !== null);
+  const canShow = ready && themeReady && languageReady && (fontsLoaded || fontError !== null);
   useEffect(() => {
     if (canShow) void SplashScreen.hideAsync();
   }, [canShow]);
   if (!canShow) return null;
   return (
     <View style={[styles.page, { backgroundColor: colors.soft }]}>
-      <View style={styles.phone}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-          <Stack.Screen name="login" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="review/[id]" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="booked/[id]" options={{ gestureEnabled: false }} />
-        </Stack>
+      <View style={[styles.phone, { direction: language.rtl ? 'rtl' : 'ltr' }]}>
+        <ToastProvider>
+          {chosen ? <Screens /> : <LanguagePicker first onDone={confirmChoice} />}
+        </ToastProvider>
       </View>
-      <StatusBar style="auto" />
+      <StatusBar style={colors.dark ? 'light' : 'dark'} />
     </View>
+  );
+}
+
+function Screens() {
+  const { colors } = useTheme();
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Screen name="login" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="review/[id]" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="booked/[id]" options={{ gestureEnabled: false }} />
+    </Stack>
   );
 }
 

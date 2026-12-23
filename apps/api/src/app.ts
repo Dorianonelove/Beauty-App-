@@ -11,9 +11,11 @@ import { sql } from 'kysely';
 import type { Context } from './context';
 import type { UserRow } from './db/types';
 import { AppError } from './errors';
+import { chatRoutes } from './routes/chat';
 import { clientRoutes } from './routes/client';
 import { masterRoutes } from './routes/master';
 import { publicRoutes } from './routes/public';
+import { workRoutes } from './routes/works';
 import { authenticate } from './services/auth';
 
 declare module 'fastify' {
@@ -104,6 +106,8 @@ export async function buildApp(ctx: Context, options: AppOptions) {
       publicRoutes(api);
       clientRoutes(api);
       masterRoutes(api);
+      workRoutes(api);
+      chatRoutes(api);
     },
     { prefix: '/v1' },
   );

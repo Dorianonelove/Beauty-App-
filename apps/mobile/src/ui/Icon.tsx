@@ -1,4 +1,5 @@
 import type { CategoryCode } from '@beauty/contract';
+import { useI18n } from '@/i18n';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 
 const SHAPES = {
@@ -28,10 +29,53 @@ const SHAPES = {
       <Ellipse cx="12" cy="6.5" rx="4" ry="2.5" />
     </>
   ),
+  pmu: <Path d="M3 8c4-4 9-5 14-3M20 9l-8 8-3 1 1-3 8-8zM4 21h9" />,
+  inj: <Path d="m17 3 4 4M19 5l-3 3M9 8l7 7M10 7l7 7-6 5H7v-4zM7 18l-4 3M12 11l1.500 1.500" />,
+  laser: <Path d="M9 3h6v6l-1 3h-4L9 9zM12 15v3M8 14.500 6 17M16 14.500l2 2.500M4 21h16" />,
+  tattoo: (
+    <Path d="M12 9v10M12 11C10 5 4 4 4 8c0 3 4 5 8 4M12 11c2-6 8-7 8-3 0 3-4 5-8 4M12 13c-3 0-6 3-4 5 2 1 4-2 4-4M12 13c3 0 6 3 4 5-2 1-4-2-4-4M12 9l-2-4M12 9l2-4" />
+  ),
+  bookmark: <Path d="M6 3h12v18l-6-4.500L6 21z" />,
+  phone: (
+    <Path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z" />
+  ),
+  send: <Path d="M4 12 20 4l-5 16-3-7z" />,
+  map: <Path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" />,
+  talk: <Path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5" />,
+  document: <Path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13l2 2 4-4" />,
+  aim: (
+    <>
+      <Circle cx="12" cy="12" r="6" />
+      <Path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+    </>
+  ),
+  pin: (
+    <>
+      <Path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z" />
+      <Circle cx="12" cy="9.500" r="2.500" />
+    </>
+  ),
+  down: <Path d="m6 9 6 6 6-6" />,
+  up: <Path d="m6 15 6-6 6 6" />,
+  plus: <Path d="M12 5v14M5 12h14" />,
+  minus: <Path d="M5 12h14" />,
+  more: (
+    <>
+      <Circle cx="5" cy="12" r="1" />
+      <Circle cx="12" cy="12" r="1" />
+      <Circle cx="19" cy="12" r="1" />
+    </>
+  ),
   search: (
     <>
       <Circle cx="11" cy="11" r="7" />
       <Path d="m20 20-4-4" />
+    </>
+  ),
+  wall: (
+    <>
+      <Rect x="3" y="3" width="18" height="18" rx="3" />
+      <Path d="M3 9h18M9 21V9" />
     </>
   ),
   calendar: (
@@ -68,6 +112,8 @@ interface Props {
 
 /** Icons are decoration: the button or row around them carries the label. */
 export function Icon({ name, color, size = 24, filled = false }: Props) {
+  const { rtl } = useI18n().language;
+  const flipped = rtl && (name === 'back' || name === 'next' || name === 'send');
   return (
     <Svg
       width={size}
@@ -79,6 +125,7 @@ export function Icon({ name, color, size = 24, filled = false }: Props) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
+      style={flipped ? { transform: [{ scaleX: -1 }] } : undefined}
     >
       {SHAPES[name]}
     </Svg>

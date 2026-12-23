@@ -31,22 +31,30 @@ const bookingBase = z.object({
   id: z.uuid(),
   status: bookingStatus,
   endTime: localTime,
-  serviceTitle: z.string(),
+  /** As they were when booked: later changes to the price list do not touch them. */
+  services: z.array(
+    z.object({
+      id: z.uuid(),
+      title: z.string(),
+      category: categoryCode,
+      durationMin: z.int(),
+      priceMinor: minorUnits,
+    }),
+  ),
   durationMin: z.int(),
+  /** To pay, with the discount already taken off. */
   priceMinor: minorUnits,
+  discountPercent: z.int(),
   currency: z.string(),
 });
 
 /** A booking as its client sees it. */
 export const clientBooking = bookingBase.extend({
-  serviceId: z.uuid(),
   master: z.object({
     id: z.uuid(),
     name: z.string(),
-    category: categoryCode,
-    district: z.string(),
-    /** Only while the booking is active. */
-    address: z.string().nullable(),
+    address: z.string(),
+    phone: z.string().nullable(),
     /** False when the profile is hidden and cannot be opened or booked again. */
     isAvailable: z.boolean(),
   }),
@@ -68,8 +76,15 @@ export const clientBooking = bookingBase.extend({
 export type ClientBooking = z.infer<typeof clientBooking>;
 export const clientBookingsResponse = z.object({ today: localDate, items: z.array(clientBooking) });
 
+/** Several services in one visit take their times one after another. */
+export const serviceIds = z
+  .array(z.uuid())
+  .min(1)
+  .max(10)
+  .refine((ids) => new Set(ids).size === ids.length, 'services must be unique');
+
 export const createBookingBody = z.object({
-  serviceId: z.uuid(),
+  serviceIds,
   startsAt: z.iso.datetime(),
   /** Generated once per attempt, so a retry on a bad connection returns the same booking. */
   idempotencyKey: z.uuid(),
@@ -91,6 +106,8 @@ export type Reliability = z.infer<typeof reliability>;
 /** A booking as the master sees it. */
 export const masterBooking = bookingBase.extend({
   client: z.object({
+    /** Opens the chat. Null for clients the master added by hand. */
+    id: z.uuid().nullable(),
     name: z.string(),
     /** Present only for clients the master added by hand. */
     guestPhone: z.string().nullable(),

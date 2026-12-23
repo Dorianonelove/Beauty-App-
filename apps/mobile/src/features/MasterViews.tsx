@@ -1,7 +1,16 @@
-import { CATEGORY_NAMES, type CategoryCode, type MasterCard } from '@beauty/contract';
+import {
+  CATEGORY_NAMES,
+  type CategoryCode,
+  type LanguageCode,
+  type MasterCard,
+  type MasterFeatures,
+} from '@beauty/contract';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { dayLabel, decimal, money } from '@/lib/format';
+import { photoUrl } from '@/api/client';
+import { languageOf, type Message, useI18n } from '@/i18n';
+import { Flag } from '@/i18n/Flag';
 import { Icon } from '@/ui/Icon';
 import { Tag } from '@/ui/layout';
 import { Text } from '@/ui/Text';
@@ -10,7 +19,13 @@ import { fonts, useColors } from '@/ui/theme';
 const TINTS = ['#f2b8c6', '#bcd6e0', '#e3c8ea', '#f6d5ae', '#c5dcc6'];
 const tintOf = (id: string) => TINTS[[...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % TINTS.length]!;
 
-/** Stands in for the master's photo until photo upload is built. */
+export const FEATURES: Record<keyof MasterFeatures, Message> = {
+  kidsAllowed: 'Можно с ребёнком',
+  parking: 'Парковка',
+  sterileTools: 'Стерильность',
+};
+
+/** Stands in when a master has no photos to show. */
 export function CategoryArt({ id, category, size }: { id: string; category: CategoryCode; size: number }) {
   return (
     <View
@@ -47,7 +62,8 @@ export function Avatar({ id, name, size = 48 }: { id: string; name: string; size
 
 export function Rating({ rating, count }: { rating: number | null; count?: number }) {
   const colors = useColors();
-  if (rating === null) return <Text variant="small">Пока нет отзывов</Text>;
+  const { t, decimal } = useI18n();
+  if (rating === null) return <Text variant="small">{t('Пока нет отзывов')}</Text>;
   return (
     <View style={styles.row}>
       <Icon name="star" size={16} color={colors.star} filled />
@@ -57,31 +73,66 @@ export function Rating({ rating, count }: { rating: number | null; count?: numbe
   );
 }
 
-export const placeOf = (m: { district: string; distanceKm: number | null }) =>
-  m.distanceKm === null ? m.district : `${m.district}, ${decimal(m.distanceKm)} км`;
+export function LanguageFlags({ codes, size = 22 }: { codes: readonly LanguageCode[]; size?: number }) {
+  return (
+    <View aria-label={codes.map((c) => languageOf(c).name).join(', ')} style={styles.flags}>
+      {codes.map((c) => (
+        <Flag key={c} code={c} size={size} />
+      ))}
+    </View>
+  );
+}
+
+/** Street addresses stay in Latin letters, whatever the language around them. */
+export function Place({ address, distanceKm }: { address: string; distanceKm: number | null }) {
+  const { t, decimal } = useI18n();
+  return (
+    <Text variant="small">
+      {/* The invisible marks keep the house number in place in right-to-left languages. */}
+      {`\u2068${address}\u2069`}
+      {distanceKm === null ? '' : `, ${decimal(distanceKm)} ${t('км')}`}
+    </Text>
+  );
+}
 
 export function MasterListItem({ master, today }: { master: MasterCard; today: string }) {
   const router = useRouter();
   const colors = useColors();
-  const next = master.nextSlot;
+  const { t, tr, money, when } = useI18n();
+  const { nextSlot: next, matchedService: matched, currency } = master;
   return (
     <Pressable
       role="link"
+      aria-label={master.name}
       onPress={() => router.push({ pathname: '/master/[ref]', params: { ref: master.id } })}
       style={[styles.item, { borderColor: colors.line }]}
     >
-      <CategoryArt id={master.id} category={master.categories[0] ?? 'nails'} size={96} />
+      {master.cover ? (
+        <Image
+          source={photoUrl(master.cover.small)}
+          alt=""
+          contentFit="cover"
+          style={{ width: 104, height: 124, borderRadius: 20 }}
+        />
+      ) : (
+        <CategoryArt id={master.id} category={master.categories[0] ?? 'nails'} size={104} />
+      )}
       <View style={styles.itemText}>
         <Text variant="strong">{master.name}</Text>
         <Rating rating={master.rating} count={master.reviewCount} />
-        <Text variant="small">
-          {master.categories.map((c) => CATEGORY_NAMES[c]).join(', ')} · {placeOf(master)}
+        <Text variant="small">{master.categories.map((c) => t(CATEGORY_NAMES[c])).join(', ')}</Text>
+        <Place address={master.address} distanceKm={master.distanceKm} />
+        <LanguageFlags codes={master.languages} size={20} />
+        {master.documentsVerified ? <Tag tone="ok" title={t('Документы проверены')} /> : null}
+        <Text variant="strong">
+          {matched
+            ? `${tr(matched.title)}, ${money(matched.priceMinor, currency)}`
+            : t('от {0}', money(master.priceFromMinor, currency))}
         </Text>
-        <Text variant="strong">от {money(master.priceFromMinor, master.currency)}</Text>
         {next ? (
-          <Tag tone="ok" title={`Свободно ${dayLabel(next.date, today)} в ${next.time}`} />
+          <Tag tone="ok" title={t('Свободно: {0}', when(next, today))} />
         ) : (
-          <Tag title="Свободных мест пока нет" />
+          <Tag title={t('Нет мест')} />
         )}
       </View>
     </Pressable>
@@ -91,6 +142,7 @@ export function MasterListItem({ master, today }: { master: MasterCard; today: s
 const styles = StyleSheet.create({
   art: { alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  flags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   item: { flexDirection: 'row', gap: 14, paddingVertical: 14, borderBottomWidth: 1 },
   itemText: { flex: 1, gap: 4 },
 });

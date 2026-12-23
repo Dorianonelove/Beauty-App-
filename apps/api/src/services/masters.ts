@@ -1,11 +1,13 @@
 import { randomBytes } from 'node:crypto';
-import type {
-  blockBody,
-  MasterDay,
-  MasterSettingsBody,
-  MyMaster,
-  ServiceBody,
-  WorkingInterval,
+import {
+  type blockBody,
+  type MasterDay,
+  type MasterSettingsBody,
+  MIN_PHOTOS,
+  type MyMaster,
+  needsDocuments,
+  type ServiceBody,
+  type WorkingInterval,
 } from '@beauty/contract';
 import type { z } from 'zod';
 import type { Context } from '../context';
@@ -16,6 +18,7 @@ import { AppError } from '../errors';
 import { loadBusy, loadHours } from './availability';
 import { ACTIVE_STATUSES, lockCalendar, masterRows, toMasterBookings } from './bookings';
 import { toService } from './catalog';
+import { countPhotos } from './works';
 
 const TRANSLIT: Record<string, string> = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k',
@@ -56,14 +59,24 @@ export async function getMyMaster(ctx: Context, user: UserRow): Promise<MyMaster
     .orderBy('created_at')
     .execute();
   const hours = (await loadHours(ctx.db, [master.id])).get(master.id)!;
+  const photoCount = await countPhotos(ctx.db, master.id);
+  const documents = await ctx.db
+    .selectFrom('master_documents')
+    .select('kind')
+    .where('master_id', '=', master.id)
+    .execute();
   return {
+    photoCount,
     id: master.id,
     slug: master.slug,
     status: master.status,
     name: master.name,
     cityId: master.city_id,
     about: master.about,
-    district: master.district,
+    phone: master.contact_phone,
+    languages: master.languages,
+    hotDiscount: master.hot_discount,
+    documents: { status: master.documents_status, uploaded: documents.map((d) => d.kind) },
     address: master.address,
     location: master.lat !== null && master.lng !== null ? { lat: master.lat, lng: master.lng } : null,
     kidsAllowed: master.kids_allowed,
@@ -93,7 +106,9 @@ export async function saveMasterSettings(ctx: Context, user: UserRow, input: Mas
   const values = {
     name: input.name,
     about: input.about,
-    district: input.district,
+    contact_phone: input.phone,
+    languages: input.languages,
+    hot_discount: input.hotDiscount,
     address: input.address,
     lat: input.location?.lat ?? null,
     lng: input.location?.lng ?? null,
@@ -112,7 +127,13 @@ export async function saveMasterSettings(ctx: Context, user: UserRow, input: Mas
 
 export async function submitForReview(ctx: Context, user: UserRow) {
   const mine = await getMyMaster(ctx, user);
-  if (mine.services.length === 0 || mine.schedule.length === 0) throw new AppError('profile_incomplete');
+  if (mine.services.length === 0 || mine.schedule.length === 0 || mine.photoCount < MIN_PHOTOS) {
+    throw new AppError('profile_incomplete');
+  }
+  const { status } = mine.documents;
+  if (mine.services.some((s) => needsDocuments(s.category)) && (status === 'none' || status === 'rejected')) {
+    throw new AppError('documents_required');
+  }
   const { numUpdatedRows } = await ctx.db
     .updateTable('masters')
     .set({ status: 'review' })

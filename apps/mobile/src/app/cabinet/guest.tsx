@@ -2,13 +2,14 @@ import { type GuestBookingBody, type MasterBooking, personName } from '@beauty/c
 import { randomUUID } from 'expo-crypto';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { api } from '@/api/client';
 import { useCalendarMutation, useMasterDay, useMyMaster } from '@/api/queries';
-import { capitalize, dayLabel, duration, fullDate, normalizePhone } from '@/lib/format';
+import { ServiceList } from '@/features/ServicePicker';
+import { capitalize, useI18n } from '@/i18n';
+import { normalizePhone } from '@/lib/phone';
 import { timeOptions } from '@/lib/schedule';
 import { Button, Chip, Field } from '@/ui/controls';
-import { ActionError, Failure, Loading, Screen, useGoBack } from '@/ui/layout';
+import { ActionError, Chips, Failure, Loading, Screen, useGoBack } from '@/ui/layout';
 import { Text } from '@/ui/Text';
 
 const TIMES = timeOptions('07:00', '22:30');
@@ -17,11 +18,12 @@ const TIMES = timeOptions('07:00', '22:30');
 export default function GuestBookingScreen() {
   const { date } = useLocalSearchParams<{ date: string }>();
   const goBack = useGoBack();
+  const { t, day: dayName, fullDate } = useI18n();
   const master = useMyMaster();
   const day = useMasterDay(date, true);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [serviceId, setServiceId] = useState<string>();
+  const [picked, setPicked] = useState<string[]>([]);
   const [time, setTime] = useState<string>();
   // One key per opened form: a repeated press never makes a second visit.
   const [idempotencyKey] = useState(() => randomUUID());
@@ -29,28 +31,28 @@ export default function GuestBookingScreen() {
     api.post<MasterBooking>('/master/bookings', body),
   );
 
-  const service = master.data?.services.find((s) => s.id === serviceId) ?? master.data?.services[0];
   const guestPhone = phone.trim() ? normalizePhone(phone) : null;
-  const ready = service && time && personName.safeParse(name).success && (!phone.trim() || guestPhone);
-  const isFree = (t: string) =>
+  const ready =
+    picked.length > 0 && time && personName.safeParse(name).success && (!phone.trim() || guestPhone);
+  const isFree = (at: string) =>
     day.data !== undefined &&
-    (day.data.date > day.data.today || t > day.data.now) &&
-    !day.data.bookings.some((b) => b.time <= t && t < b.endTime);
+    (day.data.date > day.data.today || at > day.data.now) &&
+    !day.data.bookings.some((b) => b.time <= at && at < b.endTime);
   const error = master.error ?? day.error;
   return (
     <Screen
-      title="Записать клиентку"
+      title={t('Записать клиентку')}
       footer={
         <>
           <ActionError error={save.error} />
           <Button
-            title="Записать"
+            title={t('Записать')}
             disabled={!ready}
             loading={save.isPending}
             onPress={() => {
-              if (!service || !time) return;
+              if (!time) return;
               const body = {
-                serviceId: service.id,
+                serviceIds: picked,
                 date,
                 time,
                 guestName: name.trim(),
@@ -63,38 +65,35 @@ export default function GuestBookingScreen() {
         </>
       }
     >
-      <Text variant="strong">{capitalize(day.data ? dayLabel(date, day.data.today) : fullDate(date))}</Text>
-      <Field label="Имя клиентки" value={name} onChangeText={setName} maxLength={60} />
+      <Text variant="strong">{day.data ? capitalize(dayName(date, day.data.today)) : fullDate(date)}</Text>
+      <Field label={t('Имя')} value={name} onChangeText={setName} maxLength={60} />
       <Field
-        label="Телефон, если есть"
+        label={t('Номер телефона')}
         value={phone}
         onChangeText={setPhone}
         keyboardType="phone-pad"
         maxLength={24}
-        hint="Его видите только вы."
+        hint={t('Можно не заполнять. Его видите только вы.')}
       />
       {error ? (
         <Failure error={error} onRetry={() => void Promise.all([master.refetch(), day.refetch()])} />
       ) : null}
       {master.data && day.data ? (
         <>
-          <Text variant="heading">Услуга</Text>
-          <View style={styles.chips}>
-            {master.data.services.map((s) => (
-              <Chip
-                key={s.id}
-                title={`${s.title}, ${duration(s.durationMin)}`}
-                selected={s.id === service?.id}
-                onPress={() => setServiceId(s.id)}
-              />
+          <Text variant="heading">{t('Услуги')}</Text>
+          <ServiceList
+            services={master.data.services}
+            selected={picked}
+            onPress={(id) =>
+              setPicked((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id].slice(0, 10)))
+            }
+          />
+          <Text variant="heading">{t('Время')}</Text>
+          <Chips>
+            {TIMES.filter(isFree).map((at) => (
+              <Chip key={at} title={at} selected={at === time} onPress={() => setTime(at)} />
             ))}
-          </View>
-          <Text variant="heading">Время</Text>
-          <View style={styles.chips}>
-            {TIMES.filter(isFree).map((t) => (
-              <Chip key={t} title={t} selected={t === time} onPress={() => setTime(t)} />
-            ))}
-          </View>
+          </Chips>
         </>
       ) : error ? null : (
         <Loading />
@@ -102,5 +101,3 @@ export default function GuestBookingScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } });

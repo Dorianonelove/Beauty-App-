@@ -1,12 +1,15 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useBookings } from '@/api/queries';
+import { useBookings, useUnread } from '@/api/queries';
+import { useI18n } from '@/i18n';
 import { Icon } from '@/ui/Icon';
 import { fonts, useColors } from '@/ui/theme';
 
 export default function TabsLayout() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
+  const unread = useUnread('client');
   const upcoming = useBookings().data?.items.filter((b) => b.isUpcoming).length ?? 0;
   return (
     <Tabs
@@ -27,19 +30,30 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Поиск', tabBarIcon: ({ color }) => <Icon name="search" color={String(color)} /> }}
+        options={{
+          title: t('Поиск'),
+          tabBarIcon: ({ color }) => <Icon name="search" color={String(color)} />,
+        }}
+      />
+      <Tabs.Screen
+        name="feed"
+        options={{ title: t('Лента'), tabBarIcon: ({ color }) => <Icon name="wall" color={String(color)} /> }}
       />
       <Tabs.Screen
         name="bookings"
         options={{
-          title: 'Записи',
+          title: t('Записи'),
           tabBarIcon: ({ color }) => <Icon name="calendar" color={String(color)} />,
           ...(upcoming > 0 ? { tabBarBadge: upcoming } : {}),
         }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: 'Профиль', tabBarIcon: ({ color }) => <Icon name="user" color={String(color)} /> }}
+        options={{
+          title: t('Профиль'),
+          tabBarIcon: ({ color }) => <Icon name="user" color={String(color)} />,
+          ...(unread > 0 ? { tabBarBadge: unread } : {}),
+        }}
       />
     </Tabs>
   );

@@ -1,4 +1,7 @@
 import {
+  waitlistBody,
+  waitlistParams,
+  waitlistResponse,
   clientBooking,
   clientBookingsResponse,
   createBookingBody,
@@ -28,6 +31,7 @@ import {
   rescheduleAsClient,
 } from '../services/bookings';
 import { listFavorites, setFavorite } from '../services/catalog';
+import { joinWaitlist, leaveWaitlist, listWaitlist } from '../services/waitlist';
 
 const OK = { ok: true } as const;
 
@@ -74,6 +78,20 @@ export function clientRoutes({ app, ctx, currentUser, bearerToken }: Api): void 
   });
   app.delete('/me/favorites/:id', { schema: { params: idParams, response: { 200: ok } } }, async (req) => {
     await setFavorite(ctx, currentUser(req).id, req.params.id, false);
+    return OK;
+  });
+
+  app.get('/me/waitlist', { schema: { response: { 200: waitlistResponse } } }, (req) =>
+    listWaitlist(ctx, currentUser(req).id),
+  );
+  const wait = { params: waitlistParams, response: { 200: ok } };
+  app.put('/masters/:id/waitlist/:date', { schema: { ...wait, body: waitlistBody } }, async (req) => {
+    const { id, date } = req.params;
+    await joinWaitlist(ctx, currentUser(req).id, { masterId: id, date, durationMin: req.body.durationMin });
+    return OK;
+  });
+  app.delete('/masters/:id/waitlist/:date', { schema: wait }, async (req) => {
+    await leaveWaitlist(ctx, currentUser(req).id, req.params.id, req.params.date);
     return OK;
   });
 

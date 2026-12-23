@@ -1,10 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import type { ServiceBody, WorkingInterval } from '@beauty/contract';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import type { CategoryCode, ServiceBody, WorkingInterval } from '@beauty/contract';
 import { sql } from 'kysely';
 import { type AppOptions, buildApp } from '../src/app';
 import type { Context } from '../src/context';
 import { createDb } from '../src/db';
 import { migrateToLatest } from '../src/db/migrate';
+import { privateStorage } from '../src/documents';
+import { diskStorage } from '../src/photos';
 
 const ADMIN_URL = process.env.TEST_DATABASE_URL ?? 'postgres://beauty:beauty@localhost:5432/postgres';
 
@@ -22,11 +27,14 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
   const db = createDb(url.toString());
   await migrateToLatest(db);
 
+  const photoDir = await mkdtemp(path.join(tmpdir(), 'photos-'));
   let now = START;
   const codes = new Map<string, string>();
   const ctx: Context = {
     db,
     now: () => now,
+    photos: diskStorage(photoDir),
+    documents: privateStorage(path.join(photoDir, 'documents')),
     codeSecret: 'test-secret-test-secret-test-secret',
     sms: { sendLoginCode: async (phone, code) => void codes.set(phone, code) },
   };
@@ -37,6 +45,8 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     rateLimitMax: 100_000,
     ...options,
   });
+  // The tests live in their own city; the real ones from the migration stay closed.
+  await db.updateTable('cities').set({ is_active: false }).execute();
   const city = await db
     .insertInto('cities')
     .values({ name: 'Тест', timezone: ZONE, currency: 'RUB', is_active: true })
@@ -73,6 +83,8 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     schedule?: WorkingInterval[];
     settings?: object;
     publish?: boolean;
+    /** Ready-made rows without files; the upload itself has its own test. */
+    photos?: { category: CategoryCode; tags: string[] }[];
   }
 
   async function createMaster(o: MasterOptions = {}) {
@@ -81,7 +93,9 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
       name: o.name ?? 'Алина Соколова',
       cityId: city.id,
       about: '',
-      district: 'Центр',
+      phone: null,
+      languages: ['me', 'ru'],
+      hotDiscount: false,
       address: 'Улица 1, квартира 2',
       location: null,
       kidsAllowed: false,
@@ -101,6 +115,23 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     }
     const everyDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, start: '10:00', end: '19:00' }));
     await call('PUT', '/master/schedule', user.token, { intervals: o.schedule ?? everyDay });
+    const created = await call('GET', '/master', user.token);
+    const photos =
+      o.photos ?? Array.from({ length: 3 }, () => ({ category: 'nails' as const, tags: ['Френч'] }));
+    for (const [i, photo] of photos.entries()) {
+      await db
+        .insertInto('works')
+        .values({
+          ...photo,
+          master_id: created.body.id,
+          photo_key: randomUUID(),
+          width: 100,
+          height: 100,
+          caption: '',
+          created_at: new Date(+START - i * 60_000),
+        })
+        .execute();
+    }
     await call('POST', '/master/submit', user.token);
     const { body } = await call('GET', '/master', user.token);
     if (o.publish ?? true) {
@@ -126,11 +157,21 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
     signIn,
     createMaster,
     setNow: (at: Date | string) => void (now = new Date(at)),
-    book: (token: string, serviceId: string, startsAt: string, idempotencyKey: string = randomUUID()) =>
-      call('POST', '/bookings', token, { serviceId, startsAt, idempotencyKey }),
+    book: (
+      token: string,
+      service: string | string[],
+      startsAt: string,
+      idempotencyKey: string = randomUUID(),
+    ) =>
+      call('POST', '/bookings', token, {
+        serviceIds: [service].flat(),
+        startsAt,
+        idempotencyKey,
+      }),
     async close() {
       await app.close();
       await db.destroy();
+      await rm(photoDir, { recursive: true });
       await sql.raw(`drop database ${name}`).execute(admin);
       await admin.destroy();
     },

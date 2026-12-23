@@ -1,22 +1,22 @@
+import { useI18n } from '@/i18n';
 import { Box, Screen } from '@/ui/layout';
 import { Text } from '@/ui/Text';
 
 /** The final texts depend on the launch country and must come from a lawyer before release. */
 export default function LegalScreen() {
+  const { t } = useI18n();
   return (
-    <Screen title="Правила и согласие">
+    <Screen title={t('Правила и согласие')}>
       <Box tone="pink">
         <Text variant="strong" color="onPink">
-          Это черновая версия приложения
+          {t('Это черновая версия приложения')}
         </Text>
-        <Text color="onPink">
-          Здесь появятся правила сервиса, политика конфиденциальности и согласие на обработку личных данных,
-          когда их проверит юрист.
-        </Text>
+        <Text color="onPink">{t('Здесь появятся правила, когда их проверит юрист.')}</Text>
       </Box>
       <Text>
-        Сейчас приложение хранит номер телефона, имя и записи. Мастер видит только ваше имя, запись и
-        надёжность. Удалить аккаунт и личные данные можно в разделе «Профиль».
+        {t(
+          'Приложение хранит ваш телефон, имя, записи и переписку. Мастер видит ваше имя, записи, надёжность и сообщения ему. Удалить всё можно в профиле.',
+        )}
       </Text>
     </Screen>
   );

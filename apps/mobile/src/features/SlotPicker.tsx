@@ -1,7 +1,8 @@
-import type { AvailabilityResponse, Slot } from '@beauty/contract';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { capitalize, dayOfMonth, fullDate, weekdayShort } from '@/lib/format';
+import type { AvailabilityResponse, OfferedSlot } from '@beauty/contract';
+import { type ReactNode, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { dayOfMonth, useI18n } from '@/i18n';
+import { Strip, Tag } from '@/ui/layout';
 import { Text } from '@/ui/Text';
 import { fonts, useColors } from '@/ui/theme';
 
@@ -13,10 +14,12 @@ interface DayProps {
 }
 export function DayButton({ date, selected, dimmed, onPress }: DayProps) {
   const colors = useColors();
+  const { fullDate, weekday } = useI18n();
   return (
     <Pressable
       role="button"
-      aria-selected={selected}
+      aria-pressed={selected}
+      accessibilityState={{ selected }}
       aria-label={fullDate(date)}
       onPress={onPress}
       style={[
@@ -25,7 +28,7 @@ export function DayButton({ date, selected, dimmed, onPress }: DayProps) {
       ]}
     >
       <Text variant="label" color={selected ? 'onButton' : 'muted'}>
-        {weekdayShort(date)}
+        {weekday(date)}
       </Text>
       <Text color={selected ? 'onButton' : 'ink'} style={{ fontFamily: fonts.heavy, fontSize: 20 }}>
         {dayOfMonth(date)}
@@ -36,26 +39,25 @@ export function DayButton({ date, selected, dimmed, onPress }: DayProps) {
 
 interface Props {
   availability: AvailabilityResponse;
-  selected: Slot | null;
-  onSelect: (slot: Slot | null) => void;
+  selected: OfferedSlot | null;
+  onSelect: (slot: OfferedSlot | null) => void;
+  /** What to offer on a working day without free time. */
+  whenFull?: (date: string) => ReactNode;
 }
 
-export function SlotPicker({ availability, selected, onSelect }: Props) {
+export function SlotPicker({ availability, selected, onSelect, whenFull }: Props) {
   const colors = useColors();
+  const { t, fullDate } = useI18n();
   const { days } = availability;
   const [picked, setPicked] = useState<string | null>(null);
   const firstFree = days.find((d) => d.slots.length > 0);
   const day = days.find((d) => d.date === (picked ?? selected?.date)) ?? firstFree ?? days[0];
   if (!day) return null;
+  const discount = Math.max(0, ...day.slots.map((s) => s.discountPercent));
   return (
     <View style={{ gap: 14 }}>
-      <Text variant="heading">День</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.bleed}
-        contentContainerStyle={styles.days}
-      >
+      <Text variant="heading">{t('День')}</Text>
+      <Strip>
         {days.map((d) => (
           <DayButton
             key={d.date}
@@ -68,45 +70,48 @@ export function SlotPicker({ availability, selected, onSelect }: Props) {
             }}
           />
         ))}
-      </ScrollView>
-      <Text variant="heading">Время</Text>
-      <Text variant="small">{capitalize(fullDate(day.date))}</Text>
+      </Strip>
+      <Text variant="heading">{t('Время')}</Text>
+      <Text variant="small">{fullDate(day.date)}</Text>
       {day.slots.length === 0 ? (
-        <Text>
-          {!firstFree
-            ? 'Свободных мест пока нет, загляните позже.'
-            : day.isWorkingDay
-              ? 'На этот день всё занято, выберите другой.'
-              : 'В этот день мастер не работает.'}
-        </Text>
+        <>
+          <Text>{t(day.isWorkingDay ? 'Нет мест' : 'В этот день мастер не работает.')}</Text>
+          {day.isWorkingDay ? whenFull?.(day.date) : null}
+        </>
       ) : (
         <View style={styles.times}>
           {day.slots.map((slot) => {
             const on = slot.startsAt === selected?.startsAt;
+            const cheaper = slot.discountPercent > 0;
             return (
               <Pressable
                 key={slot.startsAt}
                 role="button"
-                aria-selected={on}
-                aria-label={slot.time}
+                aria-pressed={on}
+                accessibilityState={{ selected: on }}
+                aria-label={cheaper ? `${slot.time}, −${slot.discountPercent}%` : slot.time}
                 onPress={() => onSelect(slot)}
                 style={[styles.time, { backgroundColor: on ? colors.button : colors.soft }]}
               >
                 <Text variant="strong" color={on ? 'onButton' : 'ink'}>
                   {slot.time}
                 </Text>
+                {cheaper ? (
+                  <Text variant="label" color={on ? 'onButton' : 'star'}>
+                    −{slot.discountPercent}%
+                  </Text>
+                ) : null}
               </Pressable>
             );
           })}
         </View>
       )}
+      {discount > 0 ? <Tag tone="pink" title={t('Горящие окошки')} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bleed: { marginHorizontal: -16 },
-  days: { gap: 10, paddingHorizontal: 16 },
   day: {
     minWidth: 60,
     minHeight: 72,

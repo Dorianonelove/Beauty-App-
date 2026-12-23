@@ -2,7 +2,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { createQueryClient } from '@/api/queries';
 import BookScreen from '@/app/book/[masterId]';
+import { I18nProvider } from '@/i18n';
 import { SessionProvider } from '@/lib/session';
+import { ToastProvider } from '@/ui/Toast';
 
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
@@ -16,25 +18,39 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 let mockToken: string | null = 'token';
 jest.mock('@/lib/storage', () => ({
-  storage: { get: async () => mockToken, set: jest.fn(), remove: jest.fn() },
+  storage: {
+    get: async (key: string) => (key === 'language' ? 'ru' : mockToken),
+    set: jest.fn(),
+    remove: jest.fn(),
+  },
 }));
 
-const slot = { startsAt: '2026-06-02T09:00:00.000Z', date: '2026-06-02', time: '12:00' };
+const slot = { startsAt: '2026-06-02T09:00:00.000Z', date: '2026-06-02', time: '12:00', discountPercent: 20 };
 const answers: Record<string, unknown> = {
-  '/me': { id: 'u1', phone: '+79990000000', name: 'Катя', isMaster: false, reliability: null },
+  '/me': { id: 'u1', phone: '+38267000000', name: 'Катя', isMaster: false, reliability: null },
   '/bookings': { today: '2026-06-01', items: [] },
   '/masters/m1': {
     id: 'm1',
     name: 'Алина',
-    district: 'Центр',
+    address: 'Mediteranska 18',
+    distanceKm: null,
+    currency: 'EUR',
     services: [
       {
         id: 's1',
         category: 'nails',
-        title: 'Маникюр',
-        priceMinor: 190_000,
-        currency: 'RUB',
+        title: 'Маникюр с гель-лаком',
+        priceMinor: 25_00,
+        currency: 'EUR',
         durationMin: 90,
+      },
+      {
+        id: 's2',
+        category: 'brows',
+        title: 'Только коррекция',
+        priceMinor: 10_00,
+        currency: 'EUR',
+        durationMin: 30,
       },
     ],
   },
@@ -64,12 +80,16 @@ async function openAndPickTime() {
   client = createQueryClient();
   await render(
     <QueryClientProvider client={client}>
-      <SessionProvider>
-        <BookScreen />
-      </SessionProvider>
+      <I18nProvider>
+        <SessionProvider>
+          <ToastProvider>
+            <BookScreen />
+          </ToastProvider>
+        </SessionProvider>
+      </I18nProvider>
     </QueryClientProvider>,
   );
-  await fireEvent.press(await screen.findByLabelText('12:00'));
+  await fireEvent.press(await screen.findByLabelText(/^12:00/));
 }
 const submit = () => fireEvent.press(screen.getByLabelText('Записаться'));
 
@@ -83,15 +103,26 @@ it('repeats the same request after a lost connection instead of booking twice', 
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/booked/[id]', params: { id: 'b1' } }),
   );
   const [first, second] = post.mock.calls.map(([, body]) => body);
-  expect(first).toMatchObject({ serviceId: 's1', startsAt: slot.startsAt });
+  expect(first).toMatchObject({ serviceIds: ['s1'], startsAt: slot.startsAt });
   expect(second).toEqual(first);
+});
+
+it('books several services together and takes the discount off each of them', async () => {
+  post.mockResolvedValueOnce(json(200, { id: 'b2' }));
+  await openAndPickTime();
+  expect(screen.getByText('20\u00a0€')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText(/^Только коррекция/));
+  expect(await screen.findByText('28\u00a0€')).toBeTruthy();
+  await submit();
+  await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+  expect(post.mock.calls[0]![1]).toMatchObject({ serviceIds: ['s1', 's2'], startsAt: slot.startsAt });
 });
 
 it('explains that the time is taken and asks to choose again', async () => {
   post.mockResolvedValueOnce(json(409, { error: { code: 'slot_taken', message: '' } }));
   await openAndPickTime();
   await submit();
-  expect(await screen.findByText('Это время уже занято, выберите другое.')).toBeTruthy();
+  expect(await screen.findByText('Это время уже занято')).toBeTruthy();
   expect(screen.getByText('Выберите время')).toBeTruthy();
   expect(mockReplace).not.toHaveBeenCalled();
 });

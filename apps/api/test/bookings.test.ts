@@ -9,16 +9,15 @@ afterAll(() => h.close());
 beforeEach(() => h.setNow(START));
 
 const TUE = '2026-06-02';
-const slotsOn = async (masterId: string, serviceId: string, date: string) => {
-  const { body } = await h.call('GET', `/masters/${masterId}/availability?serviceId=${serviceId}`);
+const slotsOn = async (masterId: string, serviceId: string, date: string, extra = '') => {
+  const { body } = await h.call('GET', `/masters/${masterId}/availability?serviceIds=${serviceId}${extra}`);
   return body.days.find((d: any) => d.date === date).slots.map((s: any) => s.time) as string[];
 };
 
 describe('booking', () => {
-  it('books a free time, fixes the price and shows the address only then', async () => {
+  it('books a free time and fixes the price', async () => {
     const m = await h.createMaster();
     const client = await h.signIn();
-    expect(JSON.stringify((await h.call('GET', `/masters/${m.id}`)).body)).not.toContain('квартира');
     const { status, body } = await h.book(client.token, m.serviceId, at(TUE, '12:00'));
     expect(status).toBe(200);
     expect(body).toMatchObject({
@@ -38,7 +37,7 @@ describe('booking', () => {
     const later = await h.call('GET', `/bookings/${body.id}`, client.token);
     expect(later.body).toMatchObject({
       priceMinor: 190_000,
-      serviceTitle: 'Маникюр с гель-лаком',
+      services: [{ title: 'Маникюр с гель-лаком', priceMinor: 190_000 }],
       endTime: '13:30',
     });
     expect(await slotsOn(m.id, m.serviceId, TUE)).not.toContain('13:00');
@@ -126,6 +125,82 @@ describe('booking', () => {
       expect(res.status).toBe(404);
     }
   });
+});
+
+describe('several services in one visit', () => {
+  const two = [
+    {},
+    { category: 'brows' as const, title: 'Только коррекция', priceMinor: 1_250, durationMin: 25 },
+  ];
+
+  it('takes the time of all of them and remembers the order', async () => {
+    const m = await h.createMaster({ services: two });
+    const { token } = await h.signIn();
+    const ids = m.services.map((s) => s.id).reverse();
+    const extra = `&serviceIds=${ids[0]}`;
+    expect(await slotsOn(m.id, m.serviceId, TUE, extra)).not.toContain('17:30');
+    expect(await slotsOn(m.id, m.serviceId, TUE)).toContain('17:30');
+    const { body } = await h.book(token, ids, at(TUE, '12:00'));
+    expect(body).toMatchObject({ endTime: '13:55', durationMin: 115, priceMinor: 191_250 });
+    expect(body.services.map((s: any) => s.id)).toEqual(ids);
+  });
+
+  it('refuses a repeated service and one of another master', async () => {
+    const [m, other] = [await h.createMaster(), await h.createMaster()];
+    const { token } = await h.signIn();
+    const time = at(TUE, '12:00');
+    expect((await h.book(token, [m.serviceId, m.serviceId], time)).error).toBe('validation');
+    expect((await h.book(token, [m.serviceId, other.serviceId], time)).error).toBe('not_found');
+    expect((await h.book(token, [], time)).error).toBe('validation');
+  });
+});
+
+describe('time freed at short notice', () => {
+  const offers = async (token?: string) =>
+    (await h.call('GET', `/hot?cityId=${h.cityId}`, token)).body.items as any[];
+
+  it('is discounted for everybody except the person who cancelled', async () => {
+    const m = await h.createMaster({ settings: { hotDiscount: true } });
+    const plain = await h.createMaster();
+    const [a, b] = [await h.signIn(), await h.signIn()];
+    for (const { serviceId } of [m, plain]) {
+      const { body } = await h.book(a.token, serviceId, at(TUE, '12:00'));
+      await h.call('POST', `/bookings/${body.id}/cancel`, a.token);
+    }
+    expect(await offers()).toMatchObject([
+      { master: { id: m.id }, slot: { time: '12:00', discountPercent: 20 }, priceMinor: 152_000 },
+    ]);
+    expect(await offers(a.token)).toEqual([]);
+
+    const booked = (await h.book(b.token, m.serviceId, at(TUE, '12:00'))).body;
+    expect(booked).toMatchObject({ priceMinor: 152_000, discountPercent: 20 });
+    expect(await offers()).toEqual([]);
+    // The discount belongs to the time, not to the client.
+    const move = { startsAt: at(TUE, '15:00') };
+    const moved = await h.call('POST', `/bookings/${booked.id}/reschedule`, b.token, move);
+    expect(moved.body).toMatchObject({ priceMinor: 190_000, discountPercent: 0 });
+  });
+
+  it('keeps its full price when the visit was further away than tomorrow', async () => {
+    const m = await h.createMaster({ settings: { hotDiscount: true } });
+    const { token } = await h.signIn();
+    const { body } = await h.book(token, m.serviceId, at('2026-06-03', '12:00'));
+    await h.call('POST', `/bookings/${body.id}/cancel`, token);
+    expect((await offers()).filter((o) => o.master.id === m.id)).toEqual([]);
+  });
+});
+
+it('tells a waiting client when a full day gets free time', async () => {
+  const m = await h.createMaster({ schedule: [{ weekday: 2, start: '12:00', end: '13:30' }] });
+  const [a, b] = [await h.signIn(), await h.signIn()];
+  const { body } = await h.book(a.token, m.serviceId, at(TUE, '12:00'));
+  await h.call('PUT', `/masters/${m.id}/waitlist/${TUE}`, b.token, { durationMin: 90 });
+  const waiting = async () => (await h.call('GET', '/me/waitlist', b.token)).body.items;
+  expect(await waiting()).toMatchObject([{ master: { id: m.id }, date: TUE, slot: null }]);
+  await h.call('POST', `/bookings/${body.id}/cancel`, a.token);
+  expect(await waiting()).toMatchObject([{ slot: { time: '12:00' } }]);
+  await h.call('DELETE', `/masters/${m.id}/waitlist/${TUE}`, b.token);
+  expect(await waiting()).toEqual([]);
 });
 
 describe('moving and cancelling', () => {

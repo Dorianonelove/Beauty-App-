@@ -3,6 +3,8 @@ import type { ErrorCode } from '@beauty/contract';
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
 const TIMEOUT_MS = 15_000;
 
+export const photoUrl = (path: string): string => API_URL + path;
+
 /** `network` means the server's answer is unknown: the request may or may not have been applied. */
 export type ApiErrorCode = ErrorCode | 'network';
 
@@ -25,11 +27,13 @@ export function setSessionLostHandler(handler: () => void): void {
   onSessionLost = handler;
 }
 
-type Query = Record<string, string | number | boolean | undefined>;
+type Query = Record<string, string | number | boolean | readonly string[] | undefined>;
 
 export function queryString(query: Query): string {
   const pairs = Object.entries(query).flatMap(([key, value]) =>
-    value === undefined || value === '' ? [] : `${key}=${encodeURIComponent(String(value))}`,
+    value === undefined || value === ''
+      ? []
+      : [value].flat().map((v) => `${key}=${encodeURIComponent(String(v))}`),
   );
   return pairs.length ? `?${pairs.join('&')}` : '';
 }

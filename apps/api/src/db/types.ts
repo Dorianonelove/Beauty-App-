@@ -1,4 +1,14 @@
-import type { BookingStatus, CategoryCode, MasterStatus, VisitOutcome } from '@beauty/contract';
+import type {
+  BookingStatus,
+  CategoryCode,
+  ChatSide,
+  ComplaintBody,
+  DocumentKind,
+  DocumentsStatus,
+  LanguageCode,
+  MasterStatus,
+  VisitOutcome,
+} from '@beauty/contract';
 import type { ColumnType, Generated, Selectable } from 'kysely';
 
 type WithDefault<T> = ColumnType<T, T | undefined, T>;
@@ -13,6 +23,7 @@ export interface AppSettingsTable {
   review_days: number;
   booking_horizon_days: number;
   slot_step_minutes: number;
+  hot_discount_percent: number;
 }
 interface CitiesTable {
   id: Generated<string>;
@@ -58,7 +69,6 @@ interface MastersTable {
   status: WithDefault<MasterStatus>;
   name: string;
   about: string;
-  district: string;
   address: string;
   lat: number | null;
   lng: number | null;
@@ -66,6 +76,10 @@ interface MastersTable {
   parking: boolean;
   sterile_tools: boolean;
   manual_confirmation: boolean;
+  contact_phone: string | null;
+  languages: LanguageCode[];
+  hot_discount: boolean;
+  documents_status: WithDefault<DocumentsStatus>;
   created_at: WithDefault<Date>;
 }
 interface ServicesTable {
@@ -94,16 +108,14 @@ interface TimeBlocksTable {
 interface BookingsTable {
   id: Generated<string>;
   master_id: string;
-  service_id: string;
   client_id: string | null;
   guest_name: string | null;
   guest_phone: string | null;
   status: BookingStatus;
   starts_at: Date;
   ends_at: Date;
-  service_title: string;
-  category: CategoryCode;
   price_minor: number;
+  discount_percent: WithDefault<number>;
   currency: string;
   confirm_by: Date | null;
   cancelled_at: Date | null;
@@ -112,6 +124,62 @@ interface BookingsTable {
   created_by: string;
   idempotency_key: string;
   created_at: Date;
+}
+interface BookingServicesTable {
+  booking_id: string;
+  position: number;
+  service_id: string;
+  title: string;
+  category: CategoryCode;
+  price_minor: number;
+  duration_min: number;
+}
+interface MasterDocumentsTable {
+  master_id: string;
+  kind: DocumentKind;
+  file_key: string;
+  extension: 'pdf' | 'jpg' | 'png' | 'webp';
+  uploaded_at: Date;
+}
+interface WaitlistTable {
+  user_id: string;
+  master_id: string;
+  /** Read as text, see db/index.ts. */
+  date: string;
+  duration_min: number;
+  created_at: Date;
+}
+interface WorkFavoritesTable {
+  work_id: string;
+  user_id: string;
+  created_at: Date;
+}
+interface ChatsTable {
+  id: Generated<string>;
+  master_id: string;
+  client_id: string;
+  client_read_id: WithDefault<number>;
+  master_read_id: WithDefault<number>;
+  blocked_by_client: WithDefault<boolean>;
+  blocked_by_master: WithDefault<boolean>;
+}
+interface ChatMessagesTable {
+  id: Generated<number>;
+  chat_id: string;
+  sender: ChatSide;
+  phrase: string | null;
+  body: string | null;
+  idempotency_key: string;
+  sent_at: Date;
+}
+interface ComplaintsTable {
+  id: Generated<string>;
+  author_id: string;
+  target: ComplaintBody['target'];
+  target_id: string;
+  body: string;
+  created_at: Date;
+  resolved_at: Date | null;
 }
 interface BookingEventsTable {
   id: Generated<string>;
@@ -144,6 +212,22 @@ interface ReviewsTable {
   created_at: Date;
   hidden_at: Date | null;
 }
+interface WorksTable {
+  id: Generated<string>;
+  master_id: string;
+  photo_key: string;
+  width: number;
+  height: number;
+  category: CategoryCode;
+  tags: string[];
+  caption: string;
+  created_at: Date;
+  hidden_at: Date | null;
+}
+interface WorkLikesTable {
+  work_id: string;
+  user_id: string;
+}
 interface FavoritesTable {
   user_id: string;
   master_id: string;
@@ -162,10 +246,19 @@ export interface Database {
   working_hours: WorkingHoursTable;
   time_blocks: TimeBlocksTable;
   bookings: BookingsTable;
+  booking_services: BookingServicesTable;
   booking_events: BookingEventsTable;
   visit_marks: VisitMarksTable;
   reviews: ReviewsTable;
   favorites: FavoritesTable;
+  works: WorksTable;
+  work_likes: WorkLikesTable;
+  work_favorites: WorkFavoritesTable;
+  master_documents: MasterDocumentsTable;
+  waitlist: WaitlistTable;
+  chats: ChatsTable;
+  chat_messages: ChatMessagesTable;
+  complaints: ComplaintsTable;
 }
 
 export type UserRow = Selectable<UsersTable>;

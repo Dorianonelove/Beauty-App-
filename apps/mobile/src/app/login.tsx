@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import type { z } from 'zod';
 import { api } from '@/api/client';
 import { useConfig } from '@/api/queries';
-import { normalizePhone } from '@/lib/format';
+import { useI18n } from '@/i18n';
+import { normalizePhone } from '@/lib/phone';
 import { useSession } from '@/lib/session';
 import { Button, Checkbox, Field, LinkButton } from '@/ui/controls';
 import { ActionError, Failure, Loading, Screen, useGoBack } from '@/ui/layout';
@@ -24,6 +25,7 @@ const sendCode = (phone: string, acceptedLegalVersion: string) =>
 
 function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
   const router = useRouter();
+  const { t } = useI18n();
   const config = useConfig();
   const [input, setInput] = useState('');
   const [accepted, setAccepted] = useState(false);
@@ -34,12 +36,12 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
   });
   return (
     <Screen
-      title="Вход"
+      title={t('Войти')}
       footer={
         <>
           <ActionError error={send.error} />
           <Button
-            title="Получить код"
+            title={t('Получить код')}
             disabled={!phone || !accepted || !config.data}
             loading={send.isPending}
             onPress={() => send.mutate()}
@@ -48,12 +50,12 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
       }
     >
       {config.error ? <Failure error={config.error} onRetry={() => void config.refetch()} /> : null}
-      <Text>Пришлём код в SMS. Пароль придумывать не нужно.</Text>
+      <Text>{t('Пришлём код в SMS. Пароль придумывать не нужно.')}</Text>
       <Field
-        label="Номер телефона"
+        label={t('Номер телефона')}
         value={input}
         onChangeText={setInput}
-        placeholder="+7 999 123-45-67"
+        placeholder="+382 67 123 456"
         keyboardType="phone-pad"
         textContentType="telephoneNumber"
         autoComplete="tel"
@@ -63,16 +65,17 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
       <Checkbox
         value={accepted}
         onChange={setAccepted}
-        accessibilityLabel="Принимаю правила сервиса и согласие на обработку личных данных"
-        label="Принимаю правила сервиса и согласие на обработку личных данных"
+        accessibilityLabel={t('Принимаю правила сервиса и согласие на обработку личных данных')}
+        label={t('Принимаю правила сервиса и согласие на обработку личных данных')}
       />
-      <LinkButton title="Прочитать правила и согласие" onPress={() => router.push('/legal')} />
+      <LinkButton title={t('Правила и согласие')} onPress={() => router.push('/legal')} />
     </Screen>
   );
 }
 
 function CodeStep({ phone, onChangePhone }: { phone: string; onChangePhone: () => void }) {
   const goBack = useGoBack();
+  const { t } = useI18n();
   const { signIn } = useSession();
   const config = useConfig();
   const [code, setCode] = useState('');
@@ -107,12 +110,12 @@ function CodeStep({ phone, onChangePhone }: { phone: string; onChangePhone: () =
   }
   return (
     <Screen
-      title="Код из SMS"
+      title={t('Код из SMS')}
       footer={
         <>
           <ActionError error={verify.error ?? resend.error} />
           <Button
-            title={wait > 0 ? `Новый код через ${wait} с` : 'Прислать новый код'}
+            title={wait > 0 ? t('Новый код через {0} с', wait) : t('Получить код')}
             kind="secondary"
             disabled={wait > 0}
             loading={resend.isPending}
@@ -121,9 +124,9 @@ function CodeStep({ phone, onChangePhone }: { phone: string; onChangePhone: () =
         </>
       }
     >
-      <Text>Отправили код на {phone}. Он действует 5 минут.</Text>
+      <Text>{t('Отправили код на {0}. Он действует 5 минут.', `\u2068${phone}\u2069`)}</Text>
       <Field
-        label="Код"
+        label={t('Код из SMS')}
         value={code}
         onChangeText={change}
         keyboardType="number-pad"
@@ -134,13 +137,14 @@ function CodeStep({ phone, onChangePhone }: { phone: string; onChangePhone: () =
         style={{ fontSize: 26, letterSpacing: 8 }}
       />
       {verify.isPending ? <Loading /> : null}
-      <LinkButton title="Изменить номер" onPress={onChangePhone} />
+      <LinkButton title={t('Изменить номер')} onPress={onChangePhone} />
     </Screen>
   );
 }
 
 function NameStep({ initial }: { initial: string }) {
   const goBack = useGoBack();
+  const { t } = useI18n();
   const { setMe } = useSession();
   const [name, setName] = useState(initial);
   const save = useMutation({
@@ -152,12 +156,12 @@ function NameStep({ initial }: { initial: string }) {
   });
   return (
     <Screen
-      title="Как вас зовут?"
+      title={t('Как вас зовут?')}
       footer={
         <>
           <ActionError error={save.error} />
           <Button
-            title="Готово"
+            title={t('Готово')}
             disabled={!personName.safeParse(name).success}
             loading={save.isPending}
             onPress={() => save.mutate()}
@@ -165,9 +169,9 @@ function NameStep({ initial }: { initial: string }) {
         </>
       }
     >
-      <Text>Имя увидит мастер, к которому вы запишетесь.</Text>
+      <Text>{t('Имя увидит мастер, к которому вы запишетесь.')}</Text>
       <Field
-        label="Имя"
+        label={t('Имя')}
         value={name}
         onChangeText={setName}
         autoComplete="name"

@@ -1,4 +1,5 @@
 import type { WorkingInterval } from '@beauty/contract';
+import type { Message } from '@/i18n/languages';
 
 export const minutes = (time: string): number => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 const toTime = (m: number) =>
@@ -48,10 +49,10 @@ export function toIntervals(days: DayHours[]): WorkingInterval[] {
 }
 
 /** Null when the day makes sense, otherwise what is wrong with it. */
-export function dayProblem({ start, end, pause }: DayHours): string | null {
-  if (start >= end) return 'Конец дня должен быть позже начала.';
+export function dayProblem({ start, end, pause }: DayHours): Message | null {
+  if (start >= end) return 'Проверьте время: конец позже начала, перерыв внутри рабочего дня.';
   if (pause && !(start < pause.start && pause.start < pause.end && pause.end < end)) {
-    return 'Перерыв должен быть внутри рабочего дня.';
+    return 'Проверьте время: конец позже начала, перерыв внутри рабочего дня.';
   }
   return null;
 }
