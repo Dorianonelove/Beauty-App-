@@ -31,7 +31,10 @@ if (!slug) {
   console.table(
     documents.map(({ file_key, extension, ...d }) => ({
       ...d,
-      file: path.join(env.DOCUMENT_DIR, `${file_key}.${extension}`),
+      file:
+        env.FILE_STORAGE === 'database'
+          ? `stored_files: documents/${file_key}.${extension}`
+          : path.join(env.DOCUMENT_DIR, `${file_key}.${extension}`),
     })),
   );
   console.log('Complaints');

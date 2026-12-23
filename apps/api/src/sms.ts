@@ -1,3 +1,5 @@
+import type { Env } from './env';
+
 export interface SmsSender {
   sendLoginCode(phone: string, code: string): Promise<void>;
 }
@@ -9,9 +11,12 @@ export const consoleSms: SmsSender = {
   },
 };
 
+const silentSms: SmsSender = { sendLoginCode: async () => {} };
+
 /** The SMS provider depends on the launch country, so production refuses to start without one. */
-export function createSmsSender(nodeEnv: string): SmsSender {
-  if (nodeEnv === 'production')
+export function createSmsSender(env: Pick<Env, 'NODE_ENV' | 'DEMO_CODE'>): SmsSender {
+  if (env.DEMO_CODE) return silentSms;
+  if (env.NODE_ENV === 'production')
     throw new Error('No SMS provider configured: implement SmsSender in src/sms.ts');
   return consoleSms;
 }

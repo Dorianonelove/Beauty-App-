@@ -11,4 +11,6 @@ export interface Context {
   documents: DocumentStorage;
   now: () => Date;
   codeSecret: string;
+  /** Demonstration only: the code that signs in to any number. */
+  demoCode?: string | undefined;
 }
