@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
-    "build": "esbuild src/server.ts src/cli/migrate.ts src/cli/master-status.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@beauty/contract=../../packages/contract/src/index.ts --outdir=dist",
+    "build": "esbuild src/server.ts src/cli/migrate.ts src/cli/master-status.ts src/cli/seed.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@beauty/contract=../../packages/contract/src/index.ts --outdir=dist",
     "migrate": "tsx --env-file-if-exists=.env src/cli/migrate.ts",
     "seed": "tsx --env-file-if-exists=.env src/cli/seed.ts",
     "master:status": "tsx --env-file-if-exists=.env src/cli/master-status.ts",
@@ -16,6 +16,7 @@
     "@beauty/contract": "^0.1.0",
     "@fastify/cors": "^11.4.3",
     "@fastify/rate-limit": "^11.3.1",
+    "@fastify/static": "^11.0.0",
     "@fastify/swagger": "^9.10.0",
     "@fastify/type-provider-zod": "^1.0.4",
     "fastify": "^5.12.10",

@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Nanti tidak bisa diubah.",
   "Изменить номер": "Ganti nomor",
   "Имя": "Nama",
-  "Имя увидит мастер, к которому вы запишетесь.": "Nama akan dilihat ahli tempat Anda membuat janji.",
-  "Как вас зовут?": "Siapa nama Anda?",
   "Категория": "Kategori",
   "Клиентки не смогут записаться на это время.": "Klien tidak akan bisa memesan waktu ini.",
   "Код больше не действует. Запросите новый.": "Kode sudah tidak berlaku. Minta yang baru.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Ini versi draf aplikasi",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Akun ini diblokir. Hubungi dukungan.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Berkas ini tidak cocok. Perlu PDF, JPEG, PNG, atau WebP.",
-  "Я сейчас на рабочем месте": "Saya sedang di tempat kerja"
+  "Я сейчас на рабочем месте": "Saya sedang di tempat kerja",
+  "Как к вам обращаться?": "Kami harus memanggil Anda apa?",
+  "Имя или ник": "Nama atau panggilan",
+  "Пропустить": "Lewati",
+  "Так вас увидят мастера. Изменить можно в профиле.": "Para ahli akan melihat nama ini. Bisa diubah di profil.",
+  "Здравствуйте, {0}!": "Halo, {0}!"
 }

@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Később nem módosítható.",
   "Изменить номер": "Szám módosítása",
   "Имя": "Név",
-  "Имя увидит мастер, к которому вы запишетесь.": "A nevét az a szakember látja, akihez foglal.",
-  "Как вас зовут?": "Hogy hívják?",
   "Категория": "Kategória",
   "Клиентки не смогут записаться на это время.": "Az ügyfelek nem foglalhatják le ezt az időt.",
   "Код больше не действует. Запросите новый.": "A kód már nem érvényes. Kérjen újat.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Ez az app tervezet változata",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Ez a fiók le van tiltva. Írjon az ügyfélszolgálatnak.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Ez a fájl nem megfelelő. PDF, JPEG, PNG vagy WebP kell.",
-  "Я сейчас на рабочем месте": "Most a munkahelyemen vagyok"
+  "Я сейчас на рабочем месте": "Most a munkahelyemen vagyok",
+  "Как к вам обращаться?": "Hogyan szólíthatjuk?",
+  "Имя или ник": "Név vagy becenév",
+  "Пропустить": "Kihagyás",
+  "Так вас увидят мастера. Изменить можно в профиле.": "A szakemberek így látják majd. A profilban módosítható.",
+  "Здравствуйте, {0}!": "Üdvözöljük, {0}!"
 }

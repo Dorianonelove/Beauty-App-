@@ -259,6 +259,7 @@ export interface Database {
   chats: ChatsTable;
   chat_messages: ChatMessagesTable;
   complaints: ComplaintsTable;
+  stored_files: { name: string; content: Buffer };
 }
 
 export type UserRow = Selectable<UsersTable>;

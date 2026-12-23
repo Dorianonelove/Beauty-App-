@@ -1,4 +1,4 @@
-/** Fills a development database with made-up masters. Never runs in production. */
+/** Fills a development or demonstration database with made-up masters. */
 import { randomUUID } from 'node:crypto';
 import {
   type CategoryCode,
@@ -11,11 +11,12 @@ import sharp from 'sharp';
 import { createDb } from '../db';
 import { addDays, atTime, toLocalDate, weekdayOf } from '../domain/time';
 import { loadEnv } from '../env';
-import { diskStorage, processPhoto } from '../photos';
+import { processPhoto } from '../photos';
 import { makeSlug } from '../services/masters';
+import { createStorage } from '../storage';
 
 const env = loadEnv();
-if (env.NODE_ENV === 'production') throw new Error('Demo data is not for production');
+if (env.NODE_ENV === 'production' && !env.DEMO_CODE) throw new Error('Demo data is not for production');
 const db = createDb(env.DATABASE_URL, 1);
 if (await db.selectFrom('masters').select('id').executeTakeFirst()) {
   console.log('The database already has data, nothing to do');
@@ -86,7 +87,7 @@ const city = await db.selectFrom('cities').selectAll().where('name', '=', 'Budva
 const zone = city.timezone;
 const today = toLocalDate(new Date(), zone);
 
-const photos = diskStorage(env.PHOTO_DIR);
+const { photos } = createStorage(env, db);
 const PALETTES = [
   ['#e9a3b5', '#c2274d', '#fbe3ea'],
   ['#8fb6c9', '#2c3e63', '#e8f3f7'],

@@ -17,6 +17,7 @@ import { masterRoutes } from './routes/master';
 import { publicRoutes } from './routes/public';
 import { workRoutes } from './routes/works';
 import { authenticate } from './services/auth';
+import { isScreenRequest, serveWeb } from './web';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -30,6 +31,8 @@ export interface AppOptions {
   logger: boolean;
   /** Requests per minute from one address. */
   rateLimitMax: number;
+  /** Folder with the web build of the app, if this server also shows the screens. */
+  webDir?: string | undefined;
 }
 
 const bearerToken = (req: FastifyRequest) => req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
@@ -75,7 +78,11 @@ export async function buildApp(ctx: Context, options: AppOptions) {
     }
     return res.status(known.status).send(reply(known));
   });
-  app.setNotFoundHandler((_req, res) => res.status(404).send(reply(new AppError('not_found'))));
+  app.setNotFoundHandler((req, res) => {
+    if (options.webDir && isScreenRequest(req.method, req.url, req.headers.accept))
+      return res.sendFile('index.html');
+    return res.status(404).send(reply(new AppError('not_found')));
+  });
 
   await app.register(cors, {
     origin: options.webOrigins,
@@ -86,6 +93,8 @@ export async function buildApp(ctx: Context, options: AppOptions) {
     timeWindow: '1 minute',
     errorResponseBuilder: () => new AppError('rate_limited'),
   });
+
+  if (options.webDir) await serveWeb(app, options.webDir);
 
   app.get('/health', async () => {
     await sql`select 1`.execute(ctx.db);

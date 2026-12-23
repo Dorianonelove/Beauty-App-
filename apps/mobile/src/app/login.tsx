@@ -1,10 +1,11 @@
-import { type Me, personName, type verifyCodeResponse } from '@beauty/contract';
+import type { verifyCodeResponse } from '@beauty/contract';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import type { z } from 'zod';
 import { api } from '@/api/client';
 import { useConfig } from '@/api/queries';
+import { NameForm } from '@/features/NameForm';
 import { useI18n } from '@/i18n';
 import { normalizePhone } from '@/lib/phone';
 import { useSession } from '@/lib/session';
@@ -14,8 +15,9 @@ import { Text } from '@/ui/Text';
 
 export default function LoginScreen() {
   const { me } = useSession();
+  const goBack = useGoBack();
   const [phone, setPhone] = useState<string | null>(null);
-  if (me) return <NameStep initial={me.name ?? ''} />;
+  if (me) return <NameForm onDone={goBack} />;
   if (phone) return <CodeStep phone={phone} onChangePhone={() => setPhone(null)} />;
   return <PhoneStep onSent={setPhone} />;
 }
@@ -90,8 +92,8 @@ function CodeStep({ phone, onChangePhone }: { phone: string; onChangePhone: () =
     mutationFn: (value: string) =>
       api.post<z.infer<typeof verifyCodeResponse>>('/auth/verify', { phone, code: value }),
     onSuccess: async ({ token, me }) => {
-      await signIn(token, me);
-      if (me.name) goBack();
+      const person = await signIn(token, me);
+      if (person.name) goBack();
     },
     onError: () => setCode(''),
   });
@@ -138,47 +140,6 @@ function CodeStep({ phone, onChangePhone }: { phone: string; onChangePhone: () =
       />
       {verify.isPending ? <Loading /> : null}
       <LinkButton title={t('Изменить номер')} onPress={onChangePhone} />
-    </Screen>
-  );
-}
-
-function NameStep({ initial }: { initial: string }) {
-  const goBack = useGoBack();
-  const { t } = useI18n();
-  const { setMe } = useSession();
-  const [name, setName] = useState(initial);
-  const save = useMutation({
-    mutationFn: () => api.patch<Me>('/me', { name: name.trim() }),
-    onSuccess: (me) => {
-      setMe(me);
-      goBack();
-    },
-  });
-  return (
-    <Screen
-      title={t('Как вас зовут?')}
-      footer={
-        <>
-          <ActionError error={save.error} />
-          <Button
-            title={t('Готово')}
-            disabled={!personName.safeParse(name).success}
-            loading={save.isPending}
-            onPress={() => save.mutate()}
-          />
-        </>
-      }
-    >
-      <Text>{t('Имя увидит мастер, к которому вы запишетесь.')}</Text>
-      <Field
-        label={t('Имя')}
-        value={name}
-        onChangeText={setName}
-        autoComplete="name"
-        textContentType="name"
-        autoFocus
-        maxLength={60}
-      />
     </Screen>
   );
 }

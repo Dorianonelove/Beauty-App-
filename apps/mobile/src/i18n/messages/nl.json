@@ -261,8 +261,6 @@
   "Изменить её потом не получится.": "Later kun je dit niet meer wijzigen.",
   "Изменить номер": "Nummer wijzigen",
   "Имя": "Naam",
-  "Имя увидит мастер, к которому вы запишетесь.": "De specialist bij wie je boekt ziet je naam.",
-  "Как вас зовут?": "Hoe heet je?",
   "Категория": "Categorie",
   "Клиентки не смогут записаться на это время.": "Klanten kunnen deze tijd niet boeken.",
   "Код больше не действует. Запросите новый.": "De code is verlopen. Vraag een nieuwe aan.",
@@ -347,5 +345,10 @@
   "Это черновая версия приложения": "Dit is een voorlopige versie van de app",
   "Этот аккаунт заблокирован. Напишите в поддержку.": "Dit account is geblokkeerd. Schrijf naar support.",
   "Этот файл не подходит. Нужен PDF, JPEG, PNG или WebP.": "Dit bestand past niet. Nodig is PDF, JPEG, PNG of WebP.",
-  "Я сейчас на рабочем месте": "Ik ben nu op mijn werkplek"
+  "Я сейчас на рабочем месте": "Ik ben nu op mijn werkplek",
+  "Как к вам обращаться?": "Hoe mogen we je noemen?",
+  "Имя или ник": "Naam of bijnaam",
+  "Пропустить": "Overslaan",
+  "Так вас увидят мастера. Изменить можно в профиле.": "Zo zien specialisten je. Je kunt dit wijzigen in je profiel.",
+  "Здравствуйте, {0}!": "Hallo, {0}!"
 }

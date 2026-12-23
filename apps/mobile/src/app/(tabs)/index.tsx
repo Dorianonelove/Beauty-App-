@@ -10,6 +10,7 @@ import { FilterChips } from '@/features/FilterChips';
 import { CategoryArt, MasterListItem } from '@/features/MasterViews';
 import { capitalize, type Message, useI18n } from '@/i18n';
 import { type Sort, useFilters } from '@/lib/filters';
+import { useSession } from '@/lib/session';
 import { cityMap } from '@/maps';
 import { Button, Chip } from '@/ui/controls';
 import { Icon } from '@/ui/Icon';
@@ -30,6 +31,7 @@ export default function CatalogScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t } = useI18n();
+  const { name } = useSession();
   const config = useConfig();
   const city = config.data?.cities[0];
   const filters = useFilters();
@@ -61,6 +63,11 @@ export default function CatalogScreen() {
           </Pressable>
         ) : null}
       </View>
+      {name ? (
+        <Text variant="heading" numberOfLines={1}>
+          {t('Здравствуйте, {0}!', `\u2068${name}\u2069`)}
+        </Text>
+      ) : null}
       <View style={[styles.search, { backgroundColor: colors.soft }]}>
         <Icon name="search" color={colors.muted} />
         <TextInput

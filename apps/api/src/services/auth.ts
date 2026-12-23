@@ -24,7 +24,7 @@ export async function requestCode(ctx: Context, phone: string, acceptedLegalVers
   if (acceptedLegalVersion !== legalVersion) throw new AppError('consent_required');
 
   const now = ctx.now();
-  const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+  const code = ctx.demoCode ?? String(randomInt(0, 1_000_000)).padStart(6, '0');
   await ctx.db.transaction().execute(async (tx) => {
     // Parallel requests for one phone must not slip past the limits together.
     await sql`select pg_advisory_xact_lock(hashtextextended(${phone}, 0))`.execute(tx);
