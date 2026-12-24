@@ -350,5 +350,6 @@
   "Имя или ник": "Nome o nickname",
   "Пропустить": "Salta",
   "Так вас увидят мастера. Изменить можно в профиле.": "I professionisti ti vedranno così. Puoi cambiarlo nel profilo.",
-  "Здравствуйте, {0}!": "Ciao, {0}!"
+  "Здравствуйте, {0}!": "Ciao, {0}!",
+  "Код страны": "Prefisso internazionale"
 }

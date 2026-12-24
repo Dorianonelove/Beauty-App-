@@ -7,7 +7,7 @@ import { api } from '@/api/client';
 import { useConfig } from '@/api/queries';
 import { NameForm } from '@/features/NameForm';
 import { useI18n } from '@/i18n';
-import { normalizePhone } from '@/lib/phone';
+import { PhoneField } from '@/features/PhoneField';
 import { useSession } from '@/lib/session';
 import { Button, Checkbox, Field, LinkButton } from '@/ui/controls';
 import { ActionError, Failure, Loading, Screen, useGoBack } from '@/ui/layout';
@@ -29,9 +29,11 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
   const router = useRouter();
   const { t } = useI18n();
   const config = useConfig();
-  const [input, setInput] = useState('');
+  const [{ input, phone }, setTyped] = useState<{ input: string; phone: string | null }>({
+    input: '',
+    phone: null,
+  });
   const [accepted, setAccepted] = useState(false);
-  const phone = normalizePhone(input);
   const send = useMutation({
     mutationFn: () => sendCode(phone!, config.data!.legalVersion),
     onSuccess: () => onSent(phone!),
@@ -53,16 +55,11 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
     >
       {config.error ? <Failure error={config.error} onRetry={() => void config.refetch()} /> : null}
       <Text>{t('Пришлём код в SMS. Пароль придумывать не нужно.')}</Text>
-      <Field
-        label={t('Номер телефона')}
+      <PhoneField
         value={input}
-        onChangeText={setInput}
-        placeholder="+382 67 123 456"
-        keyboardType="phone-pad"
-        textContentType="telephoneNumber"
-        autoComplete="tel"
+        onChange={(text, next) => setTyped({ input: text, phone: next })}
+        placeholder="067 123 456"
         autoFocus
-        maxLength={24}
       />
       <Checkbox
         value={accepted}

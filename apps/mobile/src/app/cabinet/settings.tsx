@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { api } from '@/api/client';
 import { useConfig, useMyMaster, useSaveMaster } from '@/api/queries';
+import { PhoneField } from '@/features/PhoneField';
 import { LanguageChips } from '@/features/FilterChips';
 import { useI18n } from '@/i18n';
 import { askLocation } from '@/lib/location';
-import { normalizePhone } from '@/lib/phone';
 import { useSession } from '@/lib/session';
 import { Button, Checkbox, Field } from '@/ui/controls';
 import { ActionError, Box, Failure, Loading, Screen, useGoBack } from '@/ui/layout';
@@ -108,16 +108,14 @@ function SettingsForm({ initial, rules }: FormProps) {
       }
     >
       <Field label={t('Имя')} value={form.name} onChangeText={(v) => set('name', v)} maxLength={60} />
-      <Field
+      <PhoneField
         label={t('Телефон для клиенток')}
         value={phoneText}
-        onChangeText={(v) => {
-          setPhoneText(v);
-          set('phone', normalizePhone(v));
+        onChange={(text, next) => {
+          setPhoneText(text);
+          set('phone', next);
         }}
-        placeholder="+382 67 123 456"
-        keyboardType="phone-pad"
-        maxLength={24}
+        placeholder="067 123 456"
         hint={t('Его увидят все, и по нему смогут звонить. Можно не заполнять.')}
       />
       <View style={{ gap: 8 }}>

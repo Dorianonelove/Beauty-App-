@@ -21,6 +21,7 @@
     "@fastify/type-provider-zod": "^1.0.4",
     "fastify": "^5.12.10",
     "kysely": "^0.29.10",
+    "libphonenumber-js": "^1.13.19",
     "luxon": "^3.7.2",
     "openapi-types": "^13.1.1",
     "pg": "^8.23.1",

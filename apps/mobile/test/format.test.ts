@@ -54,6 +54,11 @@ it('understands phones the way people type them', () => {
   expect(normalizePhone('00381 64 1234567')).toBe('+381641234567');
   expect(normalizePhone('+7 (999) 123-45-67')).toBe('+79991234567');
   expect(normalizePhone('067 12')).toBeNull();
+  expect(normalizePhone('8 999 123-45-67', 'RU')).toBe('+79991234567');
+  expect(normalizePhone('8 999 123-45-67')).toBeNull();
+  expect(normalizePhone('030 901820', 'DE')).toBe('+4930901820');
+  expect(normalizePhone('+298 201234')).toBe('+298201234');
+  expect(normalizePhone('+382 067 123 456')).toBe('+38267123456');
 });
 
 it('never shows emptiness around the map and joins pins that are too close', () => {

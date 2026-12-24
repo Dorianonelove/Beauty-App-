@@ -350,5 +350,6 @@
   "Имя или ник": "Prénom ou pseudo",
   "Пропустить": "Passer",
   "Так вас увидят мастера. Изменить можно в профиле.": "Les pros vous verront sous ce nom. Vous pouvez le changer dans le profil.",
-  "Здравствуйте, {0}!": "Bonjour, {0} !"
+  "Здравствуйте, {0}!": "Bonjour, {0} !",
+  "Код страны": "Indicatif du pays"
 }
