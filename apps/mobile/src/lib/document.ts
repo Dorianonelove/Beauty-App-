@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 /** The server takes files up to about 6 MB. */
 const MAX_BYTES = 6_000_000;
 
-export type PickedDocument = { base64: string } | 'too-big' | null;
+type PickedDocument = { base64: string } | 'too-big' | null;
 
 /** Opens the files of the phone. Null when the person changed their mind. */
 export async function pickDocument(): Promise<PickedDocument> {

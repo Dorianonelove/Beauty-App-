@@ -3,7 +3,7 @@ import { type DocumentStorage, privateStorage } from './documents';
 import type { Env } from './env';
 import { diskStorage, type PhotoStorage } from './photos';
 
-export interface Storage {
+interface Storage {
   photos: PhotoStorage;
   documents: DocumentStorage;
 }

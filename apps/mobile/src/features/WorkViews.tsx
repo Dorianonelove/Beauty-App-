@@ -47,7 +47,7 @@ export function useWorkTitle() {
   return (work: Pick<Work, 'tags'>) => work.tags.map(tr).join(', ');
 }
 
-export function LikeButton({ work }: { work: Work }) {
+function LikeButton({ work }: { work: Work }) {
   const router = useRouter();
   const colors = useColors();
   const { me } = useSession();

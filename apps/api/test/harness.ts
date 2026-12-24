@@ -15,7 +15,7 @@ const ADMIN_URL = process.env.TEST_DATABASE_URL ?? 'postgres://beauty:beauty@loc
 
 /** Monday, 10:00 in Kazan-like UTC+3. */
 export const START = new Date('2026-06-01T07:00:00Z');
-export const ZONE = 'Europe/Moscow';
+const ZONE = 'Europe/Moscow';
 
 /** The real API on a fresh real database: only the clock and SMS are under the test's control. */
 export async function createHarness(options: Partial<AppOptions> = {}) {

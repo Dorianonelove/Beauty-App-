@@ -39,7 +39,7 @@ export function diskStorage(root: string): PhotoStorage {
   };
 }
 
-export interface ProcessedPhoto {
+interface ProcessedPhoto {
   large: Buffer;
   small: Buffer;
   width: number;

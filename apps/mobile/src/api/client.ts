@@ -29,7 +29,7 @@ export function setSessionLostHandler(handler: () => void): void {
 
 type Query = Record<string, string | number | boolean | readonly string[] | undefined>;
 
-export function queryString(query: Query): string {
+function queryString(query: Query): string {
   const pairs = Object.entries(query).flatMap(([key, value]) =>
     value === undefined || value === ''
       ? []

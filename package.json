@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "test": "npm test --workspaces --if-present",
     "api": "npm run dev -w @beauty/api",
-    "mobile": "npm start -w @beauty/mobile"
+    "mobile": "npm start -w @beauty/mobile",
+    "i18n:add": "node scripts/add-language.mjs"
   },
   "devDependencies": {
     "eslint": "^10.17.0",

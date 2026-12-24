@@ -1,6 +1,6 @@
 import type { Reliability } from '@beauty/contract';
 
-export interface VisitCounts {
+interface VisitCounts {
   onTime: number;
   late: number;
   noShows: number;

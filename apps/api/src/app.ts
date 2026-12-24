@@ -54,8 +54,10 @@ function createServer(options: AppOptions) {
   }).withTypeProvider<ZodTypeProvider>();
 }
 
+type Server = ReturnType<typeof createServer>;
+
 export interface Api {
-  app: ReturnType<typeof createServer>;
+  app: Server;
   ctx: Context;
   currentUser: typeof currentUser;
   bearerToken: typeof bearerToken;
@@ -111,7 +113,7 @@ export async function buildApp(ctx: Context, options: AppOptions) {
         // An expired session must send the person to the login screen, not quietly act as a guest.
         if (!req.user && req.url !== '/v1/auth/logout') throw new AppError('unauthorized');
       });
-      const api = { app: scope as unknown as Api['app'], ctx, currentUser, bearerToken };
+      const api = { app: scope.withTypeProvider<ZodTypeProvider>(), ctx, currentUser, bearerToken };
       publicRoutes(api);
       clientRoutes(api);
       masterRoutes(api);

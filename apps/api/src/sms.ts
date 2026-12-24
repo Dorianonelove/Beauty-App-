@@ -5,7 +5,7 @@ export interface SmsSender {
 }
 
 /** Development only: prints the code instead of sending it. */
-export const consoleSms: SmsSender = {
+const consoleSms: SmsSender = {
   async sendLoginCode(phone, code) {
     console.log(`[sms] ${phone}: ${code}`);
   },

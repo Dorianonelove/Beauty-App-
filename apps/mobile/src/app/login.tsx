@@ -35,8 +35,8 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
   });
   const [accepted, setAccepted] = useState(false);
   const send = useMutation({
-    mutationFn: () => sendCode(phone!, config.data!.legalVersion),
-    onSuccess: () => onSent(phone!),
+    mutationFn: ({ to, version }: { to: string; version: string }) => sendCode(to, version),
+    onSuccess: (_, { to }) => onSent(to),
   });
   return (
     <Screen
@@ -48,7 +48,9 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
             title={t('Получить код')}
             disabled={!phone || !accepted || !config.data}
             loading={send.isPending}
-            onPress={() => send.mutate()}
+            onPress={() => {
+              if (phone && config.data) send.mutate({ to: phone, version: config.data.legalVersion });
+            }}
           />
         </>
       }
@@ -95,7 +97,7 @@ function CodeStep({ phone, onChangePhone }: { phone: string; onChangePhone: () =
     onError: () => setCode(''),
   });
   const resend = useMutation({
-    mutationFn: () => sendCode(phone, config.data!.legalVersion),
+    mutationFn: (version: string) => sendCode(phone, version),
     onSuccess: ({ retryAfterSec }) => {
       verify.reset();
       setWait(retryAfterSec);
@@ -116,9 +118,11 @@ function CodeStep({ phone, onChangePhone }: { phone: string; onChangePhone: () =
           <Button
             title={wait > 0 ? t('Новый код через {0} с', wait) : t('Получить код')}
             kind="secondary"
-            disabled={wait > 0}
+            disabled={wait > 0 || !config.data}
             loading={resend.isPending}
-            onPress={() => resend.mutate()}
+            onPress={() => {
+              if (config.data) resend.mutate(config.data.legalVersion);
+            }}
           />
         </>
       }

@@ -62,7 +62,7 @@ type HotStarts = Map<string, Set<number>>;
  * Starts of visits that clients cancelled for today or tomorrow, for masters who agreed to offer
  * such time at a discount. Whether the time is still free is up to the caller.
  */
-export async function loadHotStarts(
+async function loadHotStarts(
   db: Db,
   masterIds: string[],
   { now, zone, viewerId }: { now: Date; zone: string; viewerId?: string | undefined },
