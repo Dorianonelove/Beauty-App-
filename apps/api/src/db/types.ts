@@ -8,6 +8,7 @@ import type {
 	LanguageCode,
 	MasterStatus,
 	VisitOutcome,
+	DeletionReason,
 } from '@beauty/contract';
 import type { ColumnType, Generated, Selectable } from 'kysely';
 
@@ -50,6 +51,7 @@ interface ConsentsTable {
 }
 interface LoginCodesTable {
 	id: Generated<string>;
+	purpose: WithDefault<'login' | 'deletion'>;
 	phone: string;
 	code_hash: string;
 	legal_version: string;
@@ -57,6 +59,13 @@ interface LoginCodesTable {
 	created_at: Date;
 	expires_at: Date;
 	used_at: Date | null;
+}
+interface AccountDeletionsTable {
+	id: Generated<string>;
+	reason: DeletionReason | null;
+	comment: WithDefault<string>;
+	was_master: boolean;
+	created_at: Date;
 }
 interface SessionsTable {
 	token_hash: string;
@@ -245,6 +254,7 @@ export interface Database {
 	users: UsersTable;
 	consents: ConsentsTable;
 	login_codes: LoginCodesTable;
+	account_deletions: AccountDeletionsTable;
 	sessions: SessionsTable;
 	masters: MastersTable;
 	services: ServicesTable;

@@ -358,5 +358,7 @@
 	"Сначала отмените или завершите будущие записи.": "Nejprve zrušte nebo dokončete nadcházející rezervace.",
 	"Стать мастером": "Staňte se mistrem",
 	"Переписка с мастерами": "Zprávy s mistry",
-	"Переписка с клиентами": "Zprávy s klienty"
+	"Переписка с клиентами": "Zprávy s klienty",
+	"Удаление подтверждается кодом из SMS на нашей странице в браузере.": "Smazání se potvrzuje SMS kódem na naší stránce v prohlížeči.",
+	"Перейти к удалению": "Pokračovat ke smazání"
 }

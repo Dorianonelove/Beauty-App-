@@ -358,5 +358,7 @@
 	"Сначала отмените или завершите будущие записи.": "Primero cancele o complete las citas pendientes.",
 	"Стать мастером": "Hágase profesional",
 	"Переписка с мастерами": "Chats con profesionales",
-	"Переписка с клиентами": "Chats con clientes"
+	"Переписка с клиентами": "Chats con clientes",
+	"Удаление подтверждается кодом из SMS на нашей странице в браузере.": "La eliminación se confirma con un código SMS en nuestra página del navegador.",
+	"Перейти к удалению": "Continuar a la eliminación"
 }

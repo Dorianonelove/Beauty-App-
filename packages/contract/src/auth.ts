@@ -30,3 +30,22 @@ export type Me = z.infer<typeof me>;
 
 export const verifyCodeResponse = z.object({ token: z.string(), me });
 export const updateMeBody = z.object({ name: personName });
+
+export const DELETION_REASONS = [
+	'not_needed',
+	'no_masters',
+	'no_clients',
+	'inconvenient',
+	'bugs',
+	'other_service',
+	'privacy',
+	'other',
+] as const;
+export const deletionReason = z.enum(DELETION_REASONS);
+export type DeletionReason = z.infer<typeof deletionReason>;
+
+export const deletionCodeBody = z.object({ phone });
+export const deleteAccountBody = verifyCodeBody.extend({
+	reason: deletionReason.nullable(),
+	comment: z.string().trim().max(500),
+});

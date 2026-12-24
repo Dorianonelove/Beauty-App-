@@ -358,5 +358,7 @@
 	"Сначала отмените или завершите будущие записи.": "Trước tiên hãy hủy hoặc hoàn tất các lịch hẹn sắp tới.",
 	"Стать мастером": "Trở thành thợ",
 	"Переписка с мастерами": "Trò chuyện với thợ",
-	"Переписка с клиентами": "Trò chuyện với khách"
+	"Переписка с клиентами": "Trò chuyện với khách",
+	"Удаление подтверждается кодом из SMS на нашей странице в браузере.": "Việc xóa được xác nhận bằng mã SMS trên trang của chúng tôi trong trình duyệt.",
+	"Перейти к удалению": "Tiếp tục để xóa"
 }

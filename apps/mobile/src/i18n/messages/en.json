@@ -358,5 +358,7 @@
 	"Сначала отмените или завершите будущие записи.": "First cancel or complete your upcoming bookings.",
 	"Стать мастером": "Become a master",
 	"Переписка с мастерами": "Chats with masters",
-	"Переписка с клиентами": "Chats with clients"
+	"Переписка с клиентами": "Chats with clients",
+	"Удаление подтверждается кодом из SMS на нашей странице в браузере.": "Deletion is confirmed with an SMS code on our page in the browser.",
+	"Перейти к удалению": "Continue to deletion"
 }

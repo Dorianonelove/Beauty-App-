@@ -358,5 +358,7 @@
 	"Сначала отмените или завершите будущие записи.": "Avval kelgusi yozilishlarni bekor qiling yoki yakunlang.",
 	"Стать мастером": "Usta bo‘lish",
 	"Переписка с мастерами": "Ustalar bilan yozishmalar",
-	"Переписка с клиентами": "Mijozlar bilan yozishmalar"
+	"Переписка с клиентами": "Mijozlar bilan yozishmalar",
+	"Удаление подтверждается кодом из SMS на нашей странице в браузере.": "O‘chirish brauzerdagi sahifamizda SMS kodi bilan tasdiqlanadi.",
+	"Перейти к удалению": "O‘chirishga o‘tish"
 }

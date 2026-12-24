@@ -1,8 +1,8 @@
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import type { Me } from '@beauty/contract';
-import { sql } from 'kysely';
+import { sql, type Transaction } from 'kysely';
 import type { Context } from '../context';
-import type { UserRow } from '../db/types';
+import type { Database, UserRow } from '../db/types';
 import { DAY, HOUR } from '../domain/time';
 import { AppError } from '../errors';
 import { reliabilityByUser } from './reliability';
@@ -19,10 +19,9 @@ const hashCode = (ctx: Context, phone: string, code: string) =>
 	createHmac('sha256', ctx.codeSecret).update(`${phone}:${code}`).digest('hex');
 const sameHash = (a: string, b: string) => timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
-export async function requestCode(ctx: Context, phone: string, acceptedLegalVersion: string) {
-	const { legalVersion } = await getSettings(ctx.db);
-	if (acceptedLegalVersion !== legalVersion) throw new AppError('consent_required');
+type Purpose = 'login' | 'deletion';
 
+async function issueCode(ctx: Context, phone: string, purpose: Purpose, legalVersion: string) {
 	const now = ctx.now();
 	const code = ctx.demoCode ?? String(randomInt(0, 1_000_000)).padStart(6, '0');
 	await ctx.db.transaction().execute(async (tx) => {
@@ -46,6 +45,7 @@ export async function requestCode(ctx: Context, phone: string, acceptedLegalVers
 			.insertInto('login_codes')
 			.values({
 				phone,
+				purpose,
 				code_hash: hashCode(ctx, phone, code),
 				legal_version: legalVersion,
 				created_at: now,
@@ -53,34 +53,75 @@ export async function requestCode(ctx: Context, phone: string, acceptedLegalVers
 			})
 			.execute();
 	});
-	await ctx.sms.sendLoginCode(phone, code);
+	return code;
+}
+
+export async function requestCode(ctx: Context, phone: string, acceptedLegalVersion: string) {
+	const { legalVersion } = await getSettings(ctx.db);
+	if (acceptedLegalVersion !== legalVersion) throw new AppError('consent_required');
+	await ctx.sms.sendLoginCode(phone, await issueCode(ctx, phone, 'login', legalVersion));
 	return { retryAfterSec: RESEND_AFTER_SEC };
+}
+
+/** Answers the same for any number, but only spends a message on one that has an account. */
+export async function requestDeletionCode(ctx: Context, phone: string) {
+	const { legalVersion } = await getSettings(ctx.db);
+	const code = await issueCode(ctx, phone, 'deletion', legalVersion);
+	const user = await ctx.db.selectFrom('users').select('id').where('phone', '=', phone).executeTakeFirst();
+	if (user) await ctx.sms.sendLoginCode(phone, code);
+	return { retryAfterSec: RESEND_AFTER_SEC };
+}
+
+/**
+ * Spends the latest code. A failed attempt has to be committed,
+ * so failures are returned to the transaction, not thrown.
+ */
+async function useCode(
+	tx: Transaction<Database>,
+	ctx: Context,
+	phone: string,
+	code: string,
+	purpose: Purpose,
+) {
+	const now = ctx.now();
+	const row = await tx
+		.selectFrom('login_codes')
+		.selectAll()
+		.where('phone', '=', phone)
+		.where('purpose', '=', purpose)
+		.orderBy('created_at', 'desc')
+		.limit(1)
+		.forUpdate()
+		.executeTakeFirst();
+	if (!row || row.used_at || row.expires_at <= now || row.attempts >= MAX_ATTEMPTS) {
+		return { failure: 'code_expired' as const };
+	}
+	if (!sameHash(row.code_hash, hashCode(ctx, phone, code))) {
+		await tx
+			.updateTable('login_codes')
+			.set({ attempts: row.attempts + 1 })
+			.where('id', '=', row.id)
+			.execute();
+		return { failure: 'code_invalid' as const };
+	}
+	await tx.updateTable('login_codes').set({ used_at: now }).where('id', '=', row.id).execute();
+	return { failure: undefined, row };
+}
+
+/** The account the code proves ownership of, if there is one. */
+export async function verifyDeletionCode(ctx: Context, phone: string, code: string) {
+	const { failure } = await ctx.db.transaction().execute((tx) => useCode(tx, ctx, phone, code, 'deletion'));
+	if (failure !== undefined) throw new AppError(failure);
+	const user = await ctx.db.selectFrom('users').selectAll().where('phone', '=', phone).executeTakeFirst();
+	if (user?.blocked_at) throw new AppError('user_blocked');
+	return user;
 }
 
 export async function verifyCode(ctx: Context, phone: string, code: string) {
 	const now = ctx.now();
-	// A failed attempt has to be committed, so failures are returned from the transaction, not thrown.
 	const result = await ctx.db.transaction().execute(async (tx) => {
-		const row = await tx
-			.selectFrom('login_codes')
-			.selectAll()
-			.where('phone', '=', phone)
-			.orderBy('created_at', 'desc')
-			.limit(1)
-			.forUpdate()
-			.executeTakeFirst();
-		if (!row || row.used_at || row.expires_at <= now || row.attempts >= MAX_ATTEMPTS) {
-			return { failure: 'code_expired' as const };
-		}
-		if (!sameHash(row.code_hash, hashCode(ctx, phone, code))) {
-			await tx
-				.updateTable('login_codes')
-				.set({ attempts: row.attempts + 1 })
-				.where('id', '=', row.id)
-				.execute();
-			return { failure: 'code_invalid' as const };
-		}
-		await tx.updateTable('login_codes').set({ used_at: now }).where('id', '=', row.id).execute();
+		const { failure, row } = await useCode(tx, ctx, phone, code, 'login');
+		if (failure !== undefined) return { failure };
 
 		await tx
 			.insertInto('users')

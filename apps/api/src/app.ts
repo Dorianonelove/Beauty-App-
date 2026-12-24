@@ -11,6 +11,7 @@ import { sql } from 'kysely';
 import type { Context } from './context';
 import type { UserRow } from './db/types';
 import { AppError } from './errors';
+import { accountDeletionRoutes, deletionPageRoutes } from './routes/account-deletion';
 import { adminRoutes } from './routes/admin';
 import { chatRoutes } from './routes/chat';
 import { clientRoutes } from './routes/client';
@@ -114,6 +115,7 @@ export async function buildApp(ctx: Context, options: AppOptions) {
 		return { status: 'ok' };
 	});
 
+	deletionPageRoutes(app);
 	if (ctx.adminToken) adminRoutes(app, ctx, ctx.adminToken);
 
 	app.decorateRequest('user', undefined);
@@ -129,6 +131,7 @@ export async function buildApp(ctx: Context, options: AppOptions) {
 			const api = { app: scope.withTypeProvider<ZodTypeProvider>(), ctx, currentUser, bearerToken };
 			publicRoutes(api);
 			clientRoutes(api);
+			accountDeletionRoutes(api);
 			masterRoutes(api);
 			workRoutes(api);
 			chatRoutes(api);

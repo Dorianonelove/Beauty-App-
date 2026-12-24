@@ -5,6 +5,10 @@ const TIMEOUT_MS = 15_000;
 
 export const photoUrl = (path: string): string => API_URL + path;
 
+/** The number goes after "#", so it stays on the device and only fills in the form. */
+export const accountDeletionUrl = (phone: string): string =>
+	`${API_URL}/delete-account#phone=${encodeURIComponent(phone)}`;
+
 /** `network` means the server's answer is unknown: the request may or may not have been applied. */
 export type ApiErrorCode = ErrorCode | 'network';
 

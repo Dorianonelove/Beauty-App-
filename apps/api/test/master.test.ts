@@ -100,7 +100,7 @@ it('erases a deleted client and cancels their future visits', async () => {
 	const m = await h.createMaster();
 	const client = await h.signIn();
 	const { body } = await h.book(client.token, m.serviceId, at(TUE, '12:00'));
-	await h.call('DELETE', '/me', client.token);
+	await h.deleteAccount(client.token);
 	expect((await h.call('GET', '/me', client.token)).status).toBe(401);
 	const seen = (await h.call('GET', `/master/bookings/${body.id}`, m.token)).body;
 	expect(seen).toMatchObject({ status: 'cancelled_by_client', client: { name: '' } });
@@ -112,7 +112,7 @@ it('erases a deleted master and cancels their clients’ visits', async () => {
 	const m = await h.createMaster();
 	const client = await h.signIn();
 	const { body } = await h.book(client.token, m.serviceId, at(TUE, '12:00'));
-	await h.call('DELETE', '/me', m.token);
+	await h.deleteAccount(m.token);
 	expect((await h.call('GET', `/masters/${m.id}`)).status).toBe(404);
 	expect((await h.call('GET', `/bookings/${body.id}`, client.token)).body).toMatchObject({
 		status: 'cancelled_by_master',
