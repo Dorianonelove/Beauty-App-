@@ -1,17 +1,14 @@
-/** Where numbers without a country code belong: the first city is in Montenegro. */
-const HOME_CODE = '382';
+import { type CountryCode, parsePhoneNumberFromString } from 'libphonenumber-js';
+
+/** Where numbers without a country code belong by default: the first city is in Montenegro. */
+export const HOME_COUNTRY: CountryCode = 'ME';
 
 /**
- * Accepts a phone the way people type it: with "+", with "00", or in the domestic form with a
- * leading zero. Returns E.164, or null while the number is incomplete.
+ * Accepts a phone the way people type it: with "+", with "00", or in the domestic form of the chosen
+ * country. Returns E.164, or null while the number is incomplete or has a wrong length.
  */
-export function normalizePhone(input: string): string | null {
-  const text = input.trim();
-  let digits = text.replace(/\D/g, '');
-  if (!text.startsWith('+')) {
-    if (digits.startsWith('00')) digits = digits.slice(2);
-    else if (digits.startsWith('0')) digits = HOME_CODE + digits.slice(1);
-  }
-  const phone = `+${digits}`;
-  return /^\+[1-9]\d{9,14}$/.test(phone) ? phone : null;
+export function normalizePhone(input: string, country: CountryCode = HOME_COUNTRY): string | null {
+  const text = input.trim().replace(/^00/, '+');
+  const parsed = parsePhoneNumberFromString(text, { defaultCountry: country, extract: false });
+  return parsed?.isPossible() ? parsed.number : null;
 }

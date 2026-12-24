@@ -1,7 +1,17 @@
+import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { z } from 'zod';
 
-/** E.164, e.g. +79991234567. */
-export const phone = z.string().regex(/^\+[1-9]\d{9,14}$/);
+/**
+ * E.164, e.g. +38267123456. Only the length is checked against the rules of the country: number
+ * ranges change often, and the SMS code is what proves that a number really exists.
+ */
+export const phone = z
+  .string()
+  .max(16)
+  .refine((value) => {
+    const parsed = parsePhoneNumberFromString(value);
+    return parsed?.number === value && parsed.isPossible();
+  }, 'invalid phone number');
 export const personName = z.string().trim().min(2).max(60);
 
 /** Consent is accepted here, before the phone number is stored anywhere. */
@@ -12,7 +22,7 @@ export const verifyCodeBody = z.object({ phone, code: z.string().regex(/^\d{6}$/
 
 export const me = z.object({
   id: z.uuid(),
-  phone,
+  phone: z.string(),
   name: z.string().nullable(),
   isMaster: z.boolean(),
   /** 1..5, null until the first marked visit. */

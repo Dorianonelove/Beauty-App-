@@ -350,5 +350,6 @@
   "Имя или ник": "Name or nickname",
   "Пропустить": "Skip",
   "Так вас увидят мастера. Изменить можно в профиле.": "This is how pros will see you. You can change it in your profile.",
-  "Здравствуйте, {0}!": "Hello, {0}!"
+  "Здравствуйте, {0}!": "Hello, {0}!",
+  "Код страны": "Country code"
 }

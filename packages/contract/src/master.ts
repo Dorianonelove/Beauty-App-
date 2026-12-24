@@ -56,6 +56,8 @@ export const documentParams = z.object({ kind: documentKind });
 export const documentBody = z.object({ fileBase64: z.string().min(100).max(8_000_000) });
 
 export const myMaster = masterSettingsBody.extend({
+  /** Not re-validated on the way out: a number saved earlier must not break the response. */
+  phone: z.string().nullable(),
   id: z.uuid(),
   slug: z.string(),
   status: masterStatus,
