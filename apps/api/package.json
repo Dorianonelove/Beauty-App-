@@ -1,39 +1,39 @@
 {
-  "name": "@beauty/api",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
-    "build": "esbuild src/server.ts src/cli/migrate.ts src/cli/master-status.ts src/cli/seed.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@beauty/contract=../../packages/contract/src/index.ts --outdir=dist",
-    "migrate": "tsx --env-file-if-exists=.env src/cli/migrate.ts",
-    "seed": "tsx --env-file-if-exists=.env src/cli/seed.ts",
-    "master:status": "tsx --env-file-if-exists=.env src/cli/master-status.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
-  },
-  "dependencies": {
-    "@beauty/contract": "^0.1.0",
-    "@fastify/cors": "^11.4.3",
-    "@fastify/rate-limit": "^11.3.1",
-    "@fastify/static": "^11.0.0",
-    "@fastify/swagger": "^9.10.0",
-    "@fastify/type-provider-zod": "^1.0.4",
-    "fastify": "^5.12.10",
-    "kysely": "^0.29.10",
-    "libphonenumber-js": "^1.13.19",
-    "luxon": "^3.7.2",
-    "openapi-types": "^13.1.1",
-    "pg": "^8.23.1",
-    "sharp": "^0.35.6",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@types/luxon": "^3.7.6",
-    "@types/node": "^22.20.8",
-    "@types/pg": "^8.23.1",
-    "esbuild": "^0.28.2",
-    "tsx": "^4.23.16",
-    "vitest": "^5.1.2"
-  }
+	"name": "@beauty/api",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+		"build": "esbuild src/server.ts src/cli/migrate.ts src/cli/master-status.ts src/cli/seed.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@beauty/contract=../../packages/contract/src/index.ts --outdir=dist",
+		"migrate": "tsx --env-file-if-exists=.env src/cli/migrate.ts",
+		"seed": "tsx --env-file-if-exists=.env src/cli/seed.ts",
+		"master:status": "tsx --env-file-if-exists=.env src/cli/master-status.ts",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@beauty/contract": "^0.1.0",
+		"@fastify/cors": "^11.4.3",
+		"@fastify/rate-limit": "^11.3.1",
+		"@fastify/static": "^11.0.0",
+		"@fastify/swagger": "^9.10.0",
+		"@fastify/type-provider-zod": "^1.0.4",
+		"fastify": "^5.12.10",
+		"kysely": "^0.29.10",
+		"libphonenumber-js": "^1.13.19",
+		"luxon": "^3.7.2",
+		"openapi-types": "^13.1.1",
+		"pg": "^8.23.1",
+		"sharp": "^0.35.6",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@types/luxon": "^3.7.6",
+		"@types/node": "^22.20.8",
+		"@types/pg": "^8.23.1",
+		"esbuild": "^0.28.2",
+		"tsx": "^4.23.16",
+		"vitest": "^5.1.2"
+	}
 }

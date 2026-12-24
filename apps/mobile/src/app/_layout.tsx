@@ -21,81 +21,79 @@ import { ToastProvider } from '@/ui/Toast';
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [queryClient] = useState(createQueryClient);
+	const [queryClient] = useState(createQueryClient);
 
-  // Free time may have changed while the app was in the background.
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const subscription = AppState.addEventListener('change', (state) =>
-      focusManager.setFocused(state === 'active'),
-    );
-    return () => subscription.remove();
-  }, []);
+	useEffect(() => {
+		if (Platform.OS === 'web') return;
+		const subscription = AppState.addEventListener('change', (state) =>
+			focusManager.setFocused(state === 'active'),
+		);
+		return () => subscription.remove();
+	}, []);
 
-  return (
-    <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <I18nProvider>
-          <ThemeProvider>
-            <SessionProvider>
-              <FiltersProvider>
-                <Navigation />
-              </FiltersProvider>
-            </SessionProvider>
-          </ThemeProvider>
-        </I18nProvider>
-      </QueryClientProvider>
-    </SafeAreaProvider>
-  );
+	return (
+		<SafeAreaProvider>
+			<QueryClientProvider client={queryClient}>
+				<I18nProvider>
+					<ThemeProvider>
+						<SessionProvider>
+							<FiltersProvider>
+								<Navigation />
+							</FiltersProvider>
+						</SessionProvider>
+					</ThemeProvider>
+				</I18nProvider>
+			</QueryClientProvider>
+		</SafeAreaProvider>
+	);
 }
 
 function Navigation() {
-  const { colors, ready: themeReady } = useTheme();
-  const { language, chosen, confirmChoice, ready: languageReady } = useI18n();
-  const { ready, introduced } = useSession();
-  const [fontsLoaded, fontError] = useFonts({
-    Manrope_500Medium,
-    Manrope_700Bold,
-    Manrope_800ExtraBold,
-    Unbounded_700Bold,
-  });
-  const canShow = ready && themeReady && languageReady && (fontsLoaded || fontError !== null);
-  useEffect(() => {
-    if (canShow) void SplashScreen.hideAsync();
-  }, [canShow]);
-  if (!canShow) return null;
-  return (
-    <View style={[styles.page, { backgroundColor: colors.soft }]}>
-      <View style={[styles.phone, { direction: language.rtl ? 'rtl' : 'ltr' }]}>
-        <ToastProvider>
-          {!chosen ? (
-            <LanguagePicker first onDone={confirmChoice} />
-          ) : introduced ? (
-            <Screens />
-          ) : (
-            <NameForm first />
-          )}
-        </ToastProvider>
-      </View>
-      <StatusBar style={colors.dark ? 'light' : 'dark'} />
-    </View>
-  );
+	const { colors, ready: themeReady } = useTheme();
+	const { language, chosen, confirmChoice, ready: languageReady } = useI18n();
+	const { ready, introduced } = useSession();
+	const [fontsLoaded, fontError] = useFonts({
+		Manrope_500Medium,
+		Manrope_700Bold,
+		Manrope_800ExtraBold,
+		Unbounded_700Bold,
+	});
+	const canShow = ready && themeReady && languageReady && (fontsLoaded || fontError !== null);
+	useEffect(() => {
+		if (canShow) void SplashScreen.hideAsync();
+	}, [canShow]);
+	if (!canShow) return null;
+	return (
+		<View style={[styles.page, { backgroundColor: colors.soft }]}>
+			<View style={[styles.phone, { direction: language.rtl ? 'rtl' : 'ltr' }]}>
+				<ToastProvider>
+					{!chosen ? (
+						<LanguagePicker first onDone={confirmChoice} />
+					) : introduced ? (
+						<Screens />
+					) : (
+						<NameForm first />
+					)}
+				</ToastProvider>
+			</View>
+			<StatusBar style={colors.dark ? 'light' : 'dark'} />
+		</View>
+	);
 }
 
 function Screens() {
-  const { colors } = useTheme();
-  return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Screen name="login" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="name" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="review/[id]" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="booked/[id]" options={{ gestureEnabled: false }} />
-    </Stack>
-  );
+	const { colors } = useTheme();
+	return (
+		<Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+			<Stack.Screen name="login" options={{ presentation: 'modal' }} />
+			<Stack.Screen name="name" options={{ presentation: 'modal' }} />
+			<Stack.Screen name="review/[id]" options={{ presentation: 'modal' }} />
+			<Stack.Screen name="booked/[id]" options={{ gestureEnabled: false }} />
+		</Stack>
+	);
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, alignItems: 'center' },
-  // On a wide browser window the app stays a readable phone-sized column.
-  phone: { flex: 1, width: '100%', maxWidth: 560 },
+	page: { flex: 1, alignItems: 'center' },
+	phone: { flex: 1, width: '100%', maxWidth: 560 },
 });

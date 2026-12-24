@@ -1,34 +1,34 @@
 name: CI
 on:
-  push:
-    branches: [main]
-  pull_request:
+    push:
+        branches: [main]
+    pull_request:
 permissions:
-  contents: read
+    contents: read
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:16
+    check:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_USER: beauty
+                    POSTGRES_PASSWORD: beauty
+                ports: ['5432:5432']
+                options: >-
+                    --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
         env:
-          POSTGRES_USER: beauty
-          POSTGRES_PASSWORD: beauty
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      TEST_DATABASE_URL: postgres://beauty:beauty@localhost:5432/postgres
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx prettier --check .
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build -w @beauty/api
+            TEST_DATABASE_URL: postgres://beauty:beauty@localhost:5432/postgres
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npx prettier --check .
+            - run: npm run lint
+            - run: npm run typecheck
+            - run: npm test
+            - run: npm run build -w @beauty/api

@@ -11,6 +11,6 @@ types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 types.setTypeParser(pg.types.builtins.INT8, Number);
 
 export function createDb(connectionString: string, maxConnections = 10): Db {
-  const pool = new pg.Pool({ connectionString, max: maxConnections, types });
-  return new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
+	const pool = new pg.Pool({ connectionString, max: maxConnections, types });
+	return new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
 }

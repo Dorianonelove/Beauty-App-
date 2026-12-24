@@ -1,6 +1,6 @@
 {
-  "ios": {
-    "NSPhotoLibraryUsageDescription": "Pristup fotografijama je potreban da dodate radove na svoj profil.",
-    "NSLocationWhenInUseUsageDescription": "Lokacija prikazuje majstore u vašoj blizini, a majstoru označava radno mjesto na mapi."
-  }
+	"ios": {
+		"NSPhotoLibraryUsageDescription": "Pristup fotografijama je potreban da dodate radove na svoj profil.",
+		"NSLocationWhenInUseUsageDescription": "Lokacija prikazuje majstore u vašoj blizini, a majstoru označava radno mjesto na mapi."
+	}
 }
