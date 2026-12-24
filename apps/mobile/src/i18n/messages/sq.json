@@ -358,5 +358,7 @@
 	"Сначала отмените или завершите будущие записи.": "Së pari anuloni ose përfundoni rezervimet e ardhshme.",
 	"Стать мастером": "Bëhu mjeshtër",
 	"Переписка с мастерами": "Bisedat me mjeshtrat",
-	"Переписка с клиентами": "Bisedat me klientët"
+	"Переписка с клиентами": "Bisedat me klientët",
+	"Удаление подтверждается кодом из SMS на нашей странице в браузере.": "Fshirja konfirmohet me kodin SMS në faqen tonë në shfletues.",
+	"Перейти к удалению": "Vazhdoni te fshirja"
 }

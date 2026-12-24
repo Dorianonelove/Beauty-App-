@@ -79,7 +79,7 @@ it('keeps conversations private and stops when either side blocks', async () => 
 it('erases conversations together with either account', async () => {
 	const { m, client, toMaster } = await pair();
 	await say(client.token, toMaster, { text: 'Мой адрес' });
-	await h.call('DELETE', '/me', client.token);
+	await h.deleteAccount(client.token);
 	expect((await h.call('GET', '/master/chats', m.token)).body.items).toEqual([]);
 	expect(
 		await h.db.selectFrom('chat_messages').selectAll().where('body', '=', 'Мой адрес').execute(),

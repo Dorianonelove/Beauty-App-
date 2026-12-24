@@ -358,5 +358,7 @@
 	"Сначала отмените или завершите будущие записи.": "Önce yaklaşan randevuları iptal edin veya tamamlayın.",
 	"Стать мастером": "Usta ol",
 	"Переписка с мастерами": "Ustalarla yazışmalar",
-	"Переписка с клиентами": "Müşterilerle yazışmalar"
+	"Переписка с клиентами": "Müşterilerle yazışmalar",
+	"Удаление подтверждается кодом из SMS на нашей странице в браузере.": "Silme işlemi, tarayıcıdaki sayfamızda SMS koduyla onaylanır.",
+	"Перейти к удалению": "Silme işlemine devam et"
 }

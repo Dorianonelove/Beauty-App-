@@ -52,8 +52,8 @@ nav button[aria-pressed='true'] { background: var(--accent); border-color: var(-
 .count { display: inline-block; min-width: 22px; margin-left: 8px; padding: 0 6px; border-radius: 11px;
 	background: var(--soft); color: var(--ink); font-size: 12px; }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-	align-items: start; }
-article { display: grid; gap: 14px; padding: 20px; background: var(--card); border: 1px solid var(--line);
+	grid-auto-rows: 1fr; }
+article { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; background: var(--card); border: 1px solid var(--line);
 	border-radius: 20px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
 .head { display: flex; align-items: center; gap: 12px; }
 .head > div:nth-child(2) { flex: 1; min-width: 0; }
@@ -62,6 +62,15 @@ article { display: grid; gap: 14px; padding: 20px; background: var(--card); bord
 h3 { font-size: 17px; }
 .muted { color: var(--muted); }
 .text { white-space: pre-wrap; }
+/* Every profile card keeps the same shape; long content scrolls inside its own block. */
+.profile > .contact { height: 3em; overflow: auto; }
+.profile > .text { height: 4.5em; overflow: auto; }
+.services { height: 66px; overflow: auto; align-content: flex-start; }
+.photos { height: 96px; flex-wrap: nowrap; overflow: auto hidden; }
+.documents { min-height: 40px; align-items: center; }
+.bars { display: grid; gap: 10px; }
+.meter { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.meter progress { grid-column: 1 / -1; width: 100%; height: 8px; accent-color: var(--accent); }
 .badge { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
 	background: var(--soft); }
 .published, .verified { background: var(--ok-soft); color: var(--ok); }
@@ -71,9 +80,9 @@ h3 { font-size: 17px; }
 	text-transform: uppercase; letter-spacing: 0.05em; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 4px 10px; border-radius: 10px; background: var(--soft); font-size: 13px; }
-.photo { width: 88px; height: 88px; min-height: 0; padding: 0; overflow: hidden; }
+.photo { flex: none; width: 88px; height: 88px; min-height: 0; padding: 0; overflow: hidden; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.actions { padding-top: 14px; border-top: 1px solid var(--line); }
+.actions { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
 .empty { grid-column: 1 / -1; padding: 56px 20px; text-align: center; color: var(--muted);
 	border: 1px dashed var(--line); border-radius: 20px; }
 dialog { width: min(92vw, 420px); padding: 24px; border: 1px solid var(--line); border-radius: 20px;
@@ -146,7 +155,10 @@ export const ADMIN_HTML = `<!doctype html>
 /** Everything from the database is put on the page as text, never as markup. */
 export const ADMIN_SCRIPT = `'use strict';
 const $ = (id) => document.getElementById(id);
-const TABS = { masters: 'Profiles', documentReviews: 'Documents', complaints: 'Complaints' };
+const TABS = { masters: 'Profiles', documentReviews: 'Documents', complaints: 'Complaints', deletions: 'Deletions' };
+const REASONS = { not_needed: 'No longer needed', no_masters: 'Could not find a master',
+	no_clients: 'Too few clients', inconvenient: 'Hard to use', bugs: 'Errors in the app',
+	other_service: 'Uses another service', privacy: 'Worried about data', other: 'Other' };
 const STATUSES = { review: 'Waiting for review', published: 'Published', rejected: 'Rejected', hidden: 'Hidden' };
 let token = sessionStorage.getItem('adminToken') || '';
 let tab = 'masters';
@@ -257,30 +269,52 @@ function heading(box, mark, title, subtitle) {
 }
 
 function card(master, parent) {
-	const box = el('article', '', parent);
+	const box = el('article', 'profile', parent);
 	const initials = master.name.split(' ').map((word) => word.charAt(0)).join('').slice(0, 2).toUpperCase();
 	const head = heading(box, initials, master.name, master.city);
 	el('span', 'badge ' + master.status, head, STATUSES[master.status] || master.status);
 	const contact = [master.address, master.phone].filter(Boolean).join(' · ');
-	if (contact) el('p', 'muted', box, contact);
-	if (master.about) el('p', 'text', box, master.about);
+	el('p', 'muted contact', box, contact || 'No address or phone');
+	el('p', master.about ? 'text' : 'text muted', box, master.about || 'No description');
 	const services = part(box, 'Services');
+	services.classList.add('services');
 	for (const title of master.services) el('span', 'chip', services, title);
 	if (!master.services.length) el('span', 'muted', services, 'None');
-	if (master.photos.length) {
-		const photos = part(box, 'Photos');
-		for (const src of master.photos) photo(photos, src);
-	}
-	if (master.documentsStatus !== 'none' || master.documents.length) {
-		const documents = part(box, 'Documents');
-		el('span', 'badge ' + master.documentsStatus, documents, master.documentsStatus);
-		for (const kind of master.documents) {
-			const open = el('button', '', documents, 'Download ' + kind);
-			open.type = 'button';
-			open.onclick = () => openDocument(master, kind).catch(report);
-		}
+	const photos = part(box, 'Photos');
+	photos.classList.add('photos');
+	for (const src of master.photos) photo(photos, src);
+	if (!master.photos.length) el('span', 'muted', photos, 'None');
+	const documents = part(box, 'Documents');
+	documents.classList.add('documents');
+	if (master.documentsStatus === 'none' && !master.documents.length) el('span', 'muted', documents, 'None');
+	else el('span', 'badge ' + master.documentsStatus, documents, master.documentsStatus);
+	for (const kind of master.documents) {
+		const open = el('button', '', documents, 'Download ' + kind);
+		open.type = 'button';
+		open.onclick = () => openDocument(master, kind).catch(report);
 	}
 	return box;
+}
+
+function drawDeletions({ total, reasons, comments }, root) {
+	if (!total) return el('div', 'empty', root, 'No accounts have been deleted yet.');
+	const summary = el('article', '', root);
+	heading(summary, String(total), 'Deleted accounts', 'Reasons people gave');
+	const bars = el('div', 'bars', summary);
+	for (const { reason, count } of reasons) {
+		const row = el('div', 'meter', bars);
+		el('span', '', row, REASONS[reason] || 'Not given');
+		el('strong', '', row, String(count));
+		const bar = el('progress', '', row);
+		bar.max = total;
+		bar.value = count;
+	}
+	for (const item of comments) {
+		const box = el('article', '', root);
+		heading(box, item.wasMaster ? 'M' : 'C', REASONS[item.reason] || 'Not given',
+			(item.wasMaster ? 'Master' : 'Client') + ' · ' + new Date(item.createdAt).toLocaleDateString());
+		el('p', 'text', box, item.comment);
+	}
 }
 
 const DRAW = {
@@ -325,7 +359,7 @@ function draw() {
 			tab = key;
 			draw();
 		});
-		el('span', 'count', node, String(data[key].length));
+		el('span', 'count', node, String(key === 'deletions' ? data[key].total : data[key].length));
 	}
 	$('filter').hidden = tab !== 'masters';
 	$('filter').replaceChildren();
@@ -336,6 +370,9 @@ function draw() {
 		});
 	}
 	$('content').replaceChildren();
+	// Only profile cards share one height.
+	$('content').style.gridAutoRows = tab === 'masters' || tab === 'documentReviews' ? '' : 'auto';
+	if (tab === 'deletions') return drawDeletions(data.deletions, $('content'));
 	for (const item of data[tab]) DRAW[tab](item, $('content'));
 	if (!data[tab].length) el('div', 'empty', $('content'), 'Nothing here. All caught up.');
 }

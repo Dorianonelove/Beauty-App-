@@ -1,4 +1,4 @@
-import type { AdminComplaint, AdminMaster, AdminQueue, MasterStatus } from '@beauty/contract';
+import type { AdminComplaint, AdminDeletions, AdminMaster, AdminQueue, MasterStatus } from '@beauty/contract';
 import type { Context } from '../context';
 import { AppError } from '../errors';
 
@@ -82,6 +82,35 @@ async function describe(
 	return { subject: '(deleted)', photo: null };
 }
 
+async function listDeletions(ctx: Context): Promise<AdminDeletions> {
+	const [reasons, comments] = await Promise.all([
+		ctx.db
+			.selectFrom('account_deletions')
+			.select((eb) => ['reason', eb.fn.countAll<string>().as('count')])
+			.groupBy('reason')
+			.orderBy('count', 'desc')
+			.execute(),
+		ctx.db
+			.selectFrom('account_deletions')
+			.selectAll()
+			.where('comment', '!=', '')
+			.orderBy('created_at', 'desc')
+			.limit(50)
+			.execute(),
+	]);
+	const counted = reasons.map((r) => ({ reason: r.reason, count: Number(r.count) }));
+	return {
+		total: counted.reduce((sum, r) => sum + r.count, 0),
+		reasons: counted,
+		comments: comments.map((c) => ({
+			reason: c.reason,
+			comment: c.comment,
+			wasMaster: c.was_master,
+			createdAt: c.created_at.toISOString(),
+		})),
+	};
+}
+
 export async function getQueue(ctx: Context, status: MasterStatus): Promise<AdminQueue> {
 	const open = await ctx.db
 		.selectFrom('complaints')
@@ -103,6 +132,7 @@ export async function getQueue(ctx: Context, status: MasterStatus): Promise<Admi
 		masters: await listMasters(ctx, { status }),
 		documentReviews: await listMasters(ctx, { documents: true }),
 		complaints,
+		deletions: await listDeletions(ctx),
 	};
 }
 

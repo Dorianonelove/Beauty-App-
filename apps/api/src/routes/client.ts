@@ -19,7 +19,6 @@ import {
 	verifyCodeResponse,
 } from '@beauty/contract';
 import type { Api } from '../app';
-import { deleteAccount } from '../services/account';
 import { getMe, logout, requestCode, verifyCode } from '../services/auth';
 import {
 	cancelAsClient,
@@ -63,10 +62,6 @@ export function clientRoutes({ app, ctx, currentUser, bearerToken }: Api): void 
 		const { name } = req.body;
 		await ctx.db.updateTable('users').set({ name }).where('id', '=', user.id).execute();
 		return getMe(ctx, { ...user, name });
-	});
-	app.delete('/me', { schema: { response: { 200: ok } } }, async (req) => {
-		await deleteAccount(ctx, currentUser(req));
-		return OK;
 	});
 
 	app.get('/me/favorites', { schema: { response: { 200: favoritesResponse } } }, (req) =>

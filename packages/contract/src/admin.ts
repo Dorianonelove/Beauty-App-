@@ -28,7 +28,22 @@ export const adminComplaint = z.object({
 });
 export type AdminComplaint = z.infer<typeof adminComplaint>;
 
+export const adminDeletions = z.object({
+	total: z.int(),
+	reasons: z.array(z.object({ reason: z.string().nullable(), count: z.int() })),
+	comments: z.array(
+		z.object({
+			reason: z.string().nullable(),
+			comment: z.string(),
+			wasMaster: z.boolean(),
+			createdAt: z.string(),
+		}),
+	),
+});
+export type AdminDeletions = z.infer<typeof adminDeletions>;
+
 export const adminQueue = z.object({
+	deletions: adminDeletions,
 	masters: z.array(adminMaster),
 	documentReviews: z.array(adminMaster),
 	complaints: z.array(adminComplaint),

@@ -77,6 +77,6 @@ it('checks what the file really is and deletes replaced and abandoned ones', asy
 	await upload(m.token, 'diploma');
 	const second = await stored();
 	await expect(h.ctx.documents.read(first)).rejects.toThrow();
-	await h.call('DELETE', '/me', m.token);
+	await h.deleteAccount(m.token);
 	await expect(h.ctx.documents.read(second)).rejects.toThrow();
 });

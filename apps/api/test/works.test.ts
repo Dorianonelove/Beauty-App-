@@ -133,7 +133,7 @@ it('does not let one master delete another master’s photo', async () => {
 it('deletes the files together with the account', async () => {
 	const m = await h.createMaster({ photos: [] });
 	const { photo } = (await upload(m.token)).body.items[0];
-	await h.call('DELETE', '/me', m.token);
+	await h.deleteAccount(m.token);
 	const key = photo.large.split('/')[3];
 	expect(await h.ctx.photos.read(key, 'large')).toBeNull();
 });

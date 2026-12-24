@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { api } from '@/api/client';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { accountDeletionUrl } from '@/api/client';
 import { useChats, useFavorites, useFavoriteWorks, usePendingRequests, useUnread } from '@/api/queries';
 import { Rating } from '@/features/MasterViews';
 import { useI18n } from '@/i18n';
@@ -30,6 +30,14 @@ export default function ProfileScreen() {
 			if (userId) void refresh();
 		}, [userId, refresh]),
 	);
+	// The account may have been deleted in the browser; coming back must sign the person out.
+	useEffect(() => {
+		if (!userId) return;
+		const subscription = AppState.addEventListener('change', (state) => {
+			if (state === 'active') void refresh();
+		});
+		return () => subscription.remove();
+	}, [userId, refresh]);
 
 	return (
 		<Screen>
@@ -97,7 +105,9 @@ export default function ProfileScreen() {
 				</View>
 			) : null}
 			{sheet === 'look' ? <LookSheet onClose={() => setSheet(null)} /> : null}
-			{sheet === 'delete' ? <DeleteSheet onClose={() => setSheet(null)} /> : null}
+			{sheet === 'delete' && me ? (
+				<DeleteSheet phone={me.phone} onClose={() => setSheet(null)} />
+			) : null}
 		</Screen>
 	);
 }
@@ -148,15 +158,11 @@ function Swatch({ look }: { look: Look }) {
 	);
 }
 
-function DeleteSheet({ onClose }: { onClose: () => void }) {
+function DeleteSheet({ phone, onClose }: { phone: string; onClose: () => void }) {
 	const { t } = useI18n();
-	const { signOut } = useSession();
-	const remove = useMutation({
-		mutationFn: () => api.delete('/me'),
-		onSuccess: async () => {
-			onClose();
-			await signOut();
-		},
+	const open = useMutation({
+		mutationFn: () => Linking.openURL(accountDeletionUrl(phone)),
+		onSuccess: onClose,
 	});
 	return (
 		<Sheet title={t('Удалить аккаунт')} onClose={onClose}>
@@ -165,13 +171,11 @@ function DeleteSheet({ onClose }: { onClose: () => void }) {
 					'Имя, телефон и переписка будут удалены, будущие записи отменены, профиль мастера скрыт. Восстановить аккаунт невозможно.',
 				)}
 			</Text>
-			<ActionError error={remove.error} />
-			<Button
-				title={t('Удалить')}
-				kind="danger"
-				loading={remove.isPending}
-				onPress={() => remove.mutate()}
-			/>
+			<Text variant="small">
+				{t('Удаление подтверждается кодом из SMS на нашей странице в браузере.')}
+			</Text>
+			<ActionError error={open.error} />
+			<Button title={t('Перейти к удалению')} kind="danger" onPress={() => open.mutate()} />
 			<Button title={t('Не удалять')} kind="secondary" onPress={onClose} />
 		</Sheet>
 	);

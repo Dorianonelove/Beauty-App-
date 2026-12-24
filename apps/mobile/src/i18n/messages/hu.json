@@ -358,5 +358,7 @@
 	"Сначала отмените или завершите будущие записи.": "Először mondja le vagy zárja le a közelgő foglalásokat.",
 	"Стать мастером": "Legyél szakember",
 	"Переписка с мастерами": "Üzenetek szakemberekkel",
-	"Переписка с клиентами": "Üzenetek vendégekkel"
+	"Переписка с клиентами": "Üzenetek vendégekkel",
+	"Удаление подтверждается кодом из SMS на нашей странице в браузере.": "A törlést SMS-kóddal kell megerősíteni az oldalunkon, a böngészőben.",
+	"Перейти к удалению": "Tovább a törléshez"
 }

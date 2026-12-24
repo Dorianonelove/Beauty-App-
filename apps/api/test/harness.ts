@@ -10,6 +10,8 @@ import { createDb } from '../src/db';
 import { migrateToLatest } from '../src/db/migrate';
 import { privateStorage } from '../src/documents';
 import { diskStorage } from '../src/photos';
+import { deleteAccount } from '../src/services/account';
+import { authenticate } from '../src/services/auth';
 
 const ADMIN_URL = process.env.TEST_DATABASE_URL ?? 'postgres://beauty:beauty@localhost:5432/postgres';
 
@@ -150,6 +152,8 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
 		call,
 		signIn,
 		createMaster,
+		deleteAccount: async (token: string) =>
+			deleteAccount(ctx, (await authenticate(ctx, token))!, { reason: null, comment: '' }),
 		setNow: (at: Date | string) => void (now = new Date(at)),
 		book: (
 			token: string,

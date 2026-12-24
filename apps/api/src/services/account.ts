@@ -1,12 +1,18 @@
+import type { DeletionReason } from '@beauty/contract';
 import type { Context } from '../context';
 import type { UserRow } from '../db/types';
 import { ACTIVE_STATUSES, logEvent } from './bookings';
+
+interface Feedback {
+	reason: DeletionReason | null;
+	comment: string;
+}
 
 /**
  * Erases personal data and cancels future visits. Finished visits, reviews and consents stay,
  * but nothing in them points to a person any more.
  */
-export async function deleteAccount(ctx: Context, user: UserRow): Promise<void> {
+export async function deleteAccount(ctx: Context, user: UserRow, feedback: Feedback): Promise<void> {
 	const files = await ctx.db.transaction().execute(async (tx) => {
 		const now = ctx.now();
 		await tx.selectFrom('users').select('id').where('id', '=', user.id).forUpdate().execute();
@@ -89,6 +95,10 @@ export async function deleteAccount(ctx: Context, user: UserRow): Promise<void> 
 			.updateTable('users')
 			.set({ phone: null, name: null, deleted_at: now })
 			.where('id', '=', user.id)
+			.execute();
+		await tx
+			.insertInto('account_deletions')
+			.values({ ...feedback, was_master: master !== undefined, created_at: now })
 			.execute();
 		return { photoKeys, documentFiles };
 	});
