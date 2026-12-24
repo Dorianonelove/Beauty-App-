@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { api } from '@/api/client';
-import { useFavorites, useFavoriteWorks, useUnread } from '@/api/queries';
+import { useChats, useFavorites, useFavoriteWorks, usePendingRequests, useUnread } from '@/api/queries';
 import { Rating } from '@/features/MasterViews';
 import { useI18n } from '@/i18n';
 import { useSession } from '@/lib/session';
@@ -19,6 +19,10 @@ export default function ProfileScreen() {
 	const { me, name, signOut, refresh } = useSession();
 	const saved = (useFavorites().data?.items.length ?? 0) + (useFavoriteWorks().data?.items.length ?? 0);
 	const unread = useUnread('client');
+	const isMaster = me?.isMaster === true;
+	const waiting = (usePendingRequests(isMaster).data?.items.length ?? 0) + useUnread('master');
+	// A master's clients write in the cabinet; this row is only for masters she has written to herself.
+	const wrote = (useChats('client').data?.items.length ?? 0) > 0;
 	const [sheet, setSheet] = useState<'look' | 'delete' | null>(null);
 	const userId = me?.id;
 	useFocusEffect(
@@ -51,6 +55,14 @@ export default function ProfileScreen() {
 					<Button title={t('Войти')} compact onPress={() => router.push('/login')} />
 				</Box>
 			)}
+			{isMaster ? (
+				<Button
+					title={t('Кабинет мастера')}
+					icon="store"
+					badge={waiting}
+					onPress={() => router.push('/cabinet')}
+				/>
+			) : null}
 			<View>
 				<MenuRow
 					icon="bookmark"
@@ -58,10 +70,10 @@ export default function ProfileScreen() {
 					{...(saved ? { value: String(saved) } : {})}
 					onPress={() => router.push('/favorites')}
 				/>
-				{me ? (
+				{me && (!isMaster || wrote) ? (
 					<MenuRow
 						icon="talk"
-						title={t('Сообщения')}
+						title={t(isMaster ? 'Переписка с мастерами' : 'Сообщения')}
 						badge={unread}
 						onPress={() => router.push({ pathname: '/chats/[side]', params: { side: 'client' } })}
 					/>

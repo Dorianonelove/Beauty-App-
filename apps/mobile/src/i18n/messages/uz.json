@@ -356,6 +356,7 @@
 	"Впишите новый адрес и заново отметьте место на карте.": "Yangi manzilni yozing va xaritadagi joyni qayta belgilang.",
 	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Bu shaharda narxlar boshqa valyutada ({0}). Xizmatlar o‘chiriladi, ularni yangi narxlar bilan qayta qo‘shing.",
 	"Сначала отмените или завершите будущие записи.": "Avval kelgusi yozilishlarni bekor qiling yoki yakunlang.",
-	"Кабинет": "Kabinet",
-	"Стать мастером": "Usta bo‘lish"
+	"Стать мастером": "Usta bo‘lish",
+	"Переписка с мастерами": "Ustalar bilan yozishmalar",
+	"Переписка с клиентками": "Mijozlar bilan yozishmalar"
 }

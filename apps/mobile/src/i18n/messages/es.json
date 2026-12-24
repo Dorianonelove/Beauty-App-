@@ -356,6 +356,7 @@
 	"Впишите новый адрес и заново отметьте место на карте.": "Escribe la nueva dirección y vuelve a marcar el punto en el mapa.",
 	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Los precios en esta ciudad están en otra moneda ({0}). Tus servicios se eliminarán: añádelos de nuevo con precios nuevos.",
 	"Сначала отмените или завершите будущие записи.": "Primero cancela o completa las citas pendientes.",
-	"Кабинет": "Estudio",
-	"Стать мастером": "Hazte profesional"
+	"Стать мастером": "Hazte profesional",
+	"Переписка с мастерами": "Chats con profesionales",
+	"Переписка с клиентками": "Chats con clientas"
 }

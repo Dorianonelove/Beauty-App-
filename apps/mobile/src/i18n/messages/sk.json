@@ -356,6 +356,7 @@
 	"Впишите новый адрес и заново отметьте место на карте.": "Zadajte novú adresu a znova označte miesto na mape.",
 	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Ceny v tomto meste sú v inej mene ({0}). Služby sa odstránia, pridajte ich znova s novými cenami.",
 	"Сначала отмените или завершите будущие записи.": "Najprv zrušte alebo dokončite nadchádzajúce rezervácie.",
-	"Кабинет": "Kabinet",
-	"Стать мастером": "Staňte sa majstrom"
+	"Стать мастером": "Staňte sa majstrom",
+	"Переписка с мастерами": "Správy s majstrami",
+	"Переписка с клиентками": "Správy s klientkami"
 }

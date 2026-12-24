@@ -58,19 +58,23 @@ export function Button(props: ButtonProps) {
 					<Text variant="strong" style={[styles.center, { color }, compact && { fontSize: 15 }]}>
 						{title}
 					</Text>
-					<Badge count={badge} />
+					<Badge count={badge} inverted={kind === 'primary'} />
 				</>
 			)}
 		</Pressable>
 	);
 }
 
-export function Badge({ count }: { count: number }) {
+export function Badge({ count, inverted = false }: { count: number; inverted?: boolean }) {
 	const colors = useColors();
 	if (count === 0) return null;
 	return (
-		<View style={[styles.badge, { backgroundColor: colors.button }]}>
-			<Text variant="label" color="onButton" style={{ fontFamily: fonts.heavy }}>
+		<View style={[styles.badge, { backgroundColor: inverted ? colors.onButton : colors.button }]}>
+			<Text
+				variant="label"
+				color={inverted ? 'button' : 'onButton'}
+				style={{ fontFamily: fonts.heavy }}
+			>
 				{count}
 			</Text>
 		</View>
