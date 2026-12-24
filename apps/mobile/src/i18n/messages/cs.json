@@ -141,8 +141,6 @@
 	"Да, отменить": "Ano, zrušit",
 	"Оставить запись": "Ponechat termín",
 	"Ваш город": "Vaše město",
-	"Скоро": "Již brzy",
-	"Начнём с одного города, остальные добавятся позже.": "Začneme jedním městem, další přidáme později.",
 	"Оценка клиентки видна только мастерам.": "Hodnocení klientky vidí jen odborníci.",
 	"Пришла вовремя": "Přišla včas",
 	"Опоздала": "Měla zpoždění",
@@ -150,7 +148,6 @@
 	"Не пришла": "Nepřišla",
 	"Выберите язык": "Vyberte jazyk",
 	"Продолжить": "Pokračovat",
-	"Его можно сменить в профиле.": "Změníte ho v profilu.",
 	"сегодня": "dnes",
 	"завтра": "zítra",
 	"км": "km",
@@ -351,5 +348,9 @@
 	"Пропустить": "Přeskočit",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Takto vás uvidí odborníci. Změnit to můžete v profilu.",
 	"Здравствуйте, {0}!": "Dobrý den, {0}!",
-	"Код страны": "Předvolba země"
+	"Код страны": "Předvolba země",
+	"Выберите страну": "Vyberte zemi",
+	"Выберите город": "Vyberte město",
+	"Такого города не нашлось": "Takové město jsme nenašli",
+	"Определить по местоположению": "Použít moji polohu"
 }

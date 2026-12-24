@@ -141,8 +141,6 @@
 	"Да, отменить": "Evet, iptal et",
 	"Оставить запись": "Randevuyu koru",
 	"Ваш город": "Şehriniz",
-	"Скоро": "Yakında",
-	"Начнём с одного города, остальные добавятся позже.": "Bir şehirle başlıyoruz, diğerleri sonra eklenecek.",
 	"Оценка клиентки видна только мастерам.": "Müşterinin puanını yalnızca uzmanlar görür.",
 	"Пришла вовремя": "Zamanında geldi",
 	"Опоздала": "Geç kaldı",
@@ -150,7 +148,6 @@
 	"Не пришла": "Gelmedi",
 	"Выберите язык": "Dil seçin",
 	"Продолжить": "Devam",
-	"Его можно сменить в профиле.": "Profilden değiştirebilirsiniz.",
 	"сегодня": "bugün",
 	"завтра": "yarın",
 	"км": "km",
@@ -351,5 +348,9 @@
 	"Пропустить": "Atla",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Uzmanlar sizi bu adla görecek. Profilden değiştirebilirsiniz.",
 	"Здравствуйте, {0}!": "Merhaba, {0}!",
-	"Код страны": "Ülke kodu"
+	"Код страны": "Ülke kodu",
+	"Выберите страну": "Ülke seçin",
+	"Выберите город": "Şehir seçin",
+	"Такого города не нашлось": "Böyle bir şehir bulunamadı",
+	"Определить по местоположению": "Konumumu kullan"
 }

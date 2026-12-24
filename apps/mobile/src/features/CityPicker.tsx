@@ -1,0 +1,104 @@
+import type { ChooseCityBody, City, CityOption } from '@beauty/contract';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { getLocales } from 'expo-localization';
+import { type CountryCode, getCountries } from 'libphonenumber-js';
+import { useDeferredValue, useState } from 'react';
+import { api } from '@/api/client';
+import { useI18n } from '@/i18n';
+import { useCity } from '@/lib/city';
+import { countryName, englishCountryName } from '@/lib/countries';
+import { askLocation } from '@/lib/location';
+import { Button, Field, LinkButton } from '@/ui/controls';
+import { ActionError, Failure, Loading, Screen } from '@/ui/layout';
+import { Logo } from '@/ui/Logo';
+import { Text } from '@/ui/Text';
+
+/** The country of the phone's settings, offered at the top of the list. */
+function deviceCountry(): CountryCode | undefined {
+	const region = getLocales()[0]?.regionCode;
+	return getCountries().find((c) => c === region);
+}
+
+/** On the first start it greets; later it opens from the catalog or the profile. */
+export function CityPicker({ first = false, onDone }: { first?: boolean; onDone?: () => void }) {
+	const { t, language } = useI18n();
+	const { choose } = useCity();
+	const [country, setCountry] = useState<CountryCode | null>(null);
+	const [text, setText] = useState('');
+	const needle = useDeferredValue(text.trim());
+	const found = useQuery({
+		queryKey: ['cities', country, needle],
+		queryFn: () => api.get<{ items: CityOption[] }>('/cities', { country: country!, q: needle }),
+		enabled: country !== null,
+		staleTime: Infinity,
+	});
+	const pick = useMutation({
+		mutationFn: async (from: ChooseCityBody | 'location') => {
+			if (from !== 'location') return api.post<City>('/cities', from);
+			const point = await askLocation();
+			return point ? api.post<City>('/cities', point) : null;
+		},
+		onSuccess: (city) => {
+			if (!city) return;
+			choose(city);
+			onDone?.();
+		},
+	});
+
+	function open(next: CountryCode | null) {
+		setCountry(next);
+		setText('');
+	}
+	const title = t(country ? 'Выберите город' : 'Выберите страну');
+	const own = deviceCountry();
+	const lower = text.trim().toLowerCase();
+	const countries = country
+		? []
+		: getCountries()
+				.map((code) => ({ code, name: countryName(code, language.locale) }))
+				.filter(({ code, name }) =>
+					`${name} ${englishCountryName(code)} ${code}`.toLowerCase().includes(lower),
+				)
+				.sort(
+					(a, b) => Number(b.code === own) - Number(a.code === own) || a.name.localeCompare(b.name),
+				);
+	return (
+		<Screen {...(first ? {} : { title })}>
+			{first ? (
+				<>
+					<Logo size={64} />
+					<Text variant="title">{title}</Text>
+				</>
+			) : null}
+			<Button
+				title={t('Определить по местоположению')}
+				kind="secondary"
+				loading={pick.isPending && pick.variables === 'location'}
+				onPress={() => pick.mutate('location')}
+			/>
+			<ActionError error={pick.error} />
+			{pick.data === null ? (
+				<Text role="alert">{t('Разрешите доступ к местоположению в настройках телефона.')}</Text>
+			) : null}
+			{country ? (
+				<LinkButton title={countryName(country, language.locale)} onPress={() => open(null)} />
+			) : null}
+			<Field label={t('Поиск')} value={text} onChangeText={setText} autoCorrect={false} />
+			{countries.map(({ code, name }) => (
+				<Button key={code} title={name} compact kind="secondary" onPress={() => open(code)} />
+			))}
+			{found.data?.items.map((c) => (
+				<Button
+					key={c.geonameId}
+					title={c.region ? `${c.name}, ${c.region}` : c.name}
+					compact
+					kind="secondary"
+					onPress={() => pick.mutate({ geonameId: c.geonameId })}
+				/>
+			))}
+			{found.isLoading ? <Loading /> : null}
+			{found.error ? <Failure error={found.error} onRetry={() => void found.refetch()} /> : null}
+			{found.data?.items.length === 0 ? <Text>{t('Такого города не нашлось')}</Text> : null}
+		</Screen>
+	);
+}

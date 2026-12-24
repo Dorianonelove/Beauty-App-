@@ -141,8 +141,6 @@
 	"Да, отменить": "Sim, cancelar",
 	"Оставить запись": "Manter",
 	"Ваш город": "A sua cidade",
-	"Скоро": "Em breve",
-	"Начнём с одного города, остальные добавятся позже.": "Começamos com uma cidade, as outras vêm depois.",
 	"Оценка клиентки видна только мастерам.": "A nota da cliente só é vista pelos profissionais.",
 	"Пришла вовремя": "Chegou a horas",
 	"Опоздала": "Atrasou-se",
@@ -150,7 +148,6 @@
 	"Не пришла": "Não veio",
 	"Выберите язык": "Escolha o idioma",
 	"Продолжить": "Continuar",
-	"Его можно сменить в профиле.": "Pode alterá-lo no perfil.",
 	"сегодня": "hoje",
 	"завтра": "amanhã",
 	"км": "km",
@@ -351,5 +348,9 @@
 	"Пропустить": "Saltar",
 	"Так вас увидят мастера. Изменить можно в профиле.": "É assim que os profissionais a verão. Pode alterar no perfil.",
 	"Здравствуйте, {0}!": "Olá, {0}!",
-	"Код страны": "Código do país"
+	"Код страны": "Código do país",
+	"Выберите страну": "Escolha o país",
+	"Выберите город": "Escolha a cidade",
+	"Такого города не нашлось": "Nenhuma cidade encontrada",
+	"Определить по местоположению": "Usar a minha localização"
 }

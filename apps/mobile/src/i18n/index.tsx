@@ -17,8 +17,6 @@ interface I18n extends Format {
 	tr: (text: string) => string;
 	matching: (text: string, among: readonly string[]) => string[];
 	setLanguage: (code: LanguageCode) => void;
-	chosen: boolean;
-	confirmChoice: () => void;
 	ready: boolean;
 }
 
@@ -52,7 +50,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 	const [code, setCode] = useState<LanguageCode>(() =>
 		guessLanguage(getLocales().map((l) => l.languageTag)),
 	);
-	const [chosen, setChosen] = useState(false);
 	const [ready, setReady] = useState(false);
 
 	useEffect(() => {
@@ -62,7 +59,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 				const known = LANGUAGES.find((l) => l.code === saved);
 				if (!known) return;
 				setCode(known.code);
-				setChosen(true);
 			})
 			.catch(() => undefined)
 			.finally(() => setReady(true));
@@ -79,18 +75,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 	const value = useMemo<I18n>(
 		() => ({
 			...base,
-			chosen,
 			ready,
 			setLanguage: (next) => {
 				setCode(next);
-				if (chosen) void storage.set(KEY, next).catch(() => undefined);
-			},
-			confirmChoice: () => {
-				setChosen(true);
-				void storage.set(KEY, code).catch(() => undefined);
+				void storage.set(KEY, next).catch(() => undefined);
 			},
 		}),
-		[base, chosen, code, ready],
+		[base, ready],
 	);
 	return <I18nContext value={value}>{children}</I18nContext>;
 }

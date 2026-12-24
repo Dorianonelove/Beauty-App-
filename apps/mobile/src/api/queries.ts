@@ -84,13 +84,14 @@ export const useMapMasters = (query: CatalogQuery | null) =>
 		enabled: query !== null,
 	});
 
+/** How many masters fit, and the dearest price in the city. */
 export const useMasterCount = (query: CatalogQuery | null) =>
 	useQuery({
 		queryKey: keys.catalog({ ...query, count: true }),
 		queryFn: () => api.get<CatalogResponse>('/masters', { ...query, limit: 1 }),
 		placeholderData: keepPreviousData,
 		enabled: query !== null,
-	}).data?.total;
+	}).data;
 
 export const useHotOffers = (
 	cityId: string | undefined,

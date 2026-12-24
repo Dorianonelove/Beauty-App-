@@ -1,20 +1,19 @@
 import { CATALOG_SORTS, CATEGORY_CODES, CATEGORY_NAMES, type HotOffer } from '@beauty/contract';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { photoUrl } from '@/api/client';
-import { useCatalog, useConfig, useHotOffers } from '@/api/queries';
+import { useCatalog, useHotOffers } from '@/api/queries';
 import { FilterChips } from '@/features/FilterChips';
 import { CategoryArt, MasterListItem } from '@/features/MasterViews';
 import { capitalize, type Message, useI18n } from '@/i18n';
+import { useCity } from '@/lib/city';
 import { type Sort, useFilters } from '@/lib/filters';
 import { useSession } from '@/lib/session';
-import { cityMap } from '@/maps';
 import { Button, Chip } from '@/ui/controls';
 import { Icon } from '@/ui/Icon';
-import { Box, Failure, Loading, Sheet, Strip, Tag } from '@/ui/layout';
+import { Box, Failure, Loading, Strip } from '@/ui/layout';
 import { Logo } from '@/ui/Logo';
 import { Text, useTextStart } from '@/ui/Text';
 import { fonts, useColors } from '@/ui/theme';
@@ -32,12 +31,10 @@ export default function CatalogScreen() {
 	const router = useRouter();
 	const { t } = useI18n();
 	const { name } = useSession();
-	const config = useConfig();
-	const city = config.data?.cities[0];
+	const { city } = useCity();
 	const filters = useFilters();
 	const catalog = useCatalog(filters.query);
 	const hot = useHotOffers(city?.id, filters.category, filters.point);
-	const [choosingCity, setChoosingCity] = useState(false);
 	const pages = catalog.data?.pages ?? [];
 
 	const header = (
@@ -52,7 +49,7 @@ export default function CatalogScreen() {
 					<Pressable
 						role="button"
 						aria-label={`${t('Ваш город')}: ${city.name}`}
-						onPress={() => setChoosingCity(true)}
+						onPress={() => router.push('/city')}
 						style={styles.city}
 					>
 						<Icon name="pin" color={colors.accent} size={20} />
@@ -139,14 +136,7 @@ export default function CatalogScreen() {
 				<Text variant="heading" style={{ flex: 1 }}>
 					{pages[0] ? t('Мастера: {0}', pages[0].total) : ''}
 				</Text>
-				{cityMap(city?.name) ? (
-					<Chip
-						title={t('Карта')}
-						icon="map"
-						selected={false}
-						onPress={() => router.push('/map')}
-					/>
-				) : null}
+				<Chip title={t('Карта')} icon="map" selected={false} onPress={() => router.push('/map')} />
 			</View>
 			<Strip>
 				{CATALOG_SORTS.map((s) => (
@@ -161,10 +151,10 @@ export default function CatalogScreen() {
 		</View>
 	);
 
-	const failure = config.error ?? catalog.error;
+	const failure = catalog.error;
 	const empty = failure ? (
-		<Failure error={failure} onRetry={() => void (config.error ? config.refetch() : catalog.refetch())} />
-	) : catalog.isSuccess || (config.isSuccess && !city) ? (
+		<Failure error={failure} onRetry={() => void catalog.refetch()} />
+	) : catalog.isSuccess ? (
 		<Box>
 			<Text variant="strong">{t('Никого не нашли')}</Text>
 			<Text variant="small">{t('Уберите часть фильтров или поищите другую услугу.')}</Text>
@@ -191,7 +181,6 @@ export default function CatalogScreen() {
 				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={{ padding: 16, paddingTop: 16 + insets.top }}
 			/>
-			{choosingCity ? <CitySheet onClose={() => setChoosingCity(false)} /> : null}
 		</>
 	);
 }
@@ -255,38 +244,10 @@ function HotCard({ offer, today }: { offer: HotOffer; today: string }) {
 	);
 }
 
-function CitySheet({ onClose }: { onClose: () => void }) {
-	const colors = useColors();
-	const { t } = useI18n();
-	const config = useConfig().data;
-	return (
-		<Sheet title={t('Ваш город')} onClose={onClose}>
-			{config?.cities.map((c) => (
-				<View key={c.id} style={styles.cityRow}>
-					<Text variant="strong" style={{ flex: 1 }}>
-						{c.name}
-					</Text>
-					<Icon name="check" color={colors.accent} />
-				</View>
-			))}
-			{config?.upcomingCities.map((name) => (
-				<View key={name} style={styles.cityRow}>
-					<Text variant="strong" style={{ flex: 1 }}>
-						{name}
-					</Text>
-					<Tag title={t('Скоро')} />
-				</View>
-			))}
-			<Text variant="small">{t('Начнём с одного города, остальные добавятся позже.')}</Text>
-		</Sheet>
-	);
-}
-
 const styles = StyleSheet.create({
 	header: { gap: 18, paddingBottom: 4 },
 	top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 	city: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },
-	cityRow: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
 	search: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 18, paddingHorizontal: 14 },
 	searchInput: { flex: 1, minHeight: 52, fontFamily: fonts.regular, fontSize: 16 },
 	category: { alignItems: 'center', gap: 7, minWidth: 84 },

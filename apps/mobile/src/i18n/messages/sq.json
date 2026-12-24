@@ -141,8 +141,6 @@
 	"Да, отменить": "Po, anulo",
 	"Оставить запись": "Mbaje rezervimin",
 	"Ваш город": "Qyteti juaj",
-	"Скоро": "Së shpejti",
-	"Начнём с одного города, остальные добавятся позже.": "Fillojmë me një qytet, të tjerët shtohen më vonë.",
 	"Оценка клиентки видна только мастерам.": "Vlerësimin e klientes e shohin vetëm mjeshtrat.",
 	"Пришла вовремя": "Erdhi në kohë",
 	"Опоздала": "U vonua",
@@ -150,7 +148,6 @@
 	"Не пришла": "Nuk erdhi",
 	"Выберите язык": "Zgjidhni gjuhën",
 	"Продолжить": "Vazhdo",
-	"Его можно сменить в профиле.": "Mund ta ndryshoni te profili.",
 	"сегодня": "sot",
 	"завтра": "nesër",
 	"км": "km",
@@ -351,5 +348,9 @@
 	"Пропустить": "Kalo",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Kështu do t'ju shohin mjeshtrat. Mund ta ndryshoni te profili.",
 	"Здравствуйте, {0}!": "Përshëndetje, {0}!",
-	"Код страны": "Kodi i shtetit"
+	"Код страны": "Kodi i shtetit",
+	"Выберите страну": "Zgjidhni shtetin",
+	"Выберите город": "Zgjidhni qytetin",
+	"Такого города не нашлось": "Nuk u gjet një qytet i tillë",
+	"Определить по местоположению": "Përdor vendndodhjen time"
 }

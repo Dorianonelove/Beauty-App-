@@ -6,6 +6,7 @@ import { useConfig, useMyMaster, useSaveMaster } from '@/api/queries';
 import { PhoneField } from '@/features/PhoneField';
 import { LanguageChips } from '@/features/FilterChips';
 import { useI18n } from '@/i18n';
+import { useCity } from '@/lib/city';
 import { askLocation } from '@/lib/location';
 import { useSession } from '@/lib/session';
 import { Button, Checkbox, Field } from '@/ui/controls';
@@ -17,14 +18,14 @@ export default function SettingsScreen() {
 	const { t, language } = useI18n();
 	const config = useConfig();
 	const master = useMyMaster();
-	const city = config.data?.cities[0];
-	if (city && me && (master.data || !me.isMaster)) {
+	const { city } = useCity();
+	if (config.data && city && me && (master.data || !me.isMaster)) {
 		const initial = master.data ?? {
 			name: me.name ?? '',
 			cityId: city.id,
 			about: '',
 			phone: null,
-			languages: [...new Set(['me' as const, language.code])],
+			languages: [language.code],
 			address: '',
 			location: null,
 			kidsAllowed: false,
@@ -33,7 +34,8 @@ export default function SettingsScreen() {
 			manualConfirmation: false,
 			hotDiscount: false,
 		};
-		return <SettingsForm initial={initial} rules={config.data!.rules} />;
+		const cityName = master.data?.cityName ?? city.name;
+		return <SettingsForm initial={initial} rules={config.data.rules} cityName={cityName} />;
 	}
 	const error = config.error ?? master.error;
 	return (
@@ -53,8 +55,9 @@ export default function SettingsScreen() {
 interface FormProps {
 	initial: MasterSettingsBody;
 	rules: AppConfig['rules'];
+	cityName: string;
 }
-function SettingsForm({ initial, rules }: FormProps) {
+function SettingsForm({ initial, rules, cityName }: FormProps) {
 	const { t } = useI18n();
 	const goBack = useGoBack();
 	const { me, setMe } = useSession();
@@ -110,6 +113,9 @@ function SettingsForm({ initial, rules }: FormProps) {
 			}
 		>
 			<Field label={t('Имя')} value={form.name} onChangeText={(v) => set('name', v)} maxLength={60} />
+			<Text variant="strong">
+				{t('Ваш город')}: {cityName}
+			</Text>
 			<PhoneField
 				label={t('Телефон для клиенток')}
 				value={phoneText}

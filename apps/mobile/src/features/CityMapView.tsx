@@ -2,11 +2,11 @@ import { CATEGORY_NAMES, type MasterCard } from '@beauty/contract';
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Svg, { Path } from 'react-native-svg';
+import { Image } from 'expo-image';
 import { useI18n } from '@/i18n';
 import type { Point } from '@/lib/location';
 import { useFilters } from '@/lib/filters';
-import { type CityMap, toMapPoint } from '@/maps';
+import { type CityMap, tilesIn, toMapPoint } from '@/maps';
 import { clampView, fitView, groupPins, type MapPoint, type MapView, middle, type Size } from '@/maps/view';
 import { Icon, type IconName } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
@@ -24,7 +24,7 @@ export function CityMapView(props: Props) {
 	const [box, setBox] = useState<Size | null>(null);
 	return (
 		<GestureHandlerRootView
-			style={[styles.box, { backgroundColor: colors.map.land }]}
+			style={[styles.box, { backgroundColor: colors.mapLand }]}
 			onLayout={(e) => {
 				const { width, height } = e.nativeEvent.layout;
 				if (width > 0 && height > 0) setBox({ width, height });
@@ -142,20 +142,7 @@ function SizedMap({ map, masters, selected, onSelect, box }: Props & { box: Size
 							},
 						]}
 					>
-						<Drawing map={map} view={view} box={box} />
-						{map.places.map((p) => (
-							<View key={p.name} pointerEvents="none" style={[styles.anchor, place(p)]}>
-								<Text
-									variant="label"
-									style={[
-										styles.place,
-										{ color: colors.ink, textShadowColor: colors.background },
-									]}
-								>
-									{p.name}
-								</Text>
-							</View>
-						))}
+						<Tiles map={map} view={view} box={box} />
 						{me ? (
 							<View pointerEvents="none" style={[styles.anchor, place(me)]}>
 								<View style={styles.me} />
@@ -203,7 +190,7 @@ function SizedMap({ map, masters, selected, onSelect, box }: Props & { box: Size
 				</View>
 			</GestureDetector>
 			<Text style={[styles.credit, { backgroundColor: colors.background, color: colors.muted }]}>
-				© OpenStreetMap contributors, Overture Maps
+				© OpenStreetMap contributors
 			</Text>
 			<View style={styles.buttons}>
 				<MapButton icon="plus" label="+" onPress={() => zoomBy(0.6)} />
@@ -216,32 +203,27 @@ function SizedMap({ map, masters, selected, onSelect, box }: Props & { box: Size
 
 const EXTRA = 0.5;
 
-const Drawing = memo(function Drawing({ map, view, box }: { map: CityMap; view: MapView; box: Size }) {
-	const { map: ink } = useColors();
-	const size = 1 + EXTRA * 2;
-	const w = view.w * size;
+const Tiles = memo(function Tiles({ map, view, box }: { map: CityMap; view: MapView; box: Size }) {
+	const scale = box.width / view.w;
+	const w = view.w * (1 + EXTRA * 2);
 	const h = (w * box.height) / box.width;
-	const { land, roads } = map;
-	return (
-		<Svg
+	const left = view.x - view.w / 2;
+	const top = view.y - (view.w * box.height) / box.width / 2;
+	return tilesIn(map, { x: view.x - w / 2, y: view.y - h / 2, w, h }, scale).map((tile) => (
+		<Image
+			key={tile.key}
 			aria-hidden
-			width={box.width * size}
-			height={box.height * size}
-			viewBox={`${view.x - w / 2} ${view.y - h / 2} ${w} ${h}`}
-			style={{ position: 'absolute', left: -box.width * EXTRA, top: -box.height * EXTRA }}
-			fill="none"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		>
-			<Path d={land.green} fill={ink.green} />
-			<Path d={land.sand} fill={ink.sand} />
-			<Path d={land.sea} fill={ink.sea} />
-			<Path d={roads.path} stroke={ink.path} strokeWidth={2} />
-			<Path d={roads.street} stroke={ink.road} strokeWidth={6} />
-			<Path d={roads.road} stroke={ink.road} strokeWidth={9} />
-			<Path d={roads.main} stroke={ink.main} strokeWidth={11} />
-		</Svg>
-	);
+			// The tile server asks every app to say who it is.
+			source={{ uri: tile.url, headers: { 'User-Agent': 'Belora/0.1' } }}
+			style={{
+				position: 'absolute',
+				left: (tile.x - left) * scale,
+				top: (tile.y - top) * scale,
+				width: tile.size * scale + 0.5,
+				height: tile.size * scale + 0.5,
+			}}
+		/>
+	));
 });
 
 interface PinProps {

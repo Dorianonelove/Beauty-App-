@@ -43,10 +43,9 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
 		rateLimitMax: 100_000,
 		...options,
 	});
-	await db.updateTable('cities').set({ is_active: false }).execute();
 	const city = await db
 		.insertInto('cities')
-		.values({ name: 'Тест', timezone: ZONE, currency: 'RUB', is_active: true })
+		.values({ name: 'Тест', timezone: ZONE, currency: 'RUB', country_code: 'RU', lat: 55.79, lng: 49.12 })
 		.returning('id')
 		.executeTakeFirstOrThrow();
 

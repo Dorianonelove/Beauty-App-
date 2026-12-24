@@ -3,7 +3,7 @@ import { createI18n, languageOf, LANGUAGES } from '@/i18n';
 import { guessLanguage } from '@/i18n/languages';
 import { normalizePhone } from '@/lib/phone';
 import { dayProblem, timeOptions, toDays, toIntervals } from '@/lib/schedule';
-import { budva } from '@/maps/budva';
+import { cityMap } from '@/maps';
 import { clampView, fitView, groupPins } from '@/maps/view';
 
 const ru = createI18n(languageOf('ru'));
@@ -63,6 +63,7 @@ it('understands phones the way people type them', () => {
 
 it('never shows emptiness around the map and joins pins that are too close', () => {
 	const box = { width: 390, height: 600 };
+	const budva = cityMap({ lat: 42.286, lng: 18.84 });
 	const far = clampView({ x: -500, y: 9_000, w: 99_999 }, budva, box);
 	expect(far.x - far.w / 2).toBeGreaterThanOrEqual(0);
 	expect(far.y + (far.w * box.height) / box.width / 2).toBeLessThanOrEqual(budva.height + 0.001);

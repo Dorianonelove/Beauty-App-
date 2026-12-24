@@ -3,6 +3,7 @@ import { type ComponentProps, useState } from 'react';
 import { View } from 'react-native';
 import { useI18n } from '@/i18n';
 import { countryName, englishCountryName } from '@/lib/countries';
+import { useCity } from '@/lib/city';
 import { HOME_COUNTRY, normalizePhone } from '@/lib/phone';
 import { Button, Field } from '@/ui/controls';
 import { Sheet } from '@/ui/layout';
@@ -16,7 +17,9 @@ type Props = Omit<ComponentProps<typeof Field>, 'label' | 'value' | 'onChangeTex
 
 export function PhoneField({ label, value, onChange, hint, ...field }: Props) {
 	const { t, language } = useI18n();
-	const [country, setCountry] = useState<CountryCode>(HOME_COUNTRY);
+	const home = (useCity().city?.countryCode ?? HOME_COUNTRY) as CountryCode;
+	const [chosen, setCountry] = useState<CountryCode | null>(null);
+	const country = chosen ?? home;
 	const [open, setOpen] = useState(false);
 	const phone = normalizePhone(value, country);
 	const code = (of: CountryCode) => `+${getCountryCallingCode(of)}`;
@@ -47,18 +50,24 @@ export function PhoneField({ label, value, onChange, hint, ...field }: Props) {
 			/>
 			{phone ? <Text variant="small">{`\u2066${phone}\u2069`}</Text> : null}
 			{open ? (
-				<CountrySheet locale={language.locale} onChoose={choose} onClose={() => setOpen(false)} />
+				<CountrySheet
+					home={home}
+					locale={language.locale}
+					onChoose={choose}
+					onClose={() => setOpen(false)}
+				/>
 			) : null}
 		</View>
 	);
 }
 
 function CountrySheet(props: {
+	home: CountryCode;
 	locale: string;
 	onChoose: (country: CountryCode) => void;
 	onClose: () => void;
 }) {
-	const { locale, onChoose, onClose } = props;
+	const { home, locale, onChoose, onClose } = props;
 	const { t } = useI18n();
 	const [text, setText] = useState('');
 	const needle = text.trim().toLowerCase().replace(/^\+/, '');
@@ -74,9 +83,7 @@ function CountrySheet(props: {
 				code.startsWith(needle),
 		)
 		.sort(
-			(a, b) =>
-				Number(b.country === HOME_COUNTRY) - Number(a.country === HOME_COUNTRY) ||
-				a.name.localeCompare(b.name),
+			(a, b) => Number(b.country === home) - Number(a.country === home) || a.name.localeCompare(b.name),
 		);
 	return (
 		<Sheet title={t('Код страны')} onClose={onClose}>

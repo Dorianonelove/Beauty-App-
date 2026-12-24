@@ -64,6 +64,7 @@ export async function getMyMaster(ctx: Context, user: UserRow): Promise<MyMaster
 		.select('kind')
 		.where('master_id', '=', master.id)
 		.execute();
+	const city = await cityOf(ctx, master);
 	return {
 		photoCount,
 		id: master.id,
@@ -71,6 +72,8 @@ export async function getMyMaster(ctx: Context, user: UserRow): Promise<MyMaster
 		status: master.status,
 		name: master.name,
 		cityId: master.city_id,
+		cityName: city.name,
+		currency: city.currency,
 		about: master.about,
 		phone: master.contact_phone,
 		languages: master.languages,
@@ -98,7 +101,6 @@ export async function saveMasterSettings(ctx: Context, user: UserRow, input: Mas
 		.selectFrom('cities')
 		.select('id')
 		.where('id', '=', input.cityId)
-		.where('is_active', '=', true)
 		.executeTakeFirst();
 	if (!city) throw new AppError('validation', 'Unknown city');
 	const values = {

@@ -141,8 +141,6 @@
 	"Да, отменить": "Da, anulează",
 	"Оставить запись": "Păstrează",
 	"Ваш город": "Orașul tău",
-	"Скоро": "În curând",
-	"Начнём с одного города, остальные добавятся позже.": "Începem cu un oraș, restul se adaugă mai târziu.",
 	"Оценка клиентки видна только мастерам.": "Nota clientei este văzută doar de specialiști.",
 	"Пришла вовремя": "A venit la timp",
 	"Опоздала": "A întârziat",
@@ -150,7 +148,6 @@
 	"Не пришла": "Nu a venit",
 	"Выберите язык": "Alege limba",
 	"Продолжить": "Continuă",
-	"Его можно сменить в профиле.": "O poți schimba din profil.",
 	"сегодня": "azi",
 	"завтра": "mâine",
 	"км": "km",
@@ -351,5 +348,9 @@
 	"Пропустить": "Omite",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Așa te vor vedea specialiștii. Poți schimba în profil.",
 	"Здравствуйте, {0}!": "Bună, {0}!",
-	"Код страны": "Prefixul țării"
+	"Код страны": "Prefixul țării",
+	"Выберите страну": "Alege țara",
+	"Выберите город": "Alege orașul",
+	"Такого города не нашлось": "Nu am găsit un astfel de oraș",
+	"Определить по местоположению": "Folosește locația mea"
 }

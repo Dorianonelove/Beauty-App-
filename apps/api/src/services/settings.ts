@@ -18,15 +18,4 @@ export async function getSettings(db: Db): Promise<{ legalVersion: string; rules
 	};
 }
 
-export async function getAppConfig(db: Db): Promise<AppConfig> {
-	const cities = await db
-		.selectFrom('cities')
-		.select(['id', 'name', 'currency', 'timezone', 'is_active'])
-		.orderBy('name')
-		.execute();
-	return {
-		cities: cities.filter((c) => c.is_active),
-		upcomingCities: cities.filter((c) => !c.is_active).map((c) => c.name),
-		...(await getSettings(db)),
-	};
-}
+export const getAppConfig = (db: Db): Promise<AppConfig> => getSettings(db);

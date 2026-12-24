@@ -56,6 +56,8 @@ export const myMaster = masterSettingsBody.extend({
 	/** Not re-validated on the way out: a number saved earlier must not break the response. */
 	phone: z.string().nullable(),
 	id: z.uuid(),
+	cityName: z.string(),
+	currency: z.string(),
 	slug: z.string(),
 	status: masterStatus,
 	services: z.array(service),

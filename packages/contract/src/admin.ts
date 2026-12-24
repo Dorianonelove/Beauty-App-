@@ -1,0 +1,40 @@
+import { z } from 'zod';
+import { masterStatus } from './master';
+
+export const adminQueueQuery = z.object({ status: masterStatus.default('review') });
+
+export const adminMaster = z.object({
+	id: z.uuid(),
+	name: z.string(),
+	city: z.string(),
+	address: z.string(),
+	about: z.string(),
+	phone: z.string().nullable(),
+	status: masterStatus,
+	documentsStatus: z.string(),
+	documents: z.array(z.string()),
+	services: z.array(z.string()),
+	photos: z.array(z.string()),
+});
+export type AdminMaster = z.infer<typeof adminMaster>;
+
+export const adminComplaint = z.object({
+	id: z.uuid(),
+	target: z.string(),
+	body: z.string(),
+	createdAt: z.string(),
+	subject: z.string(),
+	photo: z.string().nullable(),
+});
+export type AdminComplaint = z.infer<typeof adminComplaint>;
+
+export const adminQueue = z.object({
+	masters: z.array(adminMaster),
+	documentReviews: z.array(adminMaster),
+	complaints: z.array(adminComplaint),
+});
+export type AdminQueue = z.infer<typeof adminQueue>;
+
+export const adminStatusBody = z.object({ status: z.enum(['published', 'rejected', 'hidden']) });
+export const adminDocumentsBody = z.object({ approve: z.boolean() });
+export const adminResolveBody = z.object({ hide: z.boolean() });

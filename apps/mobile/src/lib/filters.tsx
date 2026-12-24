@@ -16,8 +16,8 @@ import {
 	useMemo,
 	useState,
 } from 'react';
-import { useConfig } from '@/api/queries';
 import { useI18n } from '@/i18n';
+import { useCity } from '@/lib/city';
 import type { Message } from '@/i18n';
 import { askLocation, type Point } from './location';
 
@@ -76,8 +76,14 @@ const SEARCHABLE = [...CATEGORY_CODES.map((c) => CATEGORY_NAMES[c]), ...Object.v
 
 export function FiltersProvider({ children }: { children: ReactNode }) {
 	const { matching } = useI18n();
-	const cityId = useConfig().data?.cities[0]?.id;
+	const cityId = useCity().city?.id;
 	const [choice, setChoice] = useState(NOTHING);
+	// Prices are in the city's currency, so a range typed for another city means nothing.
+	const [pricedIn, setPricedIn] = useState(cityId);
+	if (pricedIn !== cityId) {
+		setPricedIn(cityId);
+		setChoice((old) => ({ ...old, price: ANY_PRICE }));
+	}
 	const [point, setPoint] = useState<Point | null>(null);
 	const [locationDenied, setLocationDenied] = useState(false);
 	const set = useCallback((change: Partial<Choice>) => setChoice((old) => ({ ...old, ...change })), []);

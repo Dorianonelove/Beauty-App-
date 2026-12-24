@@ -30,7 +30,10 @@ interface CitiesTable {
 	name: string;
 	timezone: string;
 	currency: string;
-	is_active: WithDefault<boolean>;
+	country_code: string;
+	geoname_id: number | null;
+	lat: number;
+	lng: number;
 }
 interface UsersTable {
 	id: Generated<string>;

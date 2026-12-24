@@ -141,8 +141,6 @@
 	"Да, отменить": "Oui, annuler",
 	"Оставить запись": "Garder",
 	"Ваш город": "Votre ville",
-	"Скоро": "Bientôt",
-	"Начнём с одного города, остальные добавятся позже.": "Nous commençons par une ville, les autres suivront.",
 	"Оценка клиентки видна только мастерам.": "La note de la cliente n'est visible que par les pros.",
 	"Пришла вовремя": "Venue à l'heure",
 	"Опоздала": "En retard",
@@ -150,7 +148,6 @@
 	"Не пришла": "N'est pas venue",
 	"Выберите язык": "Choisissez la langue",
 	"Продолжить": "Continuer",
-	"Его можно сменить в профиле.": "Vous pourrez la changer dans le profil.",
 	"сегодня": "aujourd'hui",
 	"завтра": "demain",
 	"км": "km",
@@ -351,5 +348,9 @@
 	"Пропустить": "Passer",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Les pros vous verront sous ce nom. Vous pouvez le changer dans le profil.",
 	"Здравствуйте, {0}!": "Bonjour, {0} !",
-	"Код страны": "Indicatif du pays"
+	"Код страны": "Indicatif du pays",
+	"Выберите страну": "Choisissez un pays",
+	"Выберите город": "Choisissez une ville",
+	"Такого города не нашлось": "Aucune ville trouvée",
+	"Определить по местоположению": "Utiliser ma position"
 }

@@ -79,7 +79,12 @@ const REVIEWS: [string, string, number][] = [
 	['Lana', 'Всё аккуратно, цена как в приложении.', 4],
 ];
 
-const city = await db.selectFrom('cities').selectAll().where('name', '=', 'Budva').executeTakeFirstOrThrow();
+const city = await db
+	.selectFrom('cities')
+	.selectAll()
+	.where('name', '=', 'Budva')
+	.where('country_code', '=', 'ME')
+	.executeTakeFirstOrThrow();
 const zone = city.timezone;
 const today = toLocalDate(new Date(), zone);
 

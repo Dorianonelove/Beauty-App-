@@ -4,11 +4,10 @@ import { type Language, LANGUAGES, useI18n } from '@/i18n';
 import { Flag } from '@/i18n/Flag';
 import { Button, Field } from '@/ui/controls';
 import { Screen } from '@/ui/layout';
-import { Logo } from '@/ui/Logo';
 import { Text } from '@/ui/Text';
 import { useColors } from '@/ui/theme';
 
-export function LanguagePicker({ first = false, onDone }: { first?: boolean; onDone: () => void }) {
+export function LanguagePicker({ onDone }: { onDone: () => void }) {
 	const { t, language, setLanguage } = useI18n();
 	const [text, setText] = useState('');
 	const [guessed] = useState(language);
@@ -17,19 +16,7 @@ export function LanguagePicker({ first = false, onDone }: { first?: boolean; onD
 		`${l.name} ${l.search}`.toLowerCase().includes(needle),
 	);
 	return (
-		<Screen
-			{...(first ? {} : { title: t('Выберите язык') })}
-			footer={<Button title={t('Продолжить')} onPress={onDone} />}
-		>
-			{first ? (
-				<>
-					<Logo size={64} />
-					<View style={{ gap: 4 }}>
-						<Text variant="title">{t('Выберите язык')}</Text>
-						<Text variant="small">{t('Его можно сменить в профиле.')}</Text>
-					</View>
-				</>
-			) : null}
+		<Screen title={t('Выберите язык')} footer={<Button title={t('Продолжить')} onPress={onDone} />}>
 			<Field label={t('Поиск')} value={text} onChangeText={setText} autoCorrect={false} />
 			<View style={styles.grid}>
 				{found.map((l) => (

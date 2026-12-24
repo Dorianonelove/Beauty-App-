@@ -11,6 +11,7 @@ import { sql } from 'kysely';
 import type { Context } from './context';
 import type { UserRow } from './db/types';
 import { AppError } from './errors';
+import { adminRoutes } from './routes/admin';
 import { chatRoutes } from './routes/chat';
 import { clientRoutes } from './routes/client';
 import { masterRoutes } from './routes/master';
@@ -52,7 +53,7 @@ function createServer(options: AppOptions) {
 	}).withTypeProvider<ZodTypeProvider>();
 }
 
-type Server = ReturnType<typeof createServer>;
+export type Server = ReturnType<typeof createServer>;
 
 export interface Api {
 	app: Server;
@@ -102,6 +103,8 @@ export async function buildApp(ctx: Context, options: AppOptions) {
 		await sql`select 1`.execute(ctx.db);
 		return { status: 'ok' };
 	});
+
+	if (ctx.adminToken) adminRoutes(app, ctx, ctx.adminToken);
 
 	app.decorateRequest('user', undefined);
 	await app.register(

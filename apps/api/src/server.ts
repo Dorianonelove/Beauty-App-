@@ -13,6 +13,7 @@ const ctx = {
 	...createStorage(env, db),
 	now: () => new Date(),
 	codeSecret: env.CODE_SECRET,
+	adminToken: env.ADMIN_TOKEN,
 	demoCode: env.DEMO_CODE,
 };
 const app = await buildApp(ctx, {

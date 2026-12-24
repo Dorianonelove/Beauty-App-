@@ -141,8 +141,6 @@
 	"Да, отменить": "Ya, batalkan",
 	"Оставить запись": "Pertahankan",
 	"Ваш город": "Kota Anda",
-	"Скоро": "Segera",
-	"Начнём с одного города, остальные добавятся позже.": "Kami mulai dari satu kota, yang lain menyusul.",
 	"Оценка клиентки видна только мастерам.": "Nilai klien hanya dilihat para ahli.",
 	"Пришла вовремя": "Datang tepat waktu",
 	"Опоздала": "Terlambat",
@@ -150,7 +148,6 @@
 	"Не пришла": "Tidak datang",
 	"Выберите язык": "Pilih bahasa",
 	"Продолжить": "Lanjut",
-	"Его можно сменить в профиле.": "Bisa diubah di profil.",
 	"сегодня": "hari ini",
 	"завтра": "besok",
 	"км": "km",
@@ -351,5 +348,9 @@
 	"Пропустить": "Lewati",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Para ahli akan melihat nama ini. Bisa diubah di profil.",
 	"Здравствуйте, {0}!": "Halo, {0}!",
-	"Код страны": "Kode negara"
+	"Код страны": "Kode negara",
+	"Выберите страну": "Pilih negara",
+	"Выберите город": "Pilih kota",
+	"Такого города не нашлось": "Kota tidak ditemukan",
+	"Определить по местоположению": "Gunakan lokasi saya"
 }

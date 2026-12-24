@@ -75,7 +75,13 @@ export type CatalogQuery = Omit<z.input<typeof catalogQuery>, 'terms' | 'languag
 	languages?: LanguageCode[];
 };
 
-export const catalogResponse = z.object({ today: localDate, total: z.int(), items: z.array(masterCard) });
+export const catalogResponse = z.object({
+	today: localDate,
+	total: z.int(),
+	items: z.array(masterCard),
+	/** The dearest service among the city's masters, for the top of the price slider. */
+	priceCeilingMinor: minorUnits,
+});
 export type CatalogResponse = z.infer<typeof catalogResponse>;
 
 export const masterProfile = masterCard.extend({
