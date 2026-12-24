@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
@@ -61,5 +62,7 @@ const files = [
 	[target, readFileSync(`${i18n}/messages/en.json`, 'utf8')],
 ];
 for (const [path, content] of files) writeFileSync(path, content);
+
+execFileSync(process.execPath, ['scripts/build-country-names.mjs'], { stdio: 'inherit' });
 
 console.log(`Added "${code}". Now translate ${target}: it still holds the English phrases.`);

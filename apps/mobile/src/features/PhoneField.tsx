@@ -1,3 +1,4 @@
+import type { LanguageCode } from '@beauty/contract';
 import { type CountryCode, getCountries, getCountryCallingCode } from 'libphonenumber-js';
 import { type ComponentProps, useState } from 'react';
 import { View } from 'react-native';
@@ -32,7 +33,7 @@ export function PhoneField({ label, value, onChange, hint, ...field }: Props) {
 	return (
 		<View style={{ gap: 8 }}>
 			<Button
-				title={`${t('Код страны')}: ${countryName(country, language.locale)} ${code(country)}`}
+				title={`${t('Код страны')}: ${countryName(country, language.code)} ${code(country)}`}
 				compact
 				kind="secondary"
 				onPress={() => setOpen(true)}
@@ -52,7 +53,7 @@ export function PhoneField({ label, value, onChange, hint, ...field }: Props) {
 			{open ? (
 				<CountrySheet
 					home={home}
-					locale={language.locale}
+					language={language.code}
 					onChoose={choose}
 					onClose={() => setOpen(false)}
 				/>
@@ -63,18 +64,18 @@ export function PhoneField({ label, value, onChange, hint, ...field }: Props) {
 
 function CountrySheet(props: {
 	home: CountryCode;
-	locale: string;
+	language: LanguageCode;
 	onChoose: (country: CountryCode) => void;
 	onClose: () => void;
 }) {
-	const { home, locale, onChoose, onClose } = props;
+	const { home, language, onChoose, onClose } = props;
 	const { t } = useI18n();
 	const [text, setText] = useState('');
 	const needle = text.trim().toLowerCase().replace(/^\+/, '');
 	const found = getCountries()
 		.map((country) => ({
 			country,
-			name: countryName(country, locale),
+			name: countryName(country, language),
 			code: getCountryCallingCode(country),
 		}))
 		.filter(
