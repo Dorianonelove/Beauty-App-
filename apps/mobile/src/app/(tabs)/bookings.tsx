@@ -119,7 +119,7 @@ function Waits() {
 						<Tag title={t('Нет мест')} />
 					)}
 					<LinkButton
-						title={t('Больше не ждать')}
+						title={t('Покинуть лист ожидания')}
 						onPress={() => toggle.mutate({ masterId: master.id, date, durationMin: null })}
 					/>
 				</Box>
@@ -145,7 +145,7 @@ function Refill({ items, today }: { items: ClientBooking[]; today: string }) {
 	return (
 		<Box tone="pink">
 			<Text variant="strong" color="onPink">
-				{t('Пора на коррекцию')}
+				{t('Рекомендуем коррекцию')}
 			</Text>
 			<Text color="onPink">
 				{t(
@@ -257,7 +257,7 @@ function BookingCard({ booking: b, today, onDialog }: CardProps) {
 				<LinkButton title={t('Отменить')} danger onPress={() => onDialog('cancel')} />
 			) : null}
 			{can.dispute ? (
-				<LinkButton title={t('Это ошибка, визит был')} onPress={() => onDialog('dispute')} />
+				<LinkButton title={t('Оспорить: визит состоялся')} onPress={() => onDialog('dispute')} />
 			) : null}
 			{!b.isUpcoming && master.isAvailable ? (
 				<LinkButton title={t('Повторить запись')} onPress={() => repeat(b)} />
@@ -310,10 +310,8 @@ function DisputeSheet({ booking, onClose }: { booking: ClientBooking; onClose: (
 		api.post<ClientBooking>(`/bookings/${booking.id}/dispute`, { text }),
 	);
 	return (
-		<Sheet title={t('Это ошибка, визит был')} onClose={onClose}>
-			<Text>
-				{t('Расскажите, как всё было. Пока мы разбираемся, на вашу надёжность это не влияет.')}
-			</Text>
+		<Sheet title={t('Оспорить: визит состоялся')} onClose={onClose}>
+			<Text>{t('Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.')}</Text>
 			<Field
 				label={t('Что произошло')}
 				value={text}

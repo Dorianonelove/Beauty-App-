@@ -10,9 +10,9 @@ export function useSavedNote() {
 	const toast = useToast();
 	return useCallback(
 		async (added: boolean) => {
-			if (!added) return toast(t('Убрали из избранного'));
+			if (!added) return toast(t('Удалено из избранного'));
 			const explained = await storage.get(KEY).catch(() => 'yes');
-			toast(t(explained ? 'Добавили в избранное' : 'Избранное хранится в профиле'));
+			toast(t(explained ? 'Добавлено в избранное' : 'Избранное хранится в профиле'));
 			if (!explained) await storage.set(KEY, 'yes').catch(() => undefined);
 		},
 		[t, toast],

@@ -21,7 +21,7 @@ export function ComplaintSheet({ target, targetId, onClose }: Props) {
 	const send = useComplain();
 	return (
 		<Sheet title={t('Пожаловаться')} onClose={onClose}>
-			<Text>{t('Жалобу прочитает администратор. Другой человек о ней не узнает.')}</Text>
+			<Text>{t('Жалобу рассмотрит администратор. Второй участник о ней не узнает.')}</Text>
 			{me ? (
 				<>
 					<Field

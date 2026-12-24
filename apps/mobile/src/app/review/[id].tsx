@@ -34,7 +34,7 @@ export default function ReviewScreen() {
 								{ quality, cleanliness, punctuality, priceMatched, text: text.trim() },
 								{
 									onSuccess: () => {
-										toast(t('Спасибо за отзыв!'));
+										toast(t('Благодарим за отзыв'));
 										goBack();
 									},
 								},

@@ -159,12 +159,12 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 					onPress={() => setPicking(true)}
 				/>
 				{moved ? (
-					<Text variant="small">{t('Впишите новый адрес и заново отметьте место на карте.')}</Text>
+					<Text variant="small">{t('Укажите новый адрес и отметьте место на карте.')}</Text>
 				) : null}
 				{moved && hasServices && movedTo.currency !== saved.currency ? (
 					<Text role="alert" color="danger">
 						{t(
-							'Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.',
+							'В этом городе используется другая валюта ({0}). Услуги будут удалены: добавьте их заново с новыми ценами.',
 							movedTo.currency,
 						)}
 					</Text>
@@ -178,7 +178,7 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 					set('phone', next);
 				}}
 				placeholder="067 123 456"
-				hint={t('Его увидят все, и по нему смогут звонить. Можно не заполнять.')}
+				hint={t('Номер будет виден всем, по нему смогут звонить. Поле необязательное.')}
 			/>
 			<View style={{ gap: 8 }}>
 				<Text variant="label">{t('Языки мастера')}</Text>
@@ -248,9 +248,11 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 				onChange={(v) => set('manualConfirmation', v)}
 			/>
 			<Checkbox
-				label={`${t('Горящие окошки')}, −${rules.hotDiscountPercent}%`}
-				hint={t('Если запись на сегодня или завтра отменят, время предложим другим со скидкой.')}
-				accessibilityLabel={`${t('Горящие окошки')}, −${rules.hotDiscountPercent}%`}
+				label={`${t('Свободное время со скидкой')}, −${rules.hotDiscountPercent}%`}
+				hint={t(
+					'При отмене записи на сегодня или завтра время будет предложено другим клиентам со скидкой.',
+				)}
+				accessibilityLabel={`${t('Свободное время со скидкой')}, −${rules.hotDiscountPercent}%`}
 				value={form.hotDiscount}
 				onChange={(v) => set('hotDiscount', v)}
 			/>

@@ -46,7 +46,7 @@ export default function BookedScreen() {
 					<Icon name="check" size={60} color={colors.onButton} />
 				</View>
 				<Text variant="title" style={center}>
-					{t(pending ? 'Заявка отправлена' : 'Вы записаны')}
+					{t(pending ? 'Заявка отправлена' : 'Запись оформлена')}
 				</Text>
 				<Text variant="strong" style={[center, { fontSize: 18, lineHeight: 25 }]}>
 					{capitalize(when(booking, bookings.data!.today))}

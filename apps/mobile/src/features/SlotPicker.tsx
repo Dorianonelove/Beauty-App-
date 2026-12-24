@@ -108,7 +108,7 @@ export function SlotPicker({ availability, selected, onSelect, whenFull }: Props
 					})}
 				</View>
 			)}
-			{discount > 0 ? <Tag tone="pink" title={t('Горящие окошки')} /> : null}
+			{discount > 0 ? <Tag tone="pink" title={t('Свободное время со скидкой')} /> : null}
 		</View>
 	);
 }

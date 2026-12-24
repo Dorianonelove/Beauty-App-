@@ -128,7 +128,7 @@ function NewWorkSheet({ photo, category: suggested, onClose }: NewWorkProps) {
 				</>
 			) : null}
 			<Field
-				label={t('Подпись, если хочется')}
+				label={t('Подпись (необязательно)')}
 				value={caption}
 				onChangeText={setCaption}
 				multiline

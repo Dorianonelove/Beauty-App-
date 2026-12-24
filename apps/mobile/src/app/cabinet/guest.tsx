@@ -73,7 +73,7 @@ export default function GuestBookingScreen() {
 			<PhoneField
 				value={phone}
 				onChange={(text, next) => setTyped({ phone: text, guestPhone: next })}
-				hint={t('Можно не заполнять. Его видите только вы.')}
+				hint={t('Необязательное поле. Видно только вам.')}
 			/>
 			{error ? (
 				<Failure error={error} onRetry={() => void Promise.all([master.refetch(), day.refetch()])} />

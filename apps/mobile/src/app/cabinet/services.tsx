@@ -145,7 +145,9 @@ function ServiceSheet({ service, category: suggested, onClose }: SheetProps) {
 					value={title}
 					onChangeText={setTitle}
 					maxLength={80}
-					hint={t('Готовые названия переводятся сами, своё останется как есть.')}
+					hint={t(
+						'Стандартные названия переводятся автоматически, собственные остаются без изменений.',
+					)}
 				/>
 			) : null}
 			<Field

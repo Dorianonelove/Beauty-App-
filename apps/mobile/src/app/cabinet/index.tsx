@@ -186,7 +186,9 @@ function Calendar({ master }: { master: MyMaster }) {
 			) : null}
 			{master.status === 'hidden' ? (
 				<Box tone="pink">
-					<Text color="onPink">{t('Профиль скрыт из каталога. Напишите в поддержку.')}</Text>
+					<Text color="onPink">
+						{t('Профиль скрыт из каталога. Обратитесь в службу поддержки.')}
+					</Text>
 				</Box>
 			) : null}
 			<DocumentsBox master={master} />
@@ -437,7 +439,7 @@ function Request({
 				loading={confirm.isPending}
 				onPress={() => confirm.mutate(undefined)}
 			/>
-			<LinkButton title={t('Отказать')} danger onPress={onRefuse} />
+			<LinkButton title={t('Отклонить')} danger onPress={onRefuse} />
 		</Box>
 	);
 }
@@ -474,7 +476,8 @@ function MarkSheet({ booking, onClose }: { booking: MasterBooking; onClose: () =
 		<Sheet title={t('Как прошёл визит?')} onClose={onClose}>
 			<Text variant="strong">{booking.client.name}</Text>
 			<Text>
-				{t('Оценка клиента видна только мастерам.')} {t('Изменить её потом не получится.')}
+				{t('Оценка клиента видна только мастерам.')}{' '}
+				{t('Изменить оценку впоследствии будет невозможно.')}
 			</Text>
 			<ActionError error={mark.error} />
 			{(Object.keys(OUTCOMES) as VisitOutcome[]).map((outcome) => (

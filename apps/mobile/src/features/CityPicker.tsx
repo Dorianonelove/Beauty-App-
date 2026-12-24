@@ -134,7 +134,7 @@ export function CityPicker({ first = false, onDone, onPick, onCancel }: PickerPr
 			))}
 			{found.isLoading ? <Loading /> : null}
 			{found.error ? <Failure error={found.error} onRetry={() => void found.refetch()} /> : null}
-			{found.data?.items.length === 0 ? <Text>{t('Такого города не нашлось')}</Text> : null}
+			{found.data?.items.length === 0 ? <Text>{t('Город не найден')}</Text> : null}
 		</Screen>
 	);
 }
