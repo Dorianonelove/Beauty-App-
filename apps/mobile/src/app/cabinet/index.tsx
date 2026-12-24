@@ -192,7 +192,7 @@ function Calendar({ master }: { master: MyMaster }) {
 			<DocumentsBox master={master} />
 			<MenuRow
 				icon="talk"
-				title={t('Переписка с клиентками')}
+				title={t('Переписка с клиентами')}
 				badge={unread}
 				onPress={() => router.push({ pathname: '/chats/[side]', params: { side: 'master' } })}
 			/>
