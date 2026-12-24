@@ -169,12 +169,10 @@ const clientRows = (db: Db, clientId: string) =>
 		.selectFrom('bookings as b')
 		.innerJoin('masters', 'masters.id', 'b.master_id')
 		.innerJoin('users as owner', 'owner.id', 'masters.user_id')
-		.innerJoin('cities as c', 'c.id', 'masters.city_id')
 		.leftJoin('visit_marks as v', 'v.booking_id', 'b.id')
 		.leftJoin('reviews as r', 'r.booking_id', 'b.id')
 		.selectAll('b')
 		.select([
-			'c.timezone',
 			'masters.name as master_name',
 			'masters.address',
 			'masters.contact_phone',
@@ -549,11 +547,10 @@ export const masterRows = (db: Db, masterId: string) =>
 	db
 		.selectFrom('bookings as b')
 		.innerJoin('masters as m', 'm.id', 'b.master_id')
-		.innerJoin('cities as c', 'c.id', 'm.city_id')
 		.leftJoin('users as u', 'u.id', 'b.client_id')
 		.leftJoin('visit_marks as v', 'v.booking_id', 'b.id')
 		.selectAll('b')
-		.select(['c.timezone', 'u.name as client_name', 'v.outcome', 'v.disputed_at'])
+		.select(['u.name as client_name', 'v.outcome', 'v.disputed_at'])
 		.where('b.master_id', '=', masterId);
 
 type MasterRowView = RowOf<ReturnType<typeof masterRows>>;

@@ -11,7 +11,8 @@ import {
 } from '@beauty/contract';
 import type { z } from 'zod';
 import type { Context } from '../context';
-import type { MasterRow, UserRow } from '../db/types';
+import type { Tx } from '../db';
+import type { CityRow, MasterRow, UserRow } from '../db/types';
 import { subtract, workingIntervals } from '../domain/slots';
 import { atMinute, atTime, minuteOf, minuteToTime, toLocalDate, toLocalTime } from '../domain/time';
 import { AppError } from '../errors';
@@ -96,10 +97,46 @@ export async function getMyMaster(ctx: Context, user: UserRow): Promise<MyMaster
 	};
 }
 
+/**
+ * A move is refused while visits are booked: they were agreed for the old place. Prices in another
+ * currency mean nothing, so those services are removed, and in another country the documents are
+ * checked again.
+ */
+async function moveMaster(tx: Tx, now: Date, master: MasterRow, to: CityRow) {
+	const upcoming = await tx
+		.selectFrom('bookings')
+		.select('id')
+		.where('master_id', '=', master.id)
+		.where('status', 'in', ACTIVE_STATUSES)
+		.where('ends_at', '>', now)
+		.executeTakeFirst();
+	if (upcoming) throw new AppError('upcoming_bookings');
+	const from = await tx
+		.selectFrom('cities')
+		.selectAll()
+		.where('id', '=', master.city_id)
+		.executeTakeFirstOrThrow();
+	if (from.currency !== to.currency) {
+		await tx
+			.updateTable('services')
+			.set({ archived_at: now })
+			.where('master_id', '=', master.id)
+			.where('archived_at', 'is', null)
+			.execute();
+	}
+	if (from.country_code !== to.country_code && master.documents_status === 'verified') {
+		await tx
+			.updateTable('masters')
+			.set({ documents_status: 'review' })
+			.where('id', '=', master.id)
+			.execute();
+	}
+}
+
 export async function saveMasterSettings(ctx: Context, user: UserRow, input: MasterSettingsBody) {
 	const city = await ctx.db
 		.selectFrom('cities')
-		.select('id')
+		.selectAll()
 		.where('id', '=', input.cityId)
 		.executeTakeFirst();
 	if (!city) throw new AppError('validation', 'Unknown city');
@@ -116,12 +153,24 @@ export async function saveMasterSettings(ctx: Context, user: UserRow, input: Mas
 		parking: input.parking,
 		sterile_tools: input.sterileTools,
 		manual_confirmation: input.manualConfirmation,
+		city_id: city.id,
 	};
-	await ctx.db
-		.insertInto('masters')
-		.values({ ...values, user_id: user.id, city_id: city.id, slug: makeSlug(input.name) })
-		.onConflict((oc) => oc.column('user_id').doUpdateSet(values))
-		.execute();
+	await ctx.db.transaction().execute(async (tx) => {
+		const found = await tx
+			.selectFrom('masters')
+			.select('id')
+			.where('user_id', '=', user.id)
+			.executeTakeFirst();
+		if (found) {
+			const master = await lockCalendar(tx, found.id);
+			if (master.city_id !== city.id) await moveMaster(tx, ctx.now(), master, city);
+		}
+		await tx
+			.insertInto('masters')
+			.values({ ...values, user_id: user.id, slug: makeSlug(input.name) })
+			.onConflict((oc) => oc.column('user_id').doUpdateSet(values))
+			.execute();
+	});
 	return getMyMaster(ctx, user);
 }
 

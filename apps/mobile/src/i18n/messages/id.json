@@ -352,5 +352,9 @@
 	"Выберите страну": "Pilih negara",
 	"Выберите город": "Pilih kota",
 	"Такого города не нашлось": "Kota tidak ditemukan",
-	"Определить по местоположению": "Gunakan lokasi saya"
+	"Определить по местоположению": "Gunakan lokasi saya",
+	"Сменить город": "Ganti kota",
+	"Впишите новый адрес и заново отметьте место на карте.": "Masukkan alamat baru dan tandai lagi lokasinya di peta.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Harga di kota ini memakai mata uang lain ({0}). Layanan Anda akan dihapus, tambahkan lagi dengan harga baru.",
+	"Сначала отмените или завершите будущие записи.": "Batalkan atau selesaikan dulu janji temu mendatang."
 }

@@ -25,4 +25,16 @@ describe('cities', () => {
 		const { body } = await h.call('POST', '/cities', undefined, { lat: 42.29, lng: 18.84 });
 		expect(body.name).toBe('Budva');
 	});
+
+	it.each([
+		['RU', 'моск', 'Москва'],
+		['JP', '東京', '東京'],
+		['GR', 'Αθήνα', 'Αθήνα'],
+		['EG', 'القاهرة', 'القاهرة'],
+		['IN', 'मुंबई', 'मुंबई'],
+		['KR', '서울', '서울'],
+	])('finds a city of %s written as %s', async (country, text, expected) => {
+		const { body } = await h.call('GET', `/cities?country=${country}&q=${encodeURIComponent(text)}`);
+		expect(body.items[0].localName).toBe(expected);
+	});
 });

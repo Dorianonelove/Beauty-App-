@@ -352,5 +352,9 @@
 	"Выберите страну": "Mamlakatni tanlang",
 	"Выберите город": "Shaharni tanlang",
 	"Такого города не нашлось": "Bunday shahar topilmadi",
-	"Определить по местоположению": "Joylashuvimdan foydalanish"
+	"Определить по местоположению": "Joylashuvimdan foydalanish",
+	"Сменить город": "Shaharni o‘zgartirish",
+	"Впишите новый адрес и заново отметьте место на карте.": "Yangi manzilni yozing va xaritadagi joyni qayta belgilang.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Bu shaharda narxlar boshqa valyutada ({0}). Xizmatlar o‘chiriladi, ularni yangi narxlar bilan qayta qo‘shing.",
+	"Сначала отмените или завершите будущие записи.": "Avval kelgusi yozilishlarni bekor qiling yoki yakunlang."
 }

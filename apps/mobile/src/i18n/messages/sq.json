@@ -352,5 +352,9 @@
 	"Выберите страну": "Zgjidhni shtetin",
 	"Выберите город": "Zgjidhni qytetin",
 	"Такого города не нашлось": "Nuk u gjet një qytet i tillë",
-	"Определить по местоположению": "Përdor vendndodhjen time"
+	"Определить по местоположению": "Përdor vendndodhjen time",
+	"Сменить город": "Ndrysho qytetin",
+	"Впишите новый адрес и заново отметьте место на карте.": "Shkruani adresën e re dhe shënoni përsëri vendin në hartë.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Çmimet në këtë qytet janë në një monedhë tjetër ({0}). Shërbimet do të hiqen, shtojini përsëri me çmime të reja.",
+	"Сначала отмените или завершите будущие записи.": "Së pari anuloni ose përfundoni rezervimet e ardhshme."
 }

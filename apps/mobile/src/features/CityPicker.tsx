@@ -20,7 +20,14 @@ function deviceCountry(): CountryCode | undefined {
 }
 
 /** On the first start it greets; later it opens from the catalog or the profile. */
-export function CityPicker({ first = false, onDone }: { first?: boolean; onDone?: () => void }) {
+interface PickerProps {
+	first?: boolean;
+	onDone?: () => void;
+	/** Takes the city instead of making it the one to browse: for a master who moves. */
+	onPick?: (city: City) => void;
+	onCancel?: () => void;
+}
+export function CityPicker({ first = false, onDone, onPick, onCancel }: PickerProps) {
 	const { t, language } = useI18n();
 	const { choose } = useCity();
 	const [country, setCountry] = useState<CountryCode | null>(null);
@@ -33,14 +40,19 @@ export function CityPicker({ first = false, onDone }: { first?: boolean; onDone?
 		staleTime: Infinity,
 	});
 	const pick = useMutation({
-		mutationFn: async (from: ChooseCityBody | 'location') => {
-			if (from !== 'location') return api.post<City>('/cities', from);
+		mutationFn: async (from: (ChooseCityBody & { as?: string | null }) | 'location') => {
+			if (from !== 'location') {
+				const { as, ...body } = from;
+				const city = await api.post<City>('/cities', body);
+				// Shown the way it was searched for.
+				return as ? { ...city, name: as } : city;
+			}
 			const point = await askLocation();
 			return point ? api.post<City>('/cities', point) : null;
 		},
 		onSuccess: (city) => {
 			if (!city) return;
-			choose(city);
+			(onPick ?? choose)(city);
 			onDone?.();
 		},
 	});
@@ -51,13 +63,16 @@ export function CityPicker({ first = false, onDone }: { first?: boolean; onDone?
 	}
 	const title = t(country ? 'Выберите город' : 'Выберите страну');
 	const own = deviceCountry();
+	const deviceLocale = getLocales()[0]?.languageTag ?? language.locale;
 	const lower = text.trim().toLowerCase();
 	const countries = country
 		? []
 		: getCountries()
 				.map((code) => ({ code, name: countryName(code, language.locale) }))
 				.filter(({ code, name }) =>
-					`${name} ${englishCountryName(code)} ${code}`.toLowerCase().includes(lower),
+					`${name} ${countryName(code, deviceLocale)} ${englishCountryName(code)} ${code}`
+						.toLowerCase()
+						.includes(lower),
 				)
 				.sort(
 					(a, b) => Number(b.code === own) - Number(a.code === own) || a.name.localeCompare(b.name),
@@ -70,6 +85,7 @@ export function CityPicker({ first = false, onDone }: { first?: boolean; onDone?
 					<Text variant="title">{title}</Text>
 				</>
 			) : null}
+			{onCancel ? <LinkButton title={t('Назад')} onPress={onCancel} /> : null}
 			<Button
 				title={t('Определить по местоположению')}
 				kind="secondary"
@@ -90,10 +106,12 @@ export function CityPicker({ first = false, onDone }: { first?: boolean; onDone?
 			{found.data?.items.map((c) => (
 				<Button
 					key={c.geonameId}
-					title={c.region ? `${c.name}, ${c.region}` : c.name}
+					title={[c.localName ? `${c.localName} (${c.name})` : c.name, c.region]
+						.filter(Boolean)
+						.join(', ')}
 					compact
 					kind="secondary"
-					onPress={() => pick.mutate({ geonameId: c.geonameId })}
+					onPress={() => pick.mutate({ geonameId: c.geonameId, as: c.localName })}
 				/>
 			))}
 			{found.isLoading ? <Loading /> : null}

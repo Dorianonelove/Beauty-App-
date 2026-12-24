@@ -352,5 +352,9 @@
 	"Выберите страну": "Land wählen",
 	"Выберите город": "Stadt wählen",
 	"Такого города не нашлось": "Keine solche Stadt gefunden",
-	"Определить по местоположению": "Meinen Standort verwenden"
+	"Определить по местоположению": "Meinen Standort verwenden",
+	"Сменить город": "Stadt ändern",
+	"Впишите новый адрес и заново отметьте место на карте.": "Gib die neue Adresse ein und markiere den Ort auf der Karte neu.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "In dieser Stadt gilt eine andere Währung ({0}). Deine Leistungen werden entfernt, füge sie mit neuen Preisen neu hinzu.",
+	"Сначала отмените или завершите будущие записи.": "Sage zuerst bevorstehende Termine ab oder schließe sie ab."
 }

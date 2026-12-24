@@ -352,5 +352,9 @@
 	"Выберите страну": "Kies een land",
 	"Выберите город": "Kies een stad",
 	"Такого города не нашлось": "Geen stad gevonden",
-	"Определить по местоположению": "Mijn locatie gebruiken"
+	"Определить по местоположению": "Mijn locatie gebruiken",
+	"Сменить город": "Stad wijzigen",
+	"Впишите новый адрес и заново отметьте место на карте.": "Vul het nieuwe adres in en markeer de plek op de kaart opnieuw.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "In deze stad gelden prijzen in een andere valuta ({0}). Je diensten worden verwijderd: voeg ze opnieuw toe met nieuwe prijzen.",
+	"Сначала отмените или завершите будущие записи.": "Annuleer of rond eerst je komende afspraken af."
 }

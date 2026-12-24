@@ -110,6 +110,8 @@ interface TimeBlocksTable {
 }
 interface BookingsTable {
 	id: Generated<string>;
+	/** Where the visit was agreed: filled by the database from the master's city. */
+	timezone: Generated<string>;
 	master_id: string;
 	client_id: string | null;
 	guest_name: string | null;
@@ -266,6 +268,7 @@ export interface Database {
 }
 
 export type UserRow = Selectable<UsersTable>;
+export type CityRow = Selectable<CitiesTable>;
 export type MasterRow = Selectable<MastersTable>;
 export type ServiceRow = Selectable<ServicesTable>;
 export type BookingRow = Selectable<BookingsTable>;

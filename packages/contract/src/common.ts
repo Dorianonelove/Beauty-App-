@@ -83,6 +83,7 @@ export const ERROR_CODES = [
 	'too_many_photos',
 	'document_invalid',
 	'documents_required',
+	'upcoming_bookings',
 ] as const;
 export const errorCode = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCode>;
@@ -101,7 +102,13 @@ export const city = z.object({
 });
 export type City = z.infer<typeof city>;
 
-export const cityOption = z.object({ geonameId: z.int(), name: z.string(), region: z.string().nullable() });
+export const cityOption = z.object({
+	geonameId: z.int(),
+	name: z.string(),
+	/** The matching spelling in another language, when the search used one. */
+	localName: z.string().nullable(),
+	region: z.string().nullable(),
+});
 export type CityOption = z.infer<typeof cityOption>;
 
 export const citySearchQuery = z.object({ country: countryCode, q: z.string().max(60).optional() });

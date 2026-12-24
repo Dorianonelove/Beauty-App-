@@ -352,5 +352,9 @@
 	"Выберите страну": "Izberite državo",
 	"Выберите город": "Izberite mesto",
 	"Такого города не нашлось": "Takega mesta ni",
-	"Определить по местоположению": "Uporabi mojo lokacijo"
+	"Определить по местоположению": "Uporabi mojo lokacijo",
+	"Сменить город": "Spremeni mesto",
+	"Впишите новый адрес и заново отметьте место на карте.": "Vpišite nov naslov in znova označite mesto na zemljevidu.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Cene v tem mestu so v drugi valuti ({0}). Storitve bodo odstranjene, dodajte jih znova z novimi cenami.",
+	"Сначала отмените или завершите будущие записи.": "Najprej odpovejte ali zaključite prihodnje termine."
 }
