@@ -2,6 +2,7 @@ import { CATEGORY_CODES, CATEGORY_NAMES, type MasterCard } from '@beauty/contrac
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMapMasters, useMaster } from '@/api/queries';
 import { CityMapView } from '@/features/CityMapView';
 import { FilterChips } from '@/features/FilterChips';
@@ -12,12 +13,15 @@ import { useFilters } from '@/lib/filters';
 import { cityMap } from '@/maps';
 import { Chip } from '@/ui/controls';
 import { Failure, Loading, Screen, Strip } from '@/ui/layout';
+import { useColors } from '@/ui/theme';
 
 const NOBODY: MasterCard[] = [];
 
 export default function MapScreen() {
 	const params = useLocalSearchParams<{ master?: string }>();
 	const { t } = useI18n();
+	const colors = useColors();
+	const insets = useSafeAreaInsets();
 	const { city } = useCity();
 	const { category, set, query } = useFilters();
 	const masters = useMapMasters(query);
@@ -59,7 +63,13 @@ export default function MapScreen() {
 				<CityMapView map={map} masters={items} selected={selected} onSelect={setSelectedId} />
 			)}
 			{selected && masters.data ? (
-				<View style={{ paddingHorizontal: 16 }}>
+				<View
+					style={{
+						paddingHorizontal: 16,
+						paddingBottom: insets.bottom,
+						backgroundColor: colors.background,
+					}}
+				>
 					<MasterListItem master={selected} today={masters.data.today} />
 				</View>
 			) : null}

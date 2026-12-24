@@ -48,7 +48,6 @@
 	"Отменить": "Lemondás",
 	"Ваша надёжность": "Az Ön megbízhatósága",
 	"Видят только мастера": "Csak a szakemberek látják",
-	"Я мастер: открыть кабинет": "Szakember vagyok: felület megnyitása",
 	"Избранное": "Kedvencek",
 	"Нажмите на закладку, чтобы сохранить работу или мастера здесь.": "Koppintson a könyvjelzőre, hogy ide mentse a munkát vagy a szakembert.",
 	"Язык": "Nyelv",
@@ -356,5 +355,7 @@
 	"Сменить город": "Város módosítása",
 	"Впишите новый адрес и заново отметьте место на карте.": "Adja meg az új címet, és jelölje meg újra a helyet a térképen.",
 	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Ebben a városban más a pénznem ({0}). A szolgáltatások törlődnek, adja hozzá őket újra új árakkal.",
-	"Сначала отмените или завершите будущие записи.": "Először mondja le vagy zárja le a közelgő foglalásokat."
+	"Сначала отмените или завершите будущие записи.": "Először mondja le vagy zárja le a közelgő foglalásokat.",
+	"Кабинет": "Fiók",
+	"Стать мастером": "Legyél szakember"
 }

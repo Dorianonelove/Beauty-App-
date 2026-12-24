@@ -48,7 +48,6 @@
 	"Отменить": "Batalkan",
 	"Ваша надёжность": "Keandalan Anda",
 	"Видят только мастера": "Hanya dilihat para ahli",
-	"Я мастер: открыть кабинет": "Saya ahli: buka panel",
 	"Избранное": "Favorit",
 	"Нажмите на закладку, чтобы сохранить работу или мастера здесь.": "Ketuk penanda untuk menyimpan karya atau ahli di sini.",
 	"Язык": "Bahasa",
@@ -356,5 +355,7 @@
 	"Сменить город": "Ganti kota",
 	"Впишите новый адрес и заново отметьте место на карте.": "Masukkan alamat baru dan tandai lagi lokasinya di peta.",
 	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Harga di kota ini memakai mata uang lain ({0}). Layanan Anda akan dihapus, tambahkan lagi dengan harga baru.",
-	"Сначала отмените или завершите будущие записи.": "Batalkan atau selesaikan dulu janji temu mendatang."
+	"Сначала отмените или завершите будущие записи.": "Batalkan atau selesaikan dulu janji temu mendatang.",
+	"Кабинет": "Studio",
+	"Стать мастером": "Jadi ahli"
 }

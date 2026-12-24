@@ -48,7 +48,6 @@
 	"Отменить": "Odwołaj",
 	"Ваша надёжность": "Twoja rzetelność",
 	"Видят только мастера": "Widzą tylko specjaliści",
-	"Я мастер: открыть кабинет": "Jestem specjalistą: otwórz panel",
 	"Избранное": "Ulubione",
 	"Нажмите на закладку, чтобы сохранить работу или мастера здесь.": "Dotknij zakładki, aby zapisać tutaj pracę lub specjalistę.",
 	"Язык": "Język",
@@ -356,5 +355,7 @@
 	"Сменить город": "Zmień miasto",
 	"Впишите новый адрес и заново отметьте место на карте.": "Wpisz nowy adres i ponownie zaznacz miejsce na mapie.",
 	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Ceny w tym mieście są w innej walucie ({0}). Usługi zostaną usunięte, dodaj je ponownie z nowymi cenami.",
-	"Сначала отмените или завершите будущие записи.": "Najpierw odwołaj lub zakończ nadchodzące wizyty."
+	"Сначала отмените или завершите будущие записи.": "Najpierw odwołaj lub zakończ nadchodzące wizyty.",
+	"Кабинет": "Gabinet",
+	"Стать мастером": "Zostań specjalistą"
 }

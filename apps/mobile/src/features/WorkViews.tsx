@@ -133,11 +133,11 @@ export function WorkPost({ work, showMaster, linked = true }: PostProps) {
 				</View>
 				<LikeButton work={work} />
 			</View>
-			<View style={styles.row}>
-				<View style={styles.fill}>
+			<View style={styles.actions}>
+				<View style={styles.action}>
 					<Button title={t('Записаться')} compact onPress={() => book(work)} />
 				</View>
-				<View style={styles.fill}>
+				<View style={styles.action}>
 					<Button
 						title={t('Избранное')}
 						icon="bookmark"
@@ -155,6 +155,8 @@ export function WorkPost({ work, showMaster, linked = true }: PostProps) {
 const styles = StyleSheet.create({
 	fill: { flex: 1 },
 	row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+	actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+	action: { flexGrow: 1 },
 	post: { gap: 10, paddingBottom: 20, marginBottom: 20, borderBottomWidth: 1 },
 	like: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, minWidth: 44 },
 });

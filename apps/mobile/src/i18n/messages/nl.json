@@ -48,7 +48,6 @@
 	"Отменить": "Afzeggen",
 	"Ваша надёжность": "Jouw betrouwbaarheid",
 	"Видят только мастера": "Alleen zichtbaar voor specialisten",
-	"Я мастер: открыть кабинет": "Ik ben specialist: open mijn paneel",
 	"Избранное": "Favorieten",
 	"Нажмите на закладку, чтобы сохранить работу или мастера здесь.": "Tik op de bladwijzer om werk of een specialist hier te bewaren.",
 	"Язык": "Taal",
@@ -356,5 +355,7 @@
 	"Сменить город": "Stad wijzigen",
 	"Впишите новый адрес и заново отметьте место на карте.": "Vul het nieuwe adres in en markeer de plek op de kaart opnieuw.",
 	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "In deze stad gelden prijzen in een andere valuta ({0}). Je diensten worden verwijderd: voeg ze opnieuw toe met nieuwe prijzen.",
-	"Сначала отмените или завершите будущие записи.": "Annuleer of rond eerst je komende afspraken af."
+	"Сначала отмените или завершите будущие записи.": "Annuleer of rond eerst je komende afspraken af.",
+	"Кабинет": "Studio",
+	"Стать мастером": "Word specialist"
 }

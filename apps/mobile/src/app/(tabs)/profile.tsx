@@ -51,7 +51,6 @@ export default function ProfileScreen() {
 					<Button title={t('Войти')} compact onPress={() => router.push('/login')} />
 				</Box>
 			)}
-			<Button title={t('Я мастер: открыть кабинет')} onPress={() => router.push('/cabinet')} />
 			<View>
 				<MenuRow
 					icon="bookmark"
@@ -67,6 +66,13 @@ export default function ProfileScreen() {
 						onPress={() => router.push({ pathname: '/chats/[side]', params: { side: 'client' } })}
 					/>
 				) : null}
+				{me?.isMaster ? null : (
+					<MenuRow
+						icon="store"
+						title={t('Стать мастером')}
+						onPress={() => router.push('/cabinet')}
+					/>
+				)}
 				<MenuRow title={t('Язык')} value={language.name} onPress={() => router.push('/language')} />
 				<MenuRow title={t('Оформление')} value={t(LOOKS[look])} onPress={() => setSheet('look')} />
 				<MenuRow title={t('Имя или ник')} value={name ?? ''} onPress={() => router.push('/name')} />
