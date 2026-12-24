@@ -6,27 +6,25 @@ import { z } from 'zod';
  * ranges change often, and the SMS code is what proves that a number really exists.
  */
 export const phone = z
-  .string()
-  .max(16)
-  .refine((value) => {
-    const parsed = parsePhoneNumberFromString(value);
-    return parsed?.number === value && parsed.isPossible();
-  }, 'invalid phone number');
+	.string()
+	.max(16)
+	.refine((value) => {
+		const parsed = parsePhoneNumberFromString(value);
+		return parsed?.number === value && parsed.isPossible();
+	}, 'invalid phone number');
 export const personName = z.string().trim().min(2).max(60);
 
-/** Consent is accepted here, before the phone number is stored anywhere. */
 export const requestCodeBody = z.object({ phone, acceptedLegalVersion: z.string() });
 export const requestCodeResponse = z.object({ retryAfterSec: z.int() });
 
 export const verifyCodeBody = z.object({ phone, code: z.string().regex(/^\d{6}$/) });
 
 export const me = z.object({
-  id: z.uuid(),
-  phone: z.string(),
-  name: z.string().nullable(),
-  isMaster: z.boolean(),
-  /** 1..5, null until the first marked visit. */
-  reliability: z.number().nullable(),
+	id: z.uuid(),
+	phone: z.string(),
+	name: z.string().nullable(),
+	isMaster: z.boolean(),
+	reliability: z.number().nullable(),
 });
 export type Me = z.infer<typeof me>;
 

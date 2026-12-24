@@ -1,72 +1,72 @@
 {
-  "expo": {
-    "name": "Belora",
-    "slug": "beauty-app",
-    "version": "0.1.0",
-    "orientation": "portrait",
-    "scheme": "beautyapp",
-    "userInterfaceStyle": "automatic",
-    "ios": {
-      "supportsTablet": false,
-      "infoPlist": {
-        "CFBundleDevelopmentRegion": "en",
-        "CFBundleAllowMixedLocalizations": true
-      }
-    },
-    "android": {
-      "predictiveBackGestureEnabled": false,
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/icon-foreground.png",
-        "backgroundColor": "#7a2e5a"
-      },
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
-    },
-    "web": {
-      "output": "single"
-    },
-    "plugins": [
-      "expo-router",
-      [
-        "expo-secure-store",
-        {
-          "faceIDPermission": false
-        }
-      ],
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "Belora needs your photos so you can add works to your profile.",
-          "cameraPermission": false,
-          "microphonePermission": false
-        }
-      ],
-      [
-        "expo-splash-screen",
-        {
-          "backgroundColor": "#7a2e5a",
-          "image": "./assets/icon-foreground.png",
-          "imageWidth": 240
-        }
-      ],
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "Your location shows masters near you, and marks your workplace if you are a master.",
-          "isAndroidBackgroundLocationEnabled": false,
-          "locationAlwaysAndWhenInUsePermission": false,
-          "locationAlwaysPermission": false,
-          "motionUsagePermission": false
-        }
-      ]
-    ],
-    "experiments": {
-      "typedRoutes": true
-    },
-    "icon": "./assets/icon.png",
-    "locales": {
-      "ru": "./locales/ru.json",
-      "uk": "./locales/uk.json",
-      "sr-Latn": "./locales/sr-Latn.json"
-    }
-  }
+	"expo": {
+		"name": "Belora",
+		"slug": "beauty-app",
+		"version": "0.1.0",
+		"orientation": "portrait",
+		"scheme": "beautyapp",
+		"userInterfaceStyle": "automatic",
+		"ios": {
+			"supportsTablet": false,
+			"infoPlist": {
+				"CFBundleDevelopmentRegion": "en",
+				"CFBundleAllowMixedLocalizations": true
+			}
+		},
+		"android": {
+			"predictiveBackGestureEnabled": false,
+			"adaptiveIcon": {
+				"foregroundImage": "./assets/icon-foreground.png",
+				"backgroundColor": "#7a2e5a"
+			},
+			"blockedPermissions": ["android.permission.RECORD_AUDIO"]
+		},
+		"web": {
+			"output": "single"
+		},
+		"plugins": [
+			"expo-router",
+			[
+				"expo-secure-store",
+				{
+					"faceIDPermission": false
+				}
+			],
+			[
+				"expo-image-picker",
+				{
+					"photosPermission": "Belora needs your photos so you can add works to your profile.",
+					"cameraPermission": false,
+					"microphonePermission": false
+				}
+			],
+			[
+				"expo-splash-screen",
+				{
+					"backgroundColor": "#7a2e5a",
+					"image": "./assets/icon-foreground.png",
+					"imageWidth": 240
+				}
+			],
+			[
+				"expo-location",
+				{
+					"locationWhenInUsePermission": "Your location shows masters near you, and marks your workplace if you are a master.",
+					"isAndroidBackgroundLocationEnabled": false,
+					"locationAlwaysAndWhenInUsePermission": false,
+					"locationAlwaysPermission": false,
+					"motionUsagePermission": false
+				}
+			]
+		],
+		"experiments": {
+			"typedRoutes": true
+		},
+		"icon": "./assets/icon.png",
+		"locales": {
+			"ru": "./locales/ru.json",
+			"uk": "./locales/uk.json",
+			"sr-Latn": "./locales/sr-Latn.json"
+		}
+	}
 }

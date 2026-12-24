@@ -1,15 +1,15 @@
 {
-  "name": "@beauty/contract",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
-  "scripts": {
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "libphonenumber-js": "^1.13.19",
-    "zod": "^4.6.7"
-  }
+	"name": "@beauty/contract",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"main": "src/index.ts",
+	"types": "src/index.ts",
+	"scripts": {
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"libphonenumber-js": "^1.13.19",
+		"zod": "^4.6.7"
+	}
 }
