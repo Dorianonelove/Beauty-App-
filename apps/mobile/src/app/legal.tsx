@@ -10,7 +10,7 @@ export default function LegalScreen() {
 				<Text variant="strong" color="onPink">
 					{t('Это черновая версия приложения')}
 				</Text>
-				<Text color="onPink">{t('Здесь появятся правила, когда их проверит юрист.')}</Text>
+				<Text color="onPink">{t('Правила будут опубликованы после юридической проверки.')}</Text>
 			</Box>
 			<Text>
 				{t(

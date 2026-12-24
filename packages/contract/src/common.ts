@@ -22,7 +22,7 @@ export const CATEGORY_NAMES = {
 	pmu: 'Перманент',
 	inj: 'Инъекции',
 	hair: 'Волосы',
-	makeup: 'Мейк-ап',
+	makeup: 'Макияж',
 	skin: 'Косметолог',
 	massage: 'Массаж',
 	laser: 'Лазер',

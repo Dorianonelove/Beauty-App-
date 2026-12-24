@@ -108,7 +108,7 @@ function ServiceSheet({ service, category: suggested, onClose }: SheetProps) {
 				<Box tone="pink">
 					<Text color="onPink">
 						{t(
-							'Для инъекций и лазера нужны документы. Пока их не проверят, клиентки не увидят ваш профиль.',
+							'Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.',
 						)}
 					</Text>
 				</Box>
@@ -145,7 +145,9 @@ function ServiceSheet({ service, category: suggested, onClose }: SheetProps) {
 					value={title}
 					onChangeText={setTitle}
 					maxLength={80}
-					hint={t('Готовые названия переводятся сами, своё останется как есть.')}
+					hint={t(
+						'Стандартные названия переводятся автоматически, собственные остаются без изменений.',
+					)}
 				/>
 			) : null}
 			<Field

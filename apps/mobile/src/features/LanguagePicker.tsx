@@ -28,7 +28,7 @@ export function LanguagePicker({ onDone }: { onDone: () => void }) {
 					/>
 				))}
 			</View>
-			{found.length === 0 ? <Text>{t('Такого языка пока нет')}</Text> : null}
+			{found.length === 0 ? <Text>{t('Язык не найден')}</Text> : null}
 		</Screen>
 	);
 }

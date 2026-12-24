@@ -159,30 +159,30 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 					onPress={() => setPicking(true)}
 				/>
 				{moved ? (
-					<Text variant="small">{t('Впишите новый адрес и заново отметьте место на карте.')}</Text>
+					<Text variant="small">{t('Укажите новый адрес и отметьте место на карте.')}</Text>
 				) : null}
 				{moved && hasServices && movedTo.currency !== saved.currency ? (
 					<Text role="alert" color="danger">
 						{t(
-							'Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.',
+							'В этом городе используется другая валюта ({0}). Услуги будут удалены: добавьте их заново с новыми ценами.',
 							movedTo.currency,
 						)}
 					</Text>
 				) : null}
 			</View>
 			<PhoneField
-				label={t('Телефон для клиенток')}
+				label={t('Телефон для клиентов')}
 				value={phoneText}
 				onChange={(text, next) => {
 					setPhoneText(text);
 					set('phone', next);
 				}}
 				placeholder="067 123 456"
-				hint={t('Его увидят все, и по нему смогут звонить. Можно не заполнять.')}
+				hint={t('Номер будет виден всем, по нему смогут звонить. Поле необязательное.')}
 			/>
 			<View style={{ gap: 8 }}>
 				<Text variant="label">{t('Языки мастера')}</Text>
-				<Text variant="small">{t('На каких языках вы говорите с клиентками?')}</Text>
+				<Text variant="small">{t('На каких языках вы говорите с клиентами?')}</Text>
 				<LanguageChips value={form.languages} onChange={(v) => set('languages', v)} />
 			</View>
 			<Field
@@ -198,7 +198,7 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 					{t(form.location ? 'Место на карте отмечено' : 'Отметьте место на карте')}
 				</Text>
 				<Text variant="small">
-					{t('Нажмите, когда будете на рабочем месте. Так клиентки найдут вас на карте.')}
+					{t('Нажмите, когда будете на рабочем месте. Так клиенты найдут вас на карте.')}
 				</Text>
 				{locationFailed ? (
 					<Text role="alert" color="danger">
@@ -235,7 +235,7 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 			/>
 			<Checkbox
 				label={t('Стерильность')}
-				hint={t('Пакет с инструментами вскрываете при клиентке')}
+				hint={t('Пакет с инструментами вскрываете при клиенте')}
 				accessibilityLabel={t('Стерильность')}
 				value={form.sterileTools}
 				onChange={(v) => set('sterileTools', v)}
@@ -248,9 +248,11 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 				onChange={(v) => set('manualConfirmation', v)}
 			/>
 			<Checkbox
-				label={`${t('Горящие окошки')}, −${rules.hotDiscountPercent}%`}
-				hint={t('Если запись на сегодня или завтра отменят, время предложим другим со скидкой.')}
-				accessibilityLabel={`${t('Горящие окошки')}, −${rules.hotDiscountPercent}%`}
+				label={`${t('Свободное время со скидкой')}, −${rules.hotDiscountPercent}%`}
+				hint={t(
+					'При отмене записи на сегодня или завтра время будет предложено другим клиентам со скидкой.',
+				)}
+				accessibilityLabel={`${t('Свободное время со скидкой')}, −${rules.hotDiscountPercent}%`}
 				value={form.hotDiscount}
 				onChange={(v) => set('hotDiscount', v)}
 			/>

@@ -94,7 +94,7 @@ function Onboarding({ master }: { master: MyMaster | undefined }) {
 				</Box>
 			) : (
 				<Text>
-					{t('Заполните все разделы. После проверки клиентки увидят вас и смогут записываться.')}
+					{t('Заполните все разделы. После проверки клиенты увидят вас и смогут записываться.')}
 				</Text>
 			)}
 			<Step
@@ -180,19 +180,21 @@ function Calendar({ master }: { master: MyMaster }) {
 			{master.status === 'review' ? (
 				<Box tone="pink">
 					<Text color="onPink">
-						{t('Профиль на проверке. Клиентки увидят его, когда он будет одобрен.')}
+						{t('Профиль на проверке. Клиенты увидят его, когда он будет одобрен.')}
 					</Text>
 				</Box>
 			) : null}
 			{master.status === 'hidden' ? (
 				<Box tone="pink">
-					<Text color="onPink">{t('Профиль скрыт из каталога. Напишите в поддержку.')}</Text>
+					<Text color="onPink">
+						{t('Профиль скрыт из каталога. Обратитесь в службу поддержки.')}
+					</Text>
 				</Box>
 			) : null}
 			<DocumentsBox master={master} />
 			<MenuRow
 				icon="talk"
-				title={t('Переписка с клиентками')}
+				title={t('Переписка с клиентами')}
 				badge={unread}
 				onPress={() => router.push({ pathname: '/chats/[side]', params: { side: 'master' } })}
 			/>
@@ -244,7 +246,7 @@ function Calendar({ master }: { master: MyMaster }) {
 					{!data.isWorkingDay && data.bookings.length === 0 ? <Text>{t('Выходной')}</Text> : null}
 					<DayList day={data} onDialog={setDialog} />
 					<Button
-						title={t('Записать клиентку')}
+						title={t('Записать клиента')}
 						onPress={() =>
 							router.push({ pathname: '/cabinet/guest', params: { date: data.date } })
 						}
@@ -351,7 +353,7 @@ function ClientInfo({ booking: b }: { booking: MasterBooking }) {
 					{b.discountPercent > 0 ? <Tag tone="pink" title={`−${b.discountPercent}%`} /> : null}
 					{doubtful ? <Tag tone="pink" title={t('Нужна предоплата')} /> : null}
 					{reliability?.warning ? (
-						<Tag tone="pink" title={`${t('Не пришла')}: ${reliability.noShows}`} />
+						<Tag tone="pink" title={`${t('Неявка')}: ${reliability.noShows}`} />
 					) : null}
 				</Chips>
 			</View>
@@ -377,10 +379,10 @@ function ClientInfo({ booking: b }: { booking: MasterBooking }) {
 }
 
 const OUTCOMES: Record<VisitOutcome, Message> = {
-	on_time: 'Пришла вовремя',
-	late: 'Опоздала',
-	cancelled_early: 'Отменила заранее',
-	no_show: 'Не пришла',
+	on_time: 'Вовремя',
+	late: 'Опоздание',
+	cancelled_early: 'Отмена заранее',
+	no_show: 'Неявка',
 };
 
 function Visit({ booking: b, onDialog }: { booking: MasterBooking; onDialog: (dialog: Dialog) => void }) {
@@ -437,7 +439,7 @@ function Request({
 				loading={confirm.isPending}
 				onPress={() => confirm.mutate(undefined)}
 			/>
-			<LinkButton title={t('Отказать')} danger onPress={onRefuse} />
+			<LinkButton title={t('Отклонить')} danger onPress={onRefuse} />
 		</Box>
 	);
 }
@@ -474,7 +476,8 @@ function MarkSheet({ booking, onClose }: { booking: MasterBooking; onClose: () =
 		<Sheet title={t('Как прошёл визит?')} onClose={onClose}>
 			<Text variant="strong">{booking.client.name}</Text>
 			<Text>
-				{t('Оценка клиентки видна только мастерам.')} {t('Изменить её потом не получится.')}
+				{t('Оценка клиента видна только мастерам.')}{' '}
+				{t('Изменить оценку впоследствии будет невозможно.')}
 			</Text>
 			<ActionError error={mark.error} />
 			{(Object.keys(OUTCOMES) as VisitOutcome[]).map((outcome) => (
@@ -504,7 +507,7 @@ function CloseTimeSheet({ date, gap, onClose }: CloseTimeProps) {
 	const options = timeOptions(gap.start, gap.end);
 	return (
 		<Sheet title={t('Закрыть время')} onClose={onClose}>
-			<Text>{t('Клиентки не смогут записаться на это время.')}</Text>
+			<Text>{t('Клиенты не смогут записаться на это время.')}</Text>
 			<Text variant="strong">{t('От')}</Text>
 			<Chips>
 				{options.slice(0, -1).map((at) => (

@@ -110,8 +110,8 @@ export default function CatalogScreen() {
 			{hot.data?.items.length ? (
 				<View style={{ gap: 12 }}>
 					<View>
-						<Text variant="heading">{t('Горящие окошки')}</Text>
-						<Text variant="small">{t('Кто-то отменил запись, поэтому минус 20%')}</Text>
+						<Text variant="heading">{t('Свободное время со скидкой')}</Text>
+						<Text variant="small">{t('Скидка 20% на время после отмены записи')}</Text>
 					</View>
 					<Strip>
 						{hot.data.items.map((offer) => (
@@ -156,8 +156,8 @@ export default function CatalogScreen() {
 		<Failure error={failure} onRetry={() => void catalog.refetch()} />
 	) : catalog.isSuccess ? (
 		<Box>
-			<Text variant="strong">{t('Никого не нашли')}</Text>
-			<Text variant="small">{t('Уберите часть фильтров или поищите другую услугу.')}</Text>
+			<Text variant="strong">{t('Мастера не найдены')}</Text>
+			<Text variant="small">{t('Измените фильтры или выберите другую услугу.')}</Text>
 			<Button title={t('Сбросить фильтры')} compact kind="secondary" onPress={filters.reset} />
 		</Box>
 	) : (

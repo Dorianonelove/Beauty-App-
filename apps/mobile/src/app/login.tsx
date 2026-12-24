@@ -57,7 +57,7 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
 			}
 		>
 			{config.error ? <Failure error={config.error} onRetry={() => void config.refetch()} /> : null}
-			<Text>{t('Пришлём код в SMS. Пароль придумывать не нужно.')}</Text>
+			<Text>{t('Мы отправим код в SMS. Пароль не требуется.')}</Text>
 			<PhoneField
 				value={input}
 				onChange={(text, next) => setTyped({ input: text, phone: next })}

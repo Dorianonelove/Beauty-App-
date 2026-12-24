@@ -5,6 +5,7 @@ import { type CountryCode, getCountries } from 'libphonenumber-js';
 import { useDeferredValue, useState } from 'react';
 import { api } from '@/api/client';
 import { useI18n } from '@/i18n';
+import { guessLanguage } from '@/i18n/languages';
 import { useCity } from '@/lib/city';
 import { countryName, englishCountryName } from '@/lib/countries';
 import { askLocation } from '@/lib/location';
@@ -79,14 +80,15 @@ export function CityPicker({ first = false, onDone, onPick, onCancel }: PickerPr
 	}
 	const title = t(country ? 'Выберите город' : 'Выберите страну');
 	const own = deviceCountry();
-	const deviceLocale = getLocales()[0]?.languageTag ?? language.locale;
+	// People also search in the phone's language after choosing another one for the app.
+	const phone = guessLanguage(getLocales().map((l) => l.languageTag));
 	const lower = text.trim().toLowerCase();
 	const countries = country
 		? []
 		: getCountries()
-				.map((code) => ({ code, name: countryName(code, language.locale) }))
+				.map((code) => ({ code, name: countryName(code, language.code) }))
 				.filter(({ code, name }) =>
-					`${name} ${countryName(code, deviceLocale)} ${englishCountryName(code)} ${code}`
+					`${name} ${countryName(code, phone)} ${englishCountryName(code)} ${code}`
 						.toLowerCase()
 						.includes(lower),
 				)
@@ -113,7 +115,7 @@ export function CityPicker({ first = false, onDone, onPick, onCancel }: PickerPr
 				<Text role="alert">{t('Разрешите доступ к местоположению в настройках телефона.')}</Text>
 			) : null}
 			{country ? (
-				<LinkButton title={countryName(country, language.locale)} onPress={() => open(null)} />
+				<LinkButton title={countryName(country, language.code)} onPress={() => open(null)} />
 			) : null}
 			<Field label={t('Поиск')} value={text} onChangeText={setText} autoCorrect={false} />
 			{countries.map(({ code, name }) => (
@@ -132,7 +134,7 @@ export function CityPicker({ first = false, onDone, onPick, onCancel }: PickerPr
 			))}
 			{found.isLoading ? <Loading /> : null}
 			{found.error ? <Failure error={found.error} onRetry={() => void found.refetch()} /> : null}
-			{found.data?.items.length === 0 ? <Text>{t('Такого города не нашлось')}</Text> : null}
+			{found.data?.items.length === 0 ? <Text>{t('Город не найден')}</Text> : null}
 		</Screen>
 	);
 }
