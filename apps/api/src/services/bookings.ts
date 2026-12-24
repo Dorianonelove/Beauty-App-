@@ -16,6 +16,7 @@ import { DAY, HOUR, toLocalDate, toLocalTime, toSlot } from '../domain/time';
 import { AppError, isOverlapViolation } from '../errors';
 import { getAvailability } from './availability';
 import { documentsInOrder, findPublished } from './catalog';
+import { noticeBookingEvent } from './notifications';
 import { reliabilityByUser } from './reliability';
 import { getSettings } from './settings';
 
@@ -54,6 +55,7 @@ export async function logEvent(
 			created_at: now,
 		})
 		.execute();
+	await noticeBookingEvent(tx, now, event);
 }
 
 export async function expirePending(tx: Tx, now: Date, masterId?: string): Promise<number> {

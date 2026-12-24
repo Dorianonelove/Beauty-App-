@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
-import type { Me } from '@beauty/contract';
+import type { LanguageCode, Me } from '@beauty/contract';
 import { sql, type Transaction } from 'kysely';
 import type { Context } from '../context';
 import type { Database, UserRow } from '../db/types';
@@ -170,6 +170,20 @@ export async function authenticate(ctx: Context, token: string): Promise<UserRow
 
 export async function logout(ctx: Context, token: string): Promise<void> {
 	await ctx.db.deleteFrom('sessions').where('token_hash', '=', hashToken(token)).execute();
+}
+
+/** The device now belongs to this session, whoever used it before. */
+export async function savePushToken(
+	ctx: Context,
+	sessionToken: string,
+	device: { token: string; language: LanguageCode; locale: string },
+): Promise<void> {
+	const row = { ...device, session_hash: hashToken(sessionToken) };
+	await ctx.db
+		.insertInto('push_tokens')
+		.values(row)
+		.onConflict((oc) => oc.column('token').doUpdateSet(row))
+		.execute();
 }
 
 export async function getMe(ctx: Context, user: UserRow): Promise<Me> {

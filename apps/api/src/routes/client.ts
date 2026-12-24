@@ -10,6 +10,7 @@ import {
 	idParams,
 	me,
 	ok,
+	pushTokenBody,
 	requestCodeBody,
 	requestCodeResponse,
 	rescheduleBody,
@@ -19,7 +20,7 @@ import {
 	verifyCodeResponse,
 } from '@beauty/contract';
 import type { Api } from '../app';
-import { getMe, logout, requestCode, verifyCode } from '../services/auth';
+import { getMe, logout, requestCode, savePushToken, verifyCode } from '../services/auth';
 import {
 	cancelAsClient,
 	createBooking,
@@ -62,6 +63,12 @@ export function clientRoutes({ app, ctx, currentUser, bearerToken }: Api): void 
 		const { name } = req.body;
 		await ctx.db.updateTable('users').set({ name }).where('id', '=', user.id).execute();
 		return getMe(ctx, { ...user, name });
+	});
+
+	app.put('/me/push-token', { schema: { body: pushTokenBody, response: { 200: ok } } }, async (req) => {
+		currentUser(req);
+		await savePushToken(ctx, bearerToken(req)!, req.body);
+		return OK;
 	});
 
 	app.get('/me/favorites', { schema: { response: { 200: favoritesResponse } } }, (req) =>

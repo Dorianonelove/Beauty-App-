@@ -1,5 +1,6 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { z } from 'zod';
+import { languageCode } from './common';
 
 /**
  * E.164, e.g. +38267123456. Only the length is checked against the rules of the country: number
@@ -48,4 +49,16 @@ export const deletionCodeBody = z.object({ phone });
 export const deleteAccountBody = verifyCodeBody.extend({
 	reason: deletionReason.nullable(),
 	comment: z.string().trim().max(500),
+});
+
+export const pushTokenBody = z.object({
+	token: z
+		.string()
+		.max(200)
+		.regex(/^Expo(nent)?PushToken\[[^\]]+\]$/),
+	language: languageCode,
+	locale: z
+		.string()
+		.max(35)
+		.regex(/^[A-Za-z0-9-]+$/),
 });
