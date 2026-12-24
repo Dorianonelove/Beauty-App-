@@ -3,20 +3,13 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { api } from '@/api/client';
-import {
-	useBookings,
-	useCalendarMutation,
-	useConfig,
-	useToggleWait,
-	useUnread,
-	useWaitlist,
-} from '@/api/queries';
+import { useBookings, useCalendarMutation, useConfig, useToggleWait, useWaitlist } from '@/api/queries';
 import { ContactButtons } from '@/features/ContactButtons';
 import { Avatar, Place } from '@/features/MasterViews';
 import { useServiceNames } from '@/features/ServicePicker';
 import { addDays, capitalize, useI18n } from '@/i18n';
 import { useSession } from '@/lib/session';
-import { Button, Field, LinkButton, MenuRow } from '@/ui/controls';
+import { Button, Field, LinkButton } from '@/ui/controls';
 import { ActionError, Box, Failure, Loading, Screen, Sheet, Tag } from '@/ui/layout';
 import { Text } from '@/ui/Text';
 import { useToast } from '@/ui/Toast';
@@ -29,7 +22,6 @@ export default function BookingsScreen() {
 	const { me } = useSession();
 	const bookings = useBookings();
 	const waitlist = useWaitlist();
-	const unread = useUnread('client');
 	const [dialog, setDialog] = useState<Dialog | null>(null);
 	const close = () => setDialog(null);
 
@@ -62,12 +54,6 @@ export default function BookingsScreen() {
 		>
 			<View>
 				<Text variant="title">{t('Мои записи')}</Text>
-				<MenuRow
-					icon="talk"
-					title={t('Сообщения')}
-					badge={unread}
-					onPress={() => router.push({ pathname: '/chats/[side]', params: { side: 'client' } })}
-				/>
 			</View>
 			{bookings.error ? (
 				<Failure error={bookings.error} onRetry={() => void bookings.refetch()} />

@@ -45,7 +45,7 @@ export default function CabinetScreen() {
 	}
 	if (me.isMaster && !master.data) {
 		return (
-			<Screen tab={me?.isMaster === true} title={t('Кабинет мастера')}>
+			<Screen title={t('Кабинет мастера')}>
 				{master.error ? (
 					<Failure error={master.error} onRetry={() => void master.refetch()} />
 				) : (
@@ -64,7 +64,6 @@ function Onboarding({ master }: { master: MyMaster | undefined }) {
 	const router = useRouter();
 	const { t } = useI18n();
 	const submit = useSaveMaster(() => api.post<MyMaster>('/master/submit'));
-	const isMaster = useSession().me?.isMaster === true;
 	const hasServices = (master?.services.length ?? 0) > 0;
 	const hasPhotos = (master?.photoCount ?? 0) >= MIN_PHOTOS;
 	const hasSchedule = (master?.schedule.length ?? 0) > 0;
@@ -74,7 +73,6 @@ function Onboarding({ master }: { master: MyMaster | undefined }) {
 		(master.documents.status === 'none' || master.documents.status === 'rejected');
 	return (
 		<Screen
-			tab={isMaster}
 			title={t('Кабинет мастера')}
 			footer={
 				<>
@@ -175,7 +173,6 @@ function Calendar({ master }: { master: MyMaster }) {
 
 	return (
 		<Screen
-			tab
 			title={t('Кабинет мастера')}
 			refreshing={day.isRefetching && !day.isPlaceholderData}
 			onRefresh={() => void Promise.all([day.refetch(), pending.refetch()])}
@@ -195,7 +192,7 @@ function Calendar({ master }: { master: MyMaster }) {
 			<DocumentsBox master={master} />
 			<MenuRow
 				icon="talk"
-				title={t('Сообщения')}
+				title={t('Переписка с клиентками')}
 				badge={unread}
 				onPress={() => router.push({ pathname: '/chats/[side]', params: { side: 'master' } })}
 			/>

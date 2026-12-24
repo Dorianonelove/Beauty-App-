@@ -30,8 +30,6 @@ interface ScreenProps {
 	actions?: ReactNode;
 	cover?: ReactNode;
 	fixed?: boolean;
-	/** A screen of the tab bar: nothing to go back to, and the bar already covers the bottom inset. */
-	tab?: boolean;
 	refreshing?: boolean;
 	onRefresh?: () => void;
 }
@@ -43,7 +41,6 @@ export function Screen({
 	actions,
 	cover,
 	fixed = false,
-	tab = false,
 	refreshing = false,
 	onRefresh,
 }: ScreenProps) {
@@ -51,15 +48,14 @@ export function Screen({
 	const insets = useSafeAreaInsets();
 	const { t } = useI18n();
 	const goBack = useGoBack();
-	const bottom = tab ? 0 : insets.bottom;
 	return (
 		<KeyboardAvoidingView
 			behavior={Platform.OS === 'ios' ? 'padding' : undefined}
 			style={[styles.fill, { backgroundColor: colors.background, paddingTop: cover ? 0 : insets.top }]}
 		>
 			{title === undefined ? null : (
-				<View style={[styles.header, tab && styles.tabHeader]}>
-					{tab ? null : <IconButton icon="back" label={t('Назад')} onPress={goBack} />}
+				<View style={styles.header}>
+					<IconButton icon="back" label={t('Назад')} onPress={goBack} />
 					<Text variant="heading" style={styles.fill}>
 						{title}
 					</Text>
@@ -71,7 +67,7 @@ export function Screen({
 			) : (
 				<ScrollView
 					style={styles.fill}
-					contentContainerStyle={{ paddingBottom: footer ? 24 : 24 + bottom }}
+					contentContainerStyle={{ paddingBottom: footer ? 24 : 24 + insets.bottom }}
 					keyboardShouldPersistTaps="handled"
 					{...(onRefresh
 						? {
@@ -90,7 +86,9 @@ export function Screen({
 				</ScrollView>
 			)}
 			{footer ? (
-				<View style={[styles.footer, { borderColor: colors.line, paddingBottom: 12 + bottom }]}>
+				<View
+					style={[styles.footer, { borderColor: colors.line, paddingBottom: 12 + insets.bottom }]}
+				>
 					{footer}
 				</View>
 			) : null}
@@ -212,7 +210,6 @@ const styles = StyleSheet.create({
 	chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 	fill: { flex: 1 },
 	header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, minHeight: 56 },
-	tabHeader: { paddingHorizontal: 16 },
 	content: { padding: 16, gap: 20 },
 	footer: { borderTopWidth: 1, paddingHorizontal: 16, paddingTop: 12, gap: 10 },
 	box: { borderRadius: 22, padding: 16, gap: 12 },

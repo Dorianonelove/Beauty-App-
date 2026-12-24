@@ -356,6 +356,7 @@
 	"Впишите новый адрес и заново отметьте место на карте.": "Yeni adresi yazın ve haritadaki yeri yeniden işaretleyin.",
 	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Bu şehirde fiyatlar başka bir para birimindedir ({0}). Hizmetler silinecek, yeni fiyatlarla tekrar ekleyin.",
 	"Сначала отмените или завершите будущие записи.": "Önce yaklaşan randevuları iptal edin veya tamamlayın.",
-	"Кабинет": "Panel",
-	"Стать мастером": "Usta ol"
+	"Стать мастером": "Usta ol",
+	"Переписка с мастерами": "Ustalarla yazışmalar",
+	"Переписка с клиентками": "Müşterilerle yazışmalar"
 }
