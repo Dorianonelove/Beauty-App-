@@ -171,7 +171,7 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 				) : null}
 			</View>
 			<PhoneField
-				label={t('Телефон для клиенток')}
+				label={t('Телефон для клиентов')}
 				value={phoneText}
 				onChange={(text, next) => {
 					setPhoneText(text);
@@ -182,7 +182,7 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 			/>
 			<View style={{ gap: 8 }}>
 				<Text variant="label">{t('Языки мастера')}</Text>
-				<Text variant="small">{t('На каких языках вы говорите с клиентками?')}</Text>
+				<Text variant="small">{t('На каких языках вы говорите с клиентами?')}</Text>
 				<LanguageChips value={form.languages} onChange={(v) => set('languages', v)} />
 			</View>
 			<Field
@@ -198,7 +198,7 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 					{t(form.location ? 'Место на карте отмечено' : 'Отметьте место на карте')}
 				</Text>
 				<Text variant="small">
-					{t('Нажмите, когда будете на рабочем месте. Так клиентки найдут вас на карте.')}
+					{t('Нажмите, когда будете на рабочем месте. Так клиенты найдут вас на карте.')}
 				</Text>
 				{locationFailed ? (
 					<Text role="alert" color="danger">
@@ -235,7 +235,7 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 			/>
 			<Checkbox
 				label={t('Стерильность')}
-				hint={t('Пакет с инструментами вскрываете при клиентке')}
+				hint={t('Пакет с инструментами вскрываете при клиенте')}
 				accessibilityLabel={t('Стерильность')}
 				value={form.sterileTools}
 				onChange={(v) => set('sterileTools', v)}

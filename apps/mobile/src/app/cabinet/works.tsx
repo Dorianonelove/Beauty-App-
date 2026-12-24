@@ -133,7 +133,7 @@ function NewWorkSheet({ photo, category: suggested, onClose }: NewWorkProps) {
 				onChangeText={setCaption}
 				multiline
 				maxLength={300}
-				hint={t('Если на фото видно лицо клиентки, сначала спросите её согласие.')}
+				hint={t('Если на фото видно лицо клиента, сначала спросите согласие.')}
 			/>
 			<ActionError error={save.error} />
 			<Button

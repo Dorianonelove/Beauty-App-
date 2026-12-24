@@ -108,7 +108,7 @@ function ServiceSheet({ service, category: suggested, onClose }: SheetProps) {
 				<Box tone="pink">
 					<Text color="onPink">
 						{t(
-							'Для инъекций и лазера нужны документы. Пока их не проверят, клиентки не увидят ваш профиль.',
+							'Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.',
 						)}
 					</Text>
 				</Box>

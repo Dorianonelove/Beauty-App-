@@ -52,7 +52,7 @@ export default function MoveVisitScreen() {
 						<Text>{namesOf(booking.data)}</Text>
 						<Text variant="small">{capitalize(when(booking.data, availability.data.today))}</Text>
 					</View>
-					<Text>{t('Сначала договоритесь с клиенткой о новом времени.')}</Text>
+					<Text>{t('Сначала договоритесь с клиентом о новом времени.')}</Text>
 					<SlotPicker availability={availability.data} selected={slot} onSelect={setSlot} />
 				</>
 			) : error ? (

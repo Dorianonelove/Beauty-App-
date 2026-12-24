@@ -1,3 +1,4 @@
 package-lock.json
 dist
 .expo
+apps/mobile/src/i18n/countries.json

@@ -42,7 +42,7 @@ export default function GuestBookingScreen() {
 	const error = master.error ?? day.error;
 	return (
 		<Screen
-			title={t('Записать клиентку')}
+			title={t('Записать клиента')}
 			footer={
 				<>
 					<ActionError error={save.error} />
