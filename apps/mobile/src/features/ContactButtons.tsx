@@ -42,4 +42,8 @@ export function ContactButtons({ masterId, phone }: { masterId: string; phone: s
 		</View>
 	);
 }
-const styles = StyleSheet.create({ row: { flexDirection: 'row', gap: 10 }, fill: { flex: 1 } });
+const styles = StyleSheet.create({
+	row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+	// A translation too long for half the row takes a line of its own, so the heights stay equal.
+	fill: { flexGrow: 1 },
+});

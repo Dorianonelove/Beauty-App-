@@ -23,15 +23,18 @@ export function CityMapView(props: Props) {
 	const colors = useColors();
 	const [box, setBox] = useState<Size | null>(null);
 	return (
-		<GestureHandlerRootView
+		// The gesture root ignores `overflow` on Android, so a plain view has to do the clipping.
+		<View
 			style={[styles.box, { backgroundColor: colors.mapLand }]}
 			onLayout={(e) => {
 				const { width, height } = e.nativeEvent.layout;
 				if (width > 0 && height > 0) setBox({ width, height });
 			}}
 		>
-			{box ? <SizedMap {...props} box={box} /> : null}
-		</GestureHandlerRootView>
+			<GestureHandlerRootView style={styles.root}>
+				{box ? <SizedMap {...props} box={box} /> : null}
+			</GestureHandlerRootView>
+		</View>
 	);
 }
 
@@ -283,6 +286,7 @@ function MapButton({ icon, label, onPress }: { icon: IconName; label: string; on
 const styles = StyleSheet.create({
 	// The map itself is never mirrored, whatever the direction of the text around it.
 	box: { flex: 1, overflow: 'hidden', direction: 'ltr' },
+	root: { flex: 1 },
 	surface: Platform.OS === 'web' ? { cursor: 'grab', userSelect: 'none' } : {},
 	anchor: { position: 'absolute', width: 0, height: 0, alignItems: 'center', justifyContent: 'center' },
 	place: { width: 140, textAlign: 'center', textShadowRadius: 4 },

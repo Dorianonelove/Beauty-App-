@@ -1,7 +1,8 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useBookings, useUnread } from '@/api/queries';
+import { useBookings, usePendingRequests, useUnread } from '@/api/queries';
 import { useI18n } from '@/i18n';
+import { useSession } from '@/lib/session';
 import { Icon } from '@/ui/Icon';
 import { fonts, useColors } from '@/ui/theme';
 
@@ -10,9 +11,13 @@ export default function TabsLayout() {
 	const insets = useSafeAreaInsets();
 	const { t } = useI18n();
 	const unread = useUnread('client');
+	const isMaster = useSession().me?.isMaster === true;
+	const requests = usePendingRequests(isMaster).data?.items.length ?? 0;
+	const waiting = requests + useUnread('master');
 	const upcoming = useBookings().data?.items.filter((b) => b.isUpcoming).length ?? 0;
 	return (
 		<Tabs
+			backBehavior="history"
 			screenOptions={{
 				headerShown: false,
 				tabBarActiveTintColor: colors.accent,
@@ -48,6 +53,16 @@ export default function TabsLayout() {
 					title: t('Записи'),
 					tabBarIcon: ({ color }) => <Icon name="calendar" color={String(color)} />,
 					...(upcoming > 0 ? { tabBarBadge: upcoming } : {}),
+				}}
+			/>
+			<Tabs.Screen
+				name="cabinet"
+				options={{
+					title: t('Кабинет'),
+					tabBarIcon: ({ color }) => <Icon name="store" color={String(color)} />,
+					...(waiting > 0 ? { tabBarBadge: waiting } : {}),
+					// Only masters see the tab; others reach the sign-up steps from their profile.
+					...(isMaster ? {} : { href: null }),
 				}}
 			/>
 			<Tabs.Screen

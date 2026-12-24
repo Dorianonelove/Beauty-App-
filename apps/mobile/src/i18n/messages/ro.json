@@ -48,7 +48,6 @@
 	"Отменить": "Anulează",
 	"Ваша надёжность": "Seriozitatea ta",
 	"Видят только мастера": "Văd doar specialiștii",
-	"Я мастер: открыть кабинет": "Sunt specialist: deschide panoul",
 	"Избранное": "Favorite",
 	"Нажмите на закладку, чтобы сохранить работу или мастера здесь.": "Atinge semnul de carte ca să salvezi aici o lucrare sau un specialist.",
 	"Язык": "Limba",
@@ -356,5 +355,7 @@
 	"Сменить город": "Schimbă orașul",
 	"Впишите новый адрес и заново отметьте место на карте.": "Introdu noua adresă și marchează din nou locul pe hartă.",
 	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Prețurile din acest oraș sunt în altă monedă ({0}). Serviciile vor fi șterse, adaugă-le din nou cu prețuri noi.",
-	"Сначала отмените или завершите будущие записи.": "Mai întâi anulează sau finalizează programările viitoare."
+	"Сначала отмените или завершите будущие записи.": "Mai întâi anulează sau finalizează programările viitoare.",
+	"Кабинет": "Cabinet",
+	"Стать мастером": "Devino specialist"
 }

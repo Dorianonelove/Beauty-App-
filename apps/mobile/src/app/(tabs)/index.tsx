@@ -171,7 +171,7 @@ export default function CatalogScreen() {
 				keyExtractor={(m) => m.id}
 				renderItem={({ item }) => <MasterListItem master={item} today={pages[0]!.today} />}
 				ListHeaderComponent={header}
-				ListEmptyComponent={empty}
+				ListEmptyComponent={<View style={styles.empty}>{empty}</View>}
 				ListFooterComponent={catalog.isFetchingNextPage ? <Loading /> : <></>}
 				onEndReached={() => {
 					if (catalog.hasNextPage && !catalog.isFetching) void catalog.fetchNextPage();
@@ -246,6 +246,7 @@ function HotCard({ offer, today }: { offer: HotOffer; today: string }) {
 
 const styles = StyleSheet.create({
 	header: { gap: 18, paddingBottom: 4 },
+	empty: { paddingTop: 14 },
 	top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 	city: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },
 	search: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 18, paddingHorizontal: 14 },

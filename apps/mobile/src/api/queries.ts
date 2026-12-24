@@ -364,10 +364,13 @@ export const useMasterBooking = (id: string) =>
 
 export function useSaveMaster<Input>(mutationFn: (input: Input) => Promise<MyMaster>) {
 	const client = useQueryClient();
+	const { me, refresh } = useSession();
 	return useMutation({
 		mutationFn,
 		onSuccess: (saved) => {
 			client.setQueryData([...keys.cabinet, 'profile'], saved);
+			// The first save makes the person a master, which opens the cabinet tab.
+			if (!me?.isMaster) void refresh();
 			return client.invalidateQueries({ queryKey: keys.calendar });
 		},
 	});
