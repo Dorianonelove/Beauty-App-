@@ -141,8 +141,6 @@
 	"Да, отменить": "Ja, afzeggen",
 	"Оставить запись": "Afspraak houden",
 	"Ваш город": "Jouw stad",
-	"Скоро": "Binnenkort",
-	"Начнём с одного города, остальные добавятся позже.": "We beginnen met één stad, de rest volgt later.",
 	"Оценка клиентки видна только мастерам.": "De score van een klant zien alleen specialisten.",
 	"Пришла вовремя": "Kwam op tijd",
 	"Опоздала": "Was te laat",
@@ -150,7 +148,6 @@
 	"Не пришла": "Kwam niet",
 	"Выберите язык": "Kies je taal",
 	"Продолжить": "Doorgaan",
-	"Его можно сменить в профиле.": "Je kunt dit in je profiel wijzigen.",
 	"сегодня": "vandaag",
 	"завтра": "morgen",
 	"км": "km",
@@ -351,5 +348,13 @@
 	"Пропустить": "Overslaan",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Zo zien specialisten je. Je kunt dit wijzigen in je profiel.",
 	"Здравствуйте, {0}!": "Hallo, {0}!",
-	"Код страны": "Landcode"
+	"Код страны": "Landcode",
+	"Выберите страну": "Kies een land",
+	"Выберите город": "Kies een stad",
+	"Такого города не нашлось": "Geen stad gevonden",
+	"Определить по местоположению": "Mijn locatie gebruiken",
+	"Сменить город": "Stad wijzigen",
+	"Впишите новый адрес и заново отметьте место на карте.": "Vul het nieuwe adres in en markeer de plek op de kaart opnieuw.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "In deze stad gelden prijzen in een andere valuta ({0}). Je diensten worden verwijderd: voeg ze opnieuw toe met nieuwe prijzen.",
+	"Сначала отмените или завершите будущие записи.": "Annuleer of rond eerst je komende afspraken af."
 }

@@ -1,11 +1,19 @@
-import { type AppConfig, type MasterSettingsBody, masterSettingsBody, type MyMaster } from '@beauty/contract';
+import {
+	type AppConfig,
+	type City,
+	type MasterSettingsBody,
+	masterSettingsBody,
+	type MyMaster,
+} from '@beauty/contract';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { api } from '@/api/client';
 import { useConfig, useMyMaster, useSaveMaster } from '@/api/queries';
+import { CityPicker } from '@/features/CityPicker';
 import { PhoneField } from '@/features/PhoneField';
 import { LanguageChips } from '@/features/FilterChips';
 import { useI18n } from '@/i18n';
+import { cityLabel, useCity } from '@/lib/city';
 import { askLocation } from '@/lib/location';
 import { useSession } from '@/lib/session';
 import { Button, Checkbox, Field } from '@/ui/controls';
@@ -17,14 +25,14 @@ export default function SettingsScreen() {
 	const { t, language } = useI18n();
 	const config = useConfig();
 	const master = useMyMaster();
-	const city = config.data?.cities[0];
-	if (city && me && (master.data || !me.isMaster)) {
+	const { city } = useCity();
+	if (config.data && city && me && (master.data || !me.isMaster)) {
 		const initial = master.data ?? {
 			name: me.name ?? '',
 			cityId: city.id,
 			about: '',
 			phone: null,
-			languages: [...new Set(['me' as const, language.code])],
+			languages: [language.code],
 			address: '',
 			location: null,
 			kidsAllowed: false,
@@ -33,7 +41,18 @@ export default function SettingsScreen() {
 			manualConfirmation: false,
 			hotDiscount: false,
 		};
-		return <SettingsForm initial={initial} rules={config.data!.rules} />;
+		const saved = master.data
+			? { name: master.data.cityName, names: master.data.cityNames, currency: master.data.currency }
+			: city;
+		const hasServices = Boolean(master.data?.services.length);
+		return (
+			<SettingsForm
+				initial={initial}
+				rules={config.data.rules}
+				saved={saved}
+				hasServices={hasServices}
+			/>
+		);
 	}
 	const error = config.error ?? master.error;
 	return (
@@ -53,9 +72,11 @@ export default function SettingsScreen() {
 interface FormProps {
 	initial: MasterSettingsBody;
 	rules: AppConfig['rules'];
+	saved: Pick<City, 'name' | 'names' | 'currency'>;
+	hasServices: boolean;
 }
-function SettingsForm({ initial, rules }: FormProps) {
-	const { t } = useI18n();
+function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
+	const { t, language } = useI18n();
 	const goBack = useGoBack();
 	const { me, setMe } = useSession();
 	const [form, setForm] = useState<MasterSettingsBody>(() => ({
@@ -74,6 +95,9 @@ function SettingsForm({ initial, rules }: FormProps) {
 	}));
 	const [phoneText, setPhoneText] = useState(initial.phone ?? '');
 	const phoneProblem = phoneText.trim() !== '' && form.phone === null;
+	const [picking, setPicking] = useState(false);
+	const [movedTo, setMovedTo] = useState<City | null>(null);
+	const moved = movedTo !== null && form.cityId !== initial.cityId;
 	const [locating, setLocating] = useState(false);
 	const [locationFailed, setLocationFailed] = useState(false);
 	const set = <K extends keyof MasterSettingsBody>(key: K, value: MasterSettingsBody[K]) =>
@@ -87,6 +111,20 @@ function SettingsForm({ initial, rules }: FormProps) {
 		setLocationFailed(!point);
 		if (point) set('location', point);
 	}
+
+	function move(to: City) {
+		const back = to.id === initial.cityId;
+		// The old address and map point belong to the old city.
+		setForm((old) => ({
+			...old,
+			cityId: to.id,
+			address: back ? initial.address : '',
+			location: back ? initial.location : null,
+		}));
+		setMovedTo(to);
+		setPicking(false);
+	}
+	if (picking) return <CityPicker onPick={move} onCancel={() => setPicking(false)} />;
 	return (
 		<Screen
 			title={t('О себе и адрес')}
@@ -110,6 +148,28 @@ function SettingsForm({ initial, rules }: FormProps) {
 			}
 		>
 			<Field label={t('Имя')} value={form.name} onChangeText={(v) => set('name', v)} maxLength={60} />
+			<View style={{ gap: 8 }}>
+				<Text variant="strong">
+					{t('Ваш город')}: {cityLabel(movedTo ?? saved, language.code)}
+				</Text>
+				<Button
+					title={t('Сменить город')}
+					compact
+					kind="secondary"
+					onPress={() => setPicking(true)}
+				/>
+				{moved ? (
+					<Text variant="small">{t('Впишите новый адрес и заново отметьте место на карте.')}</Text>
+				) : null}
+				{moved && hasServices && movedTo.currency !== saved.currency ? (
+					<Text role="alert" color="danger">
+						{t(
+							'Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.',
+							movedTo.currency,
+						)}
+					</Text>
+				) : null}
+			</View>
 			<PhoneField
 				label={t('Телефон для клиенток')}
 				value={phoneText}

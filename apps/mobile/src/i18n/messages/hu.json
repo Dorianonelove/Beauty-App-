@@ -141,8 +141,6 @@
 	"Да, отменить": "Igen, lemondom",
 	"Оставить запись": "Megtartom",
 	"Ваш город": "Az Ön városa",
-	"Скоро": "Hamarosan",
-	"Начнём с одного города, остальные добавятся позже.": "Egy várossal kezdünk, a többi később jön.",
 	"Оценка клиентки видна только мастерам.": "Az ügyfél értékelését csak a szakemberek látják.",
 	"Пришла вовремя": "Pontosan érkezett",
 	"Опоздала": "Késett",
@@ -150,7 +148,6 @@
 	"Не пришла": "Nem jött el",
 	"Выберите язык": "Válasszon nyelvet",
 	"Продолжить": "Tovább",
-	"Его можно сменить в профиле.": "A profilban módosítható.",
 	"сегодня": "ma",
 	"завтра": "holnap",
 	"км": "km",
@@ -351,5 +348,13 @@
 	"Пропустить": "Kihagyás",
 	"Так вас увидят мастера. Изменить можно в профиле.": "A szakemberek így látják majd. A profilban módosítható.",
 	"Здравствуйте, {0}!": "Üdvözöljük, {0}!",
-	"Код страны": "Országhívó"
+	"Код страны": "Országhívó",
+	"Выберите страну": "Válasszon országot",
+	"Выберите город": "Válasszon várost",
+	"Такого города не нашлось": "Nincs ilyen város",
+	"Определить по местоположению": "Saját helyzet használata",
+	"Сменить город": "Város módosítása",
+	"Впишите новый адрес и заново отметьте место на карте.": "Adja meg az új címet, és jelölje meg újra a helyet a térképen.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Ebben a városban más a pénznem ({0}). A szolgáltatások törlődnek, adja hozzá őket újra új árakkal.",
+	"Сначала отмените или завершите будущие записи.": "Először mondja le vagy zárja le a közelgő foglalásokat."
 }

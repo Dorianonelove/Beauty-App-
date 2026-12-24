@@ -10,5 +10,6 @@ export interface Context {
 	documents: DocumentStorage;
 	now: () => Date;
 	codeSecret: string;
+	adminToken?: string | undefined;
 	demoCode?: string | undefined;
 }

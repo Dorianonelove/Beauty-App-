@@ -2,8 +2,8 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /**
- * Diplomas and permits hold personal data. No route ever reads them: the administrator opens the
- * file on the server, or in private object storage once that replaces the disk.
+ * Diplomas and permits hold personal data. Only the administrator routes read them, and only with
+ * the administrator token.
  */
 export interface DocumentStorage {
 	save(name: string, content: Buffer): Promise<void>;

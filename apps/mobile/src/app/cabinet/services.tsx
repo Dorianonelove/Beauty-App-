@@ -11,7 +11,7 @@ import {
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { api } from '@/api/client';
-import { useConfig, useMyMaster, useSaveMaster } from '@/api/queries';
+import { useMyMaster, useSaveMaster } from '@/api/queries';
 import { currencySymbol, useI18n } from '@/i18n';
 import { Button, Chip, Field, LinkButton } from '@/ui/controls';
 import { ActionError, Box, Chips, Failure, Loading, Screen, Sheet } from '@/ui/layout';
@@ -68,7 +68,7 @@ interface SheetProps {
 }
 function ServiceSheet({ service, category: suggested, onClose }: SheetProps) {
 	const { t, tr, duration } = useI18n();
-	const currency = useConfig().data?.cities[0]?.currency ?? 'EUR';
+	const currency = useMyMaster().data?.currency ?? 'EUR';
 	const [category, setCategory] = useState(service?.category ?? suggested);
 	const [title, setTitle] = useState(service?.title ?? '');
 	const ready: readonly string[] = category ? SERVICE_TITLES[category] : [];

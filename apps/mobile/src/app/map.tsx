@@ -1,12 +1,13 @@
 import { CATEGORY_CODES, CATEGORY_NAMES, type MasterCard } from '@beauty/contract';
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { useConfig, useMapMasters, useMaster } from '@/api/queries';
+import { useMapMasters, useMaster } from '@/api/queries';
 import { CityMapView } from '@/features/CityMapView';
 import { FilterChips } from '@/features/FilterChips';
 import { MasterListItem } from '@/features/MasterViews';
 import { useI18n } from '@/i18n';
+import { useCity } from '@/lib/city';
 import { useFilters } from '@/lib/filters';
 import { cityMap } from '@/maps';
 import { Chip } from '@/ui/controls';
@@ -17,7 +18,7 @@ const NOBODY: MasterCard[] = [];
 export default function MapScreen() {
 	const params = useLocalSearchParams<{ master?: string }>();
 	const { t } = useI18n();
-	const config = useConfig();
+	const { city } = useCity();
 	const { category, set, query } = useFilters();
 	const masters = useMapMasters(query);
 	const [selectedId, setSelectedId] = useState(params.master ?? null);
@@ -26,8 +27,8 @@ export default function MapScreen() {
 	const selected =
 		items.find((m) => m.id === selectedId) ??
 		(outside.data && outside.data.id === selectedId ? outside.data : null);
-	const map = cityMap(config.data?.cities[0]?.name);
-	const error = config.error ?? masters.error;
+	const map = useMemo(() => city && cityMap(city), [city]);
+	const error = masters.error;
 	const waiting = !masters.data || (params.master !== undefined && outside.isPending);
 
 	return (
@@ -50,10 +51,7 @@ export default function MapScreen() {
 			</View>
 			{error ? (
 				<View style={{ padding: 16 }}>
-					<Failure
-						error={error}
-						onRetry={() => void (config.error ? config.refetch() : masters.refetch())}
-					/>
+					<Failure error={error} onRetry={() => void masters.refetch()} />
 				</View>
 			) : !map || waiting ? (
 				<Loading />

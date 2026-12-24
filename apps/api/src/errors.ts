@@ -22,6 +22,7 @@ const STATUS: Record<ErrorCode, number> = {
 	wrong_status: 409,
 	too_late: 409,
 	review_exists: 409,
+	upcoming_bookings: 409,
 };
 
 export class AppError extends Error {

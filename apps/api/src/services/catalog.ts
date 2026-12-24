@@ -209,12 +209,22 @@ const SORTS: Record<z.output<typeof catalogQuery>['sort'], (a: MasterCard, b: Ma
 	price: (a, b) => a.priceFromMinor - b.priceFromMinor,
 };
 
+async function priceCeiling(db: Db, cityId: string): Promise<number> {
+	const row = await db
+		.selectFrom('services')
+		.innerJoin('masters', 'masters.id', 'services.master_id')
+		.select((eb) => eb.fn.max('services.price_minor').as('top'))
+		.where('masters.city_id', '=', cityId)
+		.where('masters.status', '=', 'published')
+		.executeTakeFirst();
+	return row?.top ?? 0;
+}
+
 async function todayIn(ctx: Context, cityId: string): Promise<string> {
 	const city = await ctx.db
 		.selectFrom('cities')
 		.select('timezone')
 		.where('id', '=', cityId)
-		.where('is_active', '=', true)
 		.executeTakeFirst();
 	if (!city) throw new AppError('not_found');
 	return toLocalDate(ctx.now(), city.timezone);
@@ -248,6 +258,7 @@ export async function searchCatalog(
 			? undefined
 			: { min: q.minPriceMinor ?? 0, max: q.maxPriceMinor ?? Infinity };
 	const options = { category: q.category, price, from: pointOf(q), viewerId };
+	const priceCeilingMinor = await priceCeiling(ctx.db, q.cityId);
 	const found = (await buildCards(ctx, await query.execute(), options))
 		.filter(({ card, services }) => {
 			if (needle) {
@@ -264,7 +275,12 @@ export async function searchCatalog(
 		.map((x) => x.card)
 		// The id makes the order stable between pages.
 		.sort((a, b) => SORTS[q.sort](a, b) || a.id.localeCompare(b.id));
-	return { today, total: found.length, items: found.slice(q.offset, q.offset + q.limit) };
+	return {
+		today,
+		total: found.length,
+		items: found.slice(q.offset, q.offset + q.limit),
+		priceCeilingMinor,
+	};
 }
 
 export async function listHotOffers(ctx: Context, q: z.output<typeof hotQuery>, viewerId?: string) {

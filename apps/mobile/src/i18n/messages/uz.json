@@ -141,8 +141,6 @@
 	"Да, отменить": "Ha, bekor qilish",
 	"Оставить запись": "Yozuvni qoldirish",
 	"Ваш город": "Shahringiz",
-	"Скоро": "Tez orada",
-	"Начнём с одного города, остальные добавятся позже.": "Bir shahardan boshlaymiz, qolganlari keyin qo'shiladi.",
 	"Оценка клиентки видна только мастерам.": "Mijoz bahosini faqat ustalar ko'radi.",
 	"Пришла вовремя": "Vaqtida keldi",
 	"Опоздала": "Kechikdi",
@@ -150,7 +148,6 @@
 	"Не пришла": "Kelmadi",
 	"Выберите язык": "Tilni tanlang",
 	"Продолжить": "Davom etish",
-	"Его можно сменить в профиле.": "Uni profilda o'zgartirish mumkin.",
 	"сегодня": "bugun",
 	"завтра": "ertaga",
 	"км": "km",
@@ -351,5 +348,13 @@
 	"Пропустить": "O'tkazib yuborish",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Ustalar sizni shu nom bilan ko'radi. Profilda o'zgartirish mumkin.",
 	"Здравствуйте, {0}!": "Assalomu alaykum, {0}!",
-	"Код страны": "Mamlakat kodi"
+	"Код страны": "Mamlakat kodi",
+	"Выберите страну": "Mamlakatni tanlang",
+	"Выберите город": "Shaharni tanlang",
+	"Такого города не нашлось": "Bunday shahar topilmadi",
+	"Определить по местоположению": "Joylashuvimdan foydalanish",
+	"Сменить город": "Shaharni o‘zgartirish",
+	"Впишите новый адрес и заново отметьте место на карте.": "Yangi manzilni yozing va xaritadagi joyni qayta belgilang.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Bu shaharda narxlar boshqa valyutada ({0}). Xizmatlar o‘chiriladi, ularni yangi narxlar bilan qayta qo‘shing.",
+	"Сначала отмените или завершите будущие записи.": "Avval kelgusi yozilishlarni bekor qiling yoki yakunlang."
 }

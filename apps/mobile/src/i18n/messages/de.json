@@ -141,8 +141,6 @@
 	"Да, отменить": "Ja, absagen",
 	"Оставить запись": "Termin behalten",
 	"Ваш город": "Ihre Stadt",
-	"Скоро": "Bald",
-	"Начнём с одного города, остальные добавятся позже.": "Wir starten mit einer Stadt, weitere folgen später.",
 	"Оценка клиентки видна только мастерам.": "Die Bewertung der Kundin sehen nur Profis.",
 	"Пришла вовремя": "Kam pünktlich",
 	"Опоздала": "Kam zu spät",
@@ -150,7 +148,6 @@
 	"Не пришла": "Kam nicht",
 	"Выберите язык": "Sprache wählen",
 	"Продолжить": "Weiter",
-	"Его можно сменить в профиле.": "Sie können sie im Profil ändern.",
 	"сегодня": "heute",
 	"завтра": "morgen",
 	"км": "km",
@@ -351,5 +348,13 @@
 	"Пропустить": "Überspringen",
 	"Так вас увидят мастера. Изменить можно в профиле.": "So sehen Sie die Profis. Im Profil können Sie das ändern.",
 	"Здравствуйте, {0}!": "Hallo, {0}!",
-	"Код страны": "Ländervorwahl"
+	"Код страны": "Ländervorwahl",
+	"Выберите страну": "Land wählen",
+	"Выберите город": "Stadt wählen",
+	"Такого города не нашлось": "Keine solche Stadt gefunden",
+	"Определить по местоположению": "Meinen Standort verwenden",
+	"Сменить город": "Stadt ändern",
+	"Впишите новый адрес и заново отметьте место на карте.": "Gib die neue Adresse ein und markiere den Ort auf der Karte neu.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "In dieser Stadt gilt eine andere Währung ({0}). Deine Leistungen werden entfernt, füge sie mit neuen Preisen neu hinzu.",
+	"Сначала отмените или завершите будущие записи.": "Sage zuerst bevorstehende Termine ab oder schließe sie ab."
 }

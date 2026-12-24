@@ -141,8 +141,6 @@
 	"Да, отменить": "Da, otkaži",
 	"Оставить запись": "Zadrži termin",
 	"Ваш город": "Vaš grad",
-	"Скоро": "Uskoro",
-	"Начнём с одного города, остальные добавятся позже.": "Počinjemo s jednim gradom, ostale dodajemo kasnije.",
 	"Оценка клиентки видна только мастерам.": "Ocjenu klijentice vide samo majstori.",
 	"Пришла вовремя": "Došla na vrijeme",
 	"Опоздала": "Zakasnila",
@@ -150,7 +148,6 @@
 	"Не пришла": "Nije došla",
 	"Выберите язык": "Odaberite jezik",
 	"Продолжить": "Nastavi",
-	"Его можно сменить в профиле.": "Možete ga promijeniti na profilu.",
 	"сегодня": "danas",
 	"завтра": "sutra",
 	"км": "km",
@@ -351,5 +348,13 @@
 	"Пропустить": "Preskoči",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Ovako će vas vidjeti majstori. Možete promijeniti u profilu.",
 	"Здравствуйте, {0}!": "Pozdrav, {0}!",
-	"Код страны": "Pozivni broj države"
+	"Код страны": "Pozivni broj države",
+	"Выберите страну": "Odaberite državu",
+	"Выберите город": "Odaberite grad",
+	"Такого города не нашлось": "Takav grad nije pronađen",
+	"Определить по местоположению": "Odredi prema lokaciji",
+	"Сменить город": "Promijeni grad",
+	"Впишите новый адрес и заново отметьте место на карте.": "Upišite novu adresu i ponovno označite mjesto na karti.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Cijene u ovom gradu su u drugoj valuti ({0}). Usluge će biti uklonjene, dodajte ih ponovno s novim cijenama.",
+	"Сначала отмените или завершите будущие записи.": "Prvo otkažite ili dovršite predstojeće termine."
 }

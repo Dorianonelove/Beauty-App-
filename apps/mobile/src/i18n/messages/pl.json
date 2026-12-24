@@ -141,8 +141,6 @@
 	"Да, отменить": "Tak, odwołaj",
 	"Оставить запись": "Zostaw wizytę",
 	"Ваш город": "Twoje miasto",
-	"Скоро": "Wkrótce",
-	"Начнём с одного города, остальные добавятся позже.": "Zaczniemy od jednego miasta, kolejne dodamy później.",
 	"Оценка клиентки видна только мастерам.": "Ocenę klientki widzą tylko specjaliści.",
 	"Пришла вовремя": "Przyszła na czas",
 	"Опоздала": "Spóźniła się",
@@ -150,7 +148,6 @@
 	"Не пришла": "Nie przyszła",
 	"Выберите язык": "Wybierz język",
 	"Продолжить": "Dalej",
-	"Его можно сменить в профиле.": "Możesz go zmienić w profilu.",
 	"сегодня": "dziś",
 	"завтра": "jutro",
 	"км": "km",
@@ -351,5 +348,13 @@
 	"Пропустить": "Pomiń",
 	"Так вас увидят мастера. Изменить можно в профиле.": "Tak zobaczą Cię specjaliści. Możesz to zmienić w profilu.",
 	"Здравствуйте, {0}!": "Cześć, {0}!",
-	"Код страны": "Kod kraju"
+	"Код страны": "Kod kraju",
+	"Выберите страну": "Wybierz kraj",
+	"Выберите город": "Wybierz miasto",
+	"Такого города не нашлось": "Nie znaleziono takiego miasta",
+	"Определить по местоположению": "Użyj mojej lokalizacji",
+	"Сменить город": "Zmień miasto",
+	"Впишите новый адрес и заново отметьте место на карте.": "Wpisz nowy adres i ponownie zaznacz miejsce na mapie.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Ceny w tym mieście są w innej walucie ({0}). Usługi zostaną usunięte, dodaj je ponownie z nowymi cenami.",
+	"Сначала отмените или завершите будущие записи.": "Najpierw odwołaj lub zakończ nadchodzące wizyty."
 }

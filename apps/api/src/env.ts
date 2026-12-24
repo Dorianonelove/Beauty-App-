@@ -10,6 +10,8 @@ const schema = z.object({
 	PHOTO_DIR: z.string().default('./data/photos'),
 	DOCUMENT_DIR: z.string().default('./data/documents'),
 	WEB_DIR: z.string().optional(),
+	/** Opens the administrator page at /admin. Without it the page does not exist. */
+	ADMIN_TOKEN: z.string().min(32).optional(),
 	/**
 	 * Turns the server into a demonstration: no SMS is sent, and this code signs in to any number.
 	 * Never set it next to real people's data.

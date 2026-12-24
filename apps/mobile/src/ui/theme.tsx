@@ -3,34 +3,6 @@ import { useColorScheme } from 'react-native';
 import type { Message } from '@/i18n/languages';
 import { storage } from '@/lib/storage';
 
-const LIGHT_MAP = {
-	land: '#f6f0ea',
-	sea: '#bfe0ea',
-	green: '#d9e6cf',
-	sand: '#f6e2b8',
-	road: '#ffffff',
-	main: '#f3bfa9',
-	path: '#e3d6cf',
-};
-const DARK_MAP = {
-	land: '#2b2228',
-	sea: '#1c3a47',
-	green: '#2c3a2c',
-	sand: '#5a4a30',
-	road: '#584650',
-	main: '#8d5a4c',
-	path: '#40323a',
-};
-const NAVY_MAP = {
-	land: '#1b2745',
-	sea: '#0a3350',
-	green: '#1d3b3d',
-	sand: '#57503c',
-	road: '#41548a',
-	main: '#a07a66',
-	path: '#2a3a66',
-};
-
 const PALETTES = {
 	light: {
 		dark: false,
@@ -50,7 +22,7 @@ const PALETTES = {
 		danger: '#a3213f',
 		star: '#d9486e',
 		shade: '#1d1319a0',
-		map: LIGHT_MAP,
+		mapLand: '#f6f0ea',
 	},
 	dark: {
 		dark: true,
@@ -70,7 +42,7 @@ const PALETTES = {
 		danger: '#ff9db0',
 		star: '#e8587d',
 		shade: '#000000b0',
-		map: DARK_MAP,
+		mapLand: '#2b2228',
 	},
 	aqua: {
 		dark: false,
@@ -90,7 +62,7 @@ const PALETTES = {
 		danger: '#a3213f',
 		star: '#b8244f',
 		shade: '#1d1319a0',
-		map: LIGHT_MAP,
+		mapLand: '#f6f0ea',
 	},
 	rose: {
 		dark: false,
@@ -110,7 +82,7 @@ const PALETTES = {
 		danger: '#a3213f',
 		star: '#c02554',
 		shade: '#1d1319a0',
-		map: LIGHT_MAP,
+		mapLand: '#f6f0ea',
 	},
 	lilac: {
 		dark: false,
@@ -130,7 +102,7 @@ const PALETTES = {
 		danger: '#a3213f',
 		star: '#bd2458',
 		shade: '#1d1319a0',
-		map: LIGHT_MAP,
+		mapLand: '#f6f0ea',
 	},
 	beige: {
 		dark: false,
@@ -150,7 +122,7 @@ const PALETTES = {
 		danger: '#a3213f',
 		star: '#b8284e',
 		shade: '#1d1319a0',
-		map: LIGHT_MAP,
+		mapLand: '#f6f0ea',
 	},
 	navy: {
 		dark: true,
@@ -170,7 +142,7 @@ const PALETTES = {
 		danger: '#ff9db0',
 		star: '#ff7d9d',
 		shade: '#000000b0',
-		map: NAVY_MAP,
+		mapLand: '#1b2745',
 	},
 };
 type Palette = keyof typeof PALETTES;

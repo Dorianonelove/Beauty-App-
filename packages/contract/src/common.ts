@@ -83,14 +83,51 @@ export const ERROR_CODES = [
 	'too_many_photos',
 	'document_invalid',
 	'documents_required',
+	'upcoming_bookings',
 ] as const;
 export const errorCode = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCode>;
 export const errorBody = z.object({ error: z.object({ code: errorCode, message: z.string() }) });
 
+export const countryCode = z.string().regex(/^[A-Z]{2}$/);
+
+export const city = z.object({
+	id: z.uuid(),
+	name: z.string(),
+	/** By app language, where known. */
+	names: z.partialRecord(z.string(), z.string()),
+	countryCode,
+	timezone: z.string(),
+	currency: z.string(),
+	lat: z.number(),
+	lng: z.number(),
+});
+export type City = z.infer<typeof city>;
+
+export const cityOption = z.object({
+	geonameId: z.int(),
+	name: z.string(),
+	/** The matching spelling in another language, when the search used one. */
+	localName: z.string().nullable(),
+	/** The name in the language of the app, where known. */
+	appName: z.string().nullable(),
+	region: z.string().nullable(),
+});
+export type CityOption = z.infer<typeof cityOption>;
+
+export const citySearchQuery = z.object({
+	country: countryCode,
+	q: z.string().max(60).optional(),
+	lang: z.string().max(10).optional(),
+});
+export const citySearchResponse = z.object({ items: z.array(cityOption) });
+export const chooseCityBody = z.union([
+	z.object({ geonameId: z.int().positive() }),
+	z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
+]);
+export type ChooseCityBody = z.infer<typeof chooseCityBody>;
+
 export const appConfig = z.object({
-	cities: z.array(z.object({ id: z.uuid(), name: z.string(), currency: z.string(), timezone: z.string() })),
-	upcomingCities: z.array(z.string()),
 	legalVersion: z.string(),
 	rules: z.object({
 		lateCancelHours: z.int(),

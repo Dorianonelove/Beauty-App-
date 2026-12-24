@@ -11,7 +11,12 @@ export async function askLocation(): Promise<Point | null> {
 		if (!granted) return null;
 		const position =
 			(await Location.getLastKnownPositionAsync({ maxAge: 600_000 })) ??
-			(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+			// Indoors a phone may search for satellites without end.
+			(await Promise.race([
+				Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+				new Promise<null>((resolve) => setTimeout(() => resolve(null), 15_000)),
+			]));
+		if (!position) return null;
 		return { lat: position.coords.latitude, lng: position.coords.longitude };
 	} catch {
 		return null;

@@ -3,9 +3,10 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useConfig, useFeed } from '@/api/queries';
+import { useFeed } from '@/api/queries';
 import { WorkPost } from '@/features/WorkViews';
 import { useI18n } from '@/i18n';
+import { useCity } from '@/lib/city';
 import { Chip, IconButton } from '@/ui/controls';
 import { Box, Chips, Failure, Loading } from '@/ui/layout';
 import { Text } from '@/ui/Text';
@@ -16,17 +17,16 @@ export default function FeedScreen() {
 	const insets = useSafeAreaInsets();
 	const router = useRouter();
 	const { t } = useI18n();
-	const config = useConfig();
-	const cityId = config.data?.cities[0]?.id;
+	const cityId = useCity().city?.id;
 	const [category, setCategory] = useState<CategoryCode | null>(null);
 	const [showAll, setShowAll] = useState(false);
 	const feed = useFeed(cityId, category);
-	const error = config.error ?? feed.error;
+	const error = feed.error;
 	const others = CATEGORY_CODES.filter((c) => !MAIN.includes(c) && (showAll || c === category));
 
 	const empty = error ? (
-		<Failure error={error} onRetry={() => void (config.error ? config.refetch() : feed.refetch())} />
-	) : feed.isSuccess || (config.isSuccess && !cityId) ? (
+		<Failure error={error} onRetry={() => void feed.refetch()} />
+	) : feed.isSuccess ? (
 		<Box>
 			<Text>{t('Фото работ пока нет.')}</Text>
 		</Box>

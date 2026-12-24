@@ -141,8 +141,6 @@
 	"Да, отменить": "Yes, cancel",
 	"Оставить запись": "Keep booking",
 	"Ваш город": "Your city",
-	"Скоро": "Soon",
-	"Начнём с одного города, остальные добавятся позже.": "We'll start with one city and add the rest later.",
 	"Оценка клиентки видна только мастерам.": "Only pros can see a client's rating.",
 	"Пришла вовремя": "Came on time",
 	"Опоздала": "Was late",
@@ -150,7 +148,6 @@
 	"Не пришла": "Didn't come",
 	"Выберите язык": "Choose your language",
 	"Продолжить": "Continue",
-	"Его можно сменить в профиле.": "You can change it in your profile.",
 	"сегодня": "today",
 	"завтра": "tomorrow",
 	"км": "km",
@@ -351,5 +348,13 @@
 	"Пропустить": "Skip",
 	"Так вас увидят мастера. Изменить можно в профиле.": "This is how pros will see you. You can change it in your profile.",
 	"Здравствуйте, {0}!": "Hello, {0}!",
-	"Код страны": "Country code"
+	"Код страны": "Country code",
+	"Выберите страну": "Choose a country",
+	"Выберите город": "Choose a city",
+	"Такого города не нашлось": "No such city found",
+	"Определить по местоположению": "Use my location",
+	"Сменить город": "Change city",
+	"Впишите новый адрес и заново отметьте место на карте.": "Enter the new address and mark the map point again.",
+	"Цены в этом городе в другой валюте ({0}). Услуги удалятся, добавьте их заново с новыми ценами.": "Prices in this city are in another currency ({0}). Your services will be removed: add them again with new prices.",
+	"Сначала отмените или завершите будущие записи.": "First cancel or complete your upcoming bookings."
 }

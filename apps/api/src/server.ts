@@ -1,6 +1,7 @@
 import { buildApp } from './app';
 import { createDb } from './db';
 import { loadEnv } from './env';
+import { warmUpCities } from './services/cities';
 import { runMaintenance } from './services/maintenance';
 import { createSmsSender } from './sms';
 import { createStorage } from './storage';
@@ -13,6 +14,7 @@ const ctx = {
 	...createStorage(env, db),
 	now: () => new Date(),
 	codeSecret: env.CODE_SECRET,
+	adminToken: env.ADMIN_TOKEN,
 	demoCode: env.DEMO_CODE,
 };
 const app = await buildApp(ctx, {
@@ -38,3 +40,4 @@ process.once('SIGTERM', shutdown);
 process.once('SIGINT', shutdown);
 
 await app.listen({ port: env.PORT, host: '0.0.0.0' });
+warmUpCities();
