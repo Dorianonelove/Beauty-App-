@@ -48,7 +48,8 @@ export function adminRoutes(app: Server, ctx: Context, token: string): void {
 	void app.register(
 		async (plain) => {
 			const scope = plain as unknown as Server;
-			scope.addHook('onRequest', async (req, res) => {
+			// After the request limit, so that guessing the token is limited too.
+			scope.addHook('preValidation', async (req, res) => {
 				if (!timingSafeEqual(digest(req.headers.authorization ?? ''), expected))
 					throw new AppError('unauthorized');
 				void res.header('cache-control', 'no-store');

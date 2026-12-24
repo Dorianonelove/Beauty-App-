@@ -19,6 +19,9 @@ import { SessionProvider, useSession } from '@/lib/session';
 import { ThemeProvider, useTheme } from '@/ui/theme';
 import { ToastProvider } from '@/ui/Toast';
 
+// A screen that fails to draw shows what happened and a way to retry, not an empty page.
+export { ErrorBoundary } from 'expo-router';
+
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {

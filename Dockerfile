@@ -21,6 +21,7 @@ COPY apps/api/package.json apps/api/
 RUN npm ci --omit=dev -w @beauty/api
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY apps/api/migrations apps/api/migrations
+COPY apps/api/assets apps/api/assets
 COPY --from=build /web web
 USER node
 EXPOSE 3000

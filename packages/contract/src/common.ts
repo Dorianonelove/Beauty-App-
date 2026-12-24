@@ -94,6 +94,8 @@ export const countryCode = z.string().regex(/^[A-Z]{2}$/);
 export const city = z.object({
 	id: z.uuid(),
 	name: z.string(),
+	/** By app language, where known. */
+	names: z.partialRecord(z.string(), z.string()),
 	countryCode,
 	timezone: z.string(),
 	currency: z.string(),
@@ -107,11 +109,17 @@ export const cityOption = z.object({
 	name: z.string(),
 	/** The matching spelling in another language, when the search used one. */
 	localName: z.string().nullable(),
+	/** The name in the language of the app, where known. */
+	appName: z.string().nullable(),
 	region: z.string().nullable(),
 });
 export type CityOption = z.infer<typeof cityOption>;
 
-export const citySearchQuery = z.object({ country: countryCode, q: z.string().max(60).optional() });
+export const citySearchQuery = z.object({
+	country: countryCode,
+	q: z.string().max(60).optional(),
+	lang: z.string().max(10).optional(),
+});
 export const citySearchResponse = z.object({ items: z.array(cityOption) });
 export const chooseCityBody = z.union([
 	z.object({ geonameId: z.int().positive() }),

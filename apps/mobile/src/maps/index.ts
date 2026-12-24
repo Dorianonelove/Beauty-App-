@@ -11,9 +11,16 @@ const REACH = 6000;
 
 const TILE_URL = process.env.EXPO_PUBLIC_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
+/** The web map's projection ends here: towards the poles it runs off to infinity. */
+const MAX_LAT = 85;
+
 const world = (at: { lat: number; lng: number }) => ({
 	x: ((at.lng + 180) / 360) * WORLD,
-	y: ((1 - Math.asinh(Math.tan((at.lat * Math.PI) / 180)) / Math.PI) / 2) * WORLD,
+	y:
+		((1 -
+			Math.asinh(Math.tan((Math.max(-MAX_LAT, Math.min(MAX_LAT, at.lat)) * Math.PI) / 180)) / Math.PI) /
+			2) *
+		WORLD,
 });
 
 export function cityMap(centre: { lat: number; lng: number }): CityMap {

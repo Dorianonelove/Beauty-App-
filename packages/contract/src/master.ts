@@ -57,6 +57,7 @@ export const myMaster = masterSettingsBody.extend({
 	phone: z.string().nullable(),
 	id: z.uuid(),
 	cityName: z.string(),
+	cityNames: z.partialRecord(z.string(), z.string()),
 	currency: z.string(),
 	slug: z.string(),
 	status: masterStatus,

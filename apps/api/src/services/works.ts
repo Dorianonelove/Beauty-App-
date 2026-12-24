@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { type feedQuery, type FeedResponse, MAX_PHOTOS, type NewWorkBody, type Work } from '@beauty/contract';
 import { sql } from 'kysely';
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { Context } from '../context';
 import type { Db } from '../db';
 import type { UserRow } from '../db/types';
@@ -101,7 +101,7 @@ const encodeCursor = (r: WorkRow) => `${r.created_at.toISOString()}_${r.id}`;
 function decodeCursor(cursor: string): { at: Date; id: string } {
 	const [time = '', id = ''] = cursor.split('_');
 	const at = new Date(time);
-	if (Number.isNaN(+at) || !/^[\da-f-]{36}$/.test(id)) throw new AppError('validation', 'Bad cursor');
+	if (Number.isNaN(+at) || !z.uuid().safeParse(id).success) throw new AppError('validation', 'Bad cursor');
 	return { at, id };
 }
 

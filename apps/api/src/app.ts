@@ -68,11 +68,14 @@ export async function buildApp(ctx: Context, options: AppOptions) {
 	// Responses are cut down to the contract, so a stray column can never leak to a client.
 	app.setSerializerCompiler(serializerCompiler);
 
-	app.setErrorHandler((error: Error & { statusCode?: number }, req, res) => {
+	app.setErrorHandler((error: Error & { statusCode?: number; code?: string }, req, res) => {
 		let known: AppError;
 		if (error instanceof AppError) known = error;
 		else if (hasZodFastifySchemaValidationErrors(error))
 			known = new AppError('validation', error.message);
+		// PostgreSQL: a value it cannot read, or a link to a row that is not there.
+		else if (error.code?.startsWith('22')) known = new AppError('validation');
+		else if (error.code === '23503') known = new AppError('not_found');
 		else if (error.statusCode && error.statusCode < 500)
 			known = new AppError('validation', error.message);
 		else {
@@ -87,6 +90,13 @@ export async function buildApp(ctx: Context, options: AppOptions) {
 		return res.status(404).send(reply(new AppError('not_found')));
 	});
 
+	app.addHook('onRequest', async (req, res) => {
+		void res.header('x-content-type-options', 'nosniff');
+		void res.header('x-frame-options', 'DENY');
+		// The map's tile server wants to know the site, but not the screen the person is on.
+		void res.header('referrer-policy', 'strict-origin-when-cross-origin');
+		if (req.protocol === 'https') void res.header('strict-transport-security', 'max-age=31536000');
+	});
 	await app.register(cors, {
 		origin: options.webOrigins,
 		methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],

@@ -19,6 +19,7 @@ import { AppError } from '../errors';
 import { loadBusy, loadHours } from './availability';
 import { ACTIVE_STATUSES, lockCalendar, masterRows, toMasterBookings } from './bookings';
 import { toService } from './catalog';
+import { cityNames } from './cities';
 import { countPhotos } from './works';
 
 const TRANSLIT: Record<string, string> = {
@@ -74,6 +75,7 @@ export async function getMyMaster(ctx: Context, user: UserRow): Promise<MyMaster
 		name: master.name,
 		cityId: master.city_id,
 		cityName: city.name,
+		cityNames: cityNames(city.geoname_id),
 		currency: city.currency,
 		about: master.about,
 		phone: master.contact_phone,

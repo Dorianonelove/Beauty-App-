@@ -2,7 +2,7 @@ const reactHooks = require('eslint-plugin-react-hooks');
 const tseslint = require('typescript-eslint');
 
 module.exports = tseslint.config(
-	{ ignores: ['**/dist/**', 'scripts/**', '**/.expo/**', '**/*.config.js', '**/expo-env.d.ts'] },
+	{ ignores: ['**/dist/**', '**/scripts/**', '**/.expo/**', '**/*.config.js', '**/expo-env.d.ts'] },
 	...tseslint.configs.recommendedTypeChecked,
 	{
 		languageOptions: { parserOptions: { projectService: true } },

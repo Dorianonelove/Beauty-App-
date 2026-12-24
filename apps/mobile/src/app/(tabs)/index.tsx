@@ -8,7 +8,7 @@ import { useCatalog, useHotOffers } from '@/api/queries';
 import { FilterChips } from '@/features/FilterChips';
 import { CategoryArt, MasterListItem } from '@/features/MasterViews';
 import { capitalize, type Message, useI18n } from '@/i18n';
-import { useCity } from '@/lib/city';
+import { cityLabel, useCity } from '@/lib/city';
 import { type Sort, useFilters } from '@/lib/filters';
 import { useSession } from '@/lib/session';
 import { Button, Chip } from '@/ui/controls';
@@ -29,7 +29,7 @@ export default function CatalogScreen() {
 	const start = useTextStart();
 	const insets = useSafeAreaInsets();
 	const router = useRouter();
-	const { t } = useI18n();
+	const { t, language } = useI18n();
 	const { name } = useSession();
 	const { city } = useCity();
 	const filters = useFilters();
@@ -48,13 +48,13 @@ export default function CatalogScreen() {
 				{city ? (
 					<Pressable
 						role="button"
-						aria-label={`${t('Ваш город')}: ${city.name}`}
+						aria-label={`${t('Ваш город')}: ${cityLabel(city, language.code)}`}
 						onPress={() => router.push('/city')}
 						style={styles.city}
 					>
 						<Icon name="pin" color={colors.accent} size={20} />
 						<Text variant="strong" color="accent">
-							{city.name}
+							{cityLabel(city, language.code)}
 						</Text>
 						<Icon name="down" color={colors.accent} size={18} />
 					</Pressable>

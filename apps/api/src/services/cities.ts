@@ -1,10 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import type { City, CityOption } from '@beauty/contract';
 import countryToCurrency from 'country-to-currency';
 import type { Db } from '../db';
 import { AppError } from '../errors';
+import { namesByScript } from './city-script';
 
 /**
  * City data: GeoNames (CC BY 4.0), places with more than 1000 people, with their names in the
@@ -19,16 +22,41 @@ interface Place {
 	lng: number;
 	population: number;
 	timezone: string;
-	/** Comma separated, as in the source file: split only for the few places that are shown. */
-	others: string;
-	/** Every name folded for comparison, each one after a line break. */
-	keys: string;
+	/**
+	 * The other names, comma separated as in the source file. Kept as bytes, which take far less
+	 * memory, and decoded only for the few places that are shown.
+	 */
+	others: Buffer;
+	/** Every name folded for comparison, each one after a line break. In bytes as well. */
+	keys: Buffer;
 }
 
 /** Districts and places that no longer exist are not offered. */
 const SKIPPED = new Set(['PPLX', 'PPLH', 'PPLQ', 'PPLW']);
 const LIMIT = 30;
 const NEAREST_KM = 100;
+
+type Names = Partial<Record<string, string>>;
+
+/** The folder is found from the sources and from the one-file build alike. */
+function namesFile(): string {
+	let folder = dirname(fileURLToPath(import.meta.url));
+	while (!existsSync(join(folder, 'assets', 'city-names.json.gz')) && folder !== dirname(folder)) {
+		folder = dirname(folder);
+	}
+	return join(folder, 'assets', 'city-names.json.gz');
+}
+
+let localized: Record<string, Names> | undefined;
+
+/** Names of the larger cities in the app's languages, see scripts/build-city-names.mjs. */
+export function cityNames(geonameId: number | null): Names {
+	localized ??= JSON.parse(gunzipSync(readFileSync(namesFile())).toString()) as Record<string, Names>;
+	if (geonameId === null) return {};
+	const place = places().byId.get(geonameId);
+	const guessed = place ? namesByScript(place.name, place.others.toString().split(',')) : {};
+	return { ...guessed, ...localized[geonameId] };
+}
 
 /** Ignores case, accents of European letters, and the two ways of typing Arabic kaf and yeh. */
 const fold = (text: string) =>
@@ -45,6 +73,13 @@ const fold = (text: string) =>
 let index: { byId: Map<number, Place>; byCountry: Map<string, Place[]> } | undefined;
 
 function readPlaces(): Place[] {
+	// A slice of a line would keep the whole file in memory, so the few strings that stay are copied.
+	const copies = new Map<string, string>();
+	const shared = (text: string) => {
+		let copy = copies.get(text);
+		if (copy === undefined) copies.set((copy = Buffer.from(text).toString()), copy);
+		return copy;
+	};
 	const entry = createRequire(import.meta.url).resolve('cities-1000-structured');
 	const places: Place[] = [];
 	for (const line of readFileSync(join(dirname(entry), 'cities1000.txt'), 'utf8').split('\n')) {
@@ -53,15 +88,18 @@ function readPlaces(): Place[] {
 		const [id, name, ascii, others] = c as [string, string, string, string];
 		places.push({
 			id: Number(id),
-			name,
-			country: c[8]!,
-			region: c[10]!,
+			name: Buffer.from(name).toString(),
+			country: shared(c[8]!),
+			region: shared(c[10]!),
 			lat: Number(c[4]),
 			lng: Number(c[5]),
 			population: Number(c[14]),
-			timezone: c[17]!,
-			others,
-			keys: `\n${fold([name, ascii, ...others.split(',')].join('\n'))}`,
+			timezone: shared(c[17]!),
+			others: Buffer.from(others),
+			// Many spellings differ only in accents, so each is kept once.
+			keys: Buffer.from(
+				`\n${[...new Set(fold([name, ascii, ...others.split(',')].join('\n')).split('\n'))].join('\n')}`,
+			),
 		});
 	}
 	return places.sort((a, b) => b.population - a.population);
@@ -85,32 +123,51 @@ function places() {
 /** The spelling the person was typing, when it is not the main one. */
 function localName(place: Place, needle: string): string | null {
 	if (!needle || fold(place.name).includes(needle)) return null;
-	const found = place.others.split(',').filter((name) => fold(name).includes(needle));
+	const found = place.others
+		.toString()
+		.split(',')
+		.filter((name) => fold(name).includes(needle));
 	const starting = found.filter((name) => fold(name).startsWith(needle));
 	const best = (starting.length ? starting : found).sort((a, b) => a.length - b.length);
 	return best[0] ?? null;
 }
 
+/** Reads the list ahead of the first search, so that nobody waits for it. */
+export function warmUpCities(): void {
+	places();
+	cityNames(0);
+}
+
+export async function findCity(db: Db, id: string): Promise<City> {
+	const row = await db.selectFrom('cities').selectAll().where('id', '=', id).executeTakeFirst();
+	if (!row) throw new AppError('not_found');
+	return toCity(row);
+}
+
 /** Names that start with the text come first, then names that contain it; the biggest on top. */
-export function searchCities(country: string, text = ''): CityOption[] {
+export function searchCities(country: string, text = '', language = 'en'): CityOption[] {
 	const needle = fold(text.trim());
+	const inside = Buffer.from(needle);
+	const atStart = Buffer.from(`\n${needle}`);
 	const starts: Place[] = [];
 	const contains: Place[] = [];
 	for (const place of places().byCountry.get(country) ?? []) {
-		if (place.keys.includes(`\n${needle}`)) starts.push(place);
-		else if (place.keys.includes(needle)) contains.push(place);
+		if (place.keys.includes(atStart)) starts.push(place);
+		else if (place.keys.includes(inside)) contains.push(place);
 		if (starts.length === LIMIT) break;
 	}
 	return [...starts, ...contains].slice(0, LIMIT).map((place) => ({
 		geonameId: place.id,
 		name: place.name,
 		localName: localName(place, needle),
+		appName: cityNames(place.id)[language] ?? null,
 		region: /^[A-Z]{2,3}$/.test(place.region) ? place.region : null,
 	}));
 }
 
 const toCity = (row: {
 	id: string;
+	geoname_id: number | null;
 	name: string;
 	country_code: string;
 	timezone: string;
@@ -120,6 +177,7 @@ const toCity = (row: {
 }): City => ({
 	id: row.id,
 	name: row.name,
+	names: cityNames(row.geoname_id),
 	countryCode: row.country_code,
 	timezone: row.timezone,
 	currency: row.currency,

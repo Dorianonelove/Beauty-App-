@@ -13,7 +13,7 @@ import { CityPicker } from '@/features/CityPicker';
 import { PhoneField } from '@/features/PhoneField';
 import { LanguageChips } from '@/features/FilterChips';
 import { useI18n } from '@/i18n';
-import { useCity } from '@/lib/city';
+import { cityLabel, useCity } from '@/lib/city';
 import { askLocation } from '@/lib/location';
 import { useSession } from '@/lib/session';
 import { Button, Checkbox, Field } from '@/ui/controls';
@@ -42,8 +42,8 @@ export default function SettingsScreen() {
 			hotDiscount: false,
 		};
 		const saved = master.data
-			? { name: master.data.cityName, currency: master.data.currency }
-			: { name: city.name, currency: city.currency };
+			? { name: master.data.cityName, names: master.data.cityNames, currency: master.data.currency }
+			: city;
 		const hasServices = Boolean(master.data?.services.length);
 		return (
 			<SettingsForm
@@ -72,11 +72,11 @@ export default function SettingsScreen() {
 interface FormProps {
 	initial: MasterSettingsBody;
 	rules: AppConfig['rules'];
-	saved: { name: string; currency: string };
+	saved: Pick<City, 'name' | 'names' | 'currency'>;
 	hasServices: boolean;
 }
 function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
-	const { t } = useI18n();
+	const { t, language } = useI18n();
 	const goBack = useGoBack();
 	const { me, setMe } = useSession();
 	const [form, setForm] = useState<MasterSettingsBody>(() => ({
@@ -150,7 +150,7 @@ function SettingsForm({ initial, rules, saved, hasServices }: FormProps) {
 			<Field label={t('Имя')} value={form.name} onChangeText={(v) => set('name', v)} maxLength={60} />
 			<View style={{ gap: 8 }}>
 				<Text variant="strong">
-					{t('Ваш город')}: {movedTo?.name ?? saved.name}
+					{t('Ваш город')}: {cityLabel(movedTo ?? saved, language.code)}
 				</Text>
 				<Button
 					title={t('Сменить город')}

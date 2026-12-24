@@ -19,6 +19,13 @@ function deviceCountry(): CountryCode | undefined {
 	return getCountries().find((c) => c === region);
 }
 
+/** The spelling the person typed, or else the app's own, with the Latin one beside it. */
+function optionTitle({ name, localName, appName, region }: CityOption): string {
+	const shown = localName ?? appName;
+	const title = shown && shown !== name ? `${shown} (${name})` : name;
+	return region ? `${title}, ${region}` : title;
+}
+
 /** On the first start it greets; later it opens from the catalog or the profile. */
 interface PickerProps {
 	first?: boolean;
@@ -34,8 +41,13 @@ export function CityPicker({ first = false, onDone, onPick, onCancel }: PickerPr
 	const [text, setText] = useState('');
 	const needle = useDeferredValue(text.trim());
 	const found = useQuery({
-		queryKey: ['cities', country, needle],
-		queryFn: () => api.get<{ items: CityOption[] }>('/cities', { country: country!, q: needle }),
+		queryKey: ['cities', country, needle, language.code],
+		queryFn: () =>
+			api.get<{ items: CityOption[] }>('/cities', {
+				country: country!,
+				q: needle,
+				lang: language.code,
+			}),
 		enabled: country !== null,
 		staleTime: Infinity,
 	});
@@ -57,6 +69,10 @@ export function CityPicker({ first = false, onDone, onPick, onCancel }: PickerPr
 		},
 	});
 
+	// A second press while the first is on its way does nothing.
+	function choosePlace(from: Parameters<typeof pick.mutate>[0]) {
+		if (!pick.isPending) pick.mutate(from);
+	}
 	function open(next: CountryCode | null) {
 		setCountry(next);
 		setText('');
@@ -90,7 +106,7 @@ export function CityPicker({ first = false, onDone, onPick, onCancel }: PickerPr
 				title={t('Определить по местоположению')}
 				kind="secondary"
 				loading={pick.isPending && pick.variables === 'location'}
-				onPress={() => pick.mutate('location')}
+				onPress={() => choosePlace('location')}
 			/>
 			<ActionError error={pick.error} />
 			{pick.data === null ? (
@@ -106,12 +122,12 @@ export function CityPicker({ first = false, onDone, onPick, onCancel }: PickerPr
 			{found.data?.items.map((c) => (
 				<Button
 					key={c.geonameId}
-					title={[c.localName ? `${c.localName} (${c.name})` : c.name, c.region]
-						.filter(Boolean)
-						.join(', ')}
+					title={optionTitle(c)}
 					compact
 					kind="secondary"
-					onPress={() => pick.mutate({ geonameId: c.geonameId, as: c.localName })}
+					onPress={() =>
+						choosePlace({ geonameId: c.geonameId, as: c.appName ? null : c.localName })
+					}
 				/>
 			))}
 			{found.isLoading ? <Loading /> : null}

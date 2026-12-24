@@ -1,6 +1,7 @@
 import { buildApp } from './app';
 import { createDb } from './db';
 import { loadEnv } from './env';
+import { warmUpCities } from './services/cities';
 import { runMaintenance } from './services/maintenance';
 import { createSmsSender } from './sms';
 import { createStorage } from './storage';
@@ -39,3 +40,4 @@ process.once('SIGTERM', shutdown);
 process.once('SIGINT', shutdown);
 
 await app.listen({ port: env.PORT, host: '0.0.0.0' });
+warmUpCities();
