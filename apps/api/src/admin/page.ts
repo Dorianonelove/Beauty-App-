@@ -38,7 +38,7 @@ input { min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); bord
 	background: var(--page); }
 header { position: sticky; top: 0; z-index: 1; background: var(--card);
 	border-bottom: 1px solid var(--line); }
-.bar, main { max-width: 1080px; margin: 0 auto; padding: 12px 20px; }
+.bar, main { max-width: 1360px; margin: 0 auto; padding: 12px 20px; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .bar h1 { font-size: 18px; margin-right: auto; }
 main { padding-top: 20px; padding-bottom: 80px; }
@@ -51,10 +51,22 @@ nav button[aria-pressed='true'] { background: var(--accent); border-color: var(-
 .filter button[aria-pressed='true'] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 .count { display: inline-block; min-width: 22px; margin-left: 8px; padding: 0 6px; border-radius: 11px;
 	background: var(--soft); color: var(--ink); font-size: 12px; }
-.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-	grid-auto-rows: 1fr; }
-article { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; background: var(--card); border: 1px solid var(--line);
-	border-radius: 20px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+article { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px; background: var(--card);
+	border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+	height: 3em; }
+.list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; height: 76px; align-content: start; }
+.thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.thumbs .photo, .thumbs .blank { width: 100%; height: auto; aspect-ratio: 1; }
+.blank { border-radius: 12px; background: var(--soft); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.bars { display: grid; gap: 10px; }
+.meter { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.meter progress { grid-column: 1 / -1; width: 100%; height: 8px; accent-color: var(--accent); }
+#details { width: min(94vw, 640px); max-height: 88vh; }
+#details .body { display: grid; gap: 16px; overflow-wrap: anywhere; }
 .head { display: flex; align-items: center; gap: 12px; }
 .head > div:nth-child(2) { flex: 1; min-width: 0; }
 .avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
@@ -82,13 +94,14 @@ h3 { font-size: 17px; }
 .chip { padding: 4px 10px; border-radius: 10px; background: var(--soft); font-size: 13px; }
 .photo { flex: none; width: 88px; height: 88px; min-height: 0; padding: 0; overflow: hidden; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.actions { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.actions { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.actions button { flex: 1 1 auto; padding: 8px 10px; }
 .empty { grid-column: 1 / -1; padding: 56px 20px; text-align: center; color: var(--muted);
 	border: 1px dashed var(--line); border-radius: 20px; }
 dialog { width: min(92vw, 420px); padding: 24px; border: 1px solid var(--line); border-radius: 20px;
 	background: var(--card); color: var(--ink); }
 dialog::backdrop { background: #1d1319b0; }
-dialog .row { justify-content: flex-end; margin-top: 20px; }
+dialog > form > .row { justify-content: flex-end; margin-top: 20px; }
 #viewer { width: fit-content; max-width: 92vw; padding: 12px; }
 #viewer img { display: block; max-width: 100%; max-height: 74vh; min-width: 240px; object-fit: contain; }
 #message { position: fixed; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%);
@@ -98,37 +111,37 @@ dialog .row { justify-content: flex-end; margin-top: 20px; }
 `;
 
 export const ADMIN_HTML = `<!doctype html>
-<html lang="en">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Belora admin</title>
+<title>Belora — адміністрування</title>
 <style>${STYLE}</style>
 </head>
 <body>
 <div id="login" class="login">
 <form>
 <div class="logo">B</div>
-<h1>Belora admin</h1>
-<p class="muted">Enter the administrator token from the server settings.</p>
-<input id="token" type="password" aria-label="Administrator token" placeholder="Administrator token"
+<h1>Адміністрування Belora</h1>
+<p class="muted">Введіть токен адміністратора з налаштувань сервера.</p>
+<input id="token" type="password" aria-label="Токен адміністратора" placeholder="Токен адміністратора"
 	autocomplete="current-password" required>
-<button class="primary">Sign in</button>
+<button class="primary">Увійти</button>
 </form>
 </div>
 <div id="panel" hidden>
 <header>
 <div class="bar">
 <div class="logo">B</div>
-<h1>Belora admin</h1>
-<button id="refresh" type="button">Refresh</button>
-<button id="logout" type="button">Sign out</button>
+<h1>Belora — адміністрування</h1>
+<button id="refresh" type="button">Оновити</button>
+<button id="logout" type="button">Вийти</button>
 </div>
 </header>
 <main>
-<nav id="tabs" aria-label="Sections"></nav>
-<div id="filter" class="filter" aria-label="Profile status"></div>
+<nav id="tabs" aria-label="Розділи"></nav>
+<div id="filter" class="filter" aria-label="Статус профілю"></div>
 <div id="content" class="grid"></div>
 </main>
 </div>
@@ -136,15 +149,21 @@ export const ADMIN_HTML = `<!doctype html>
 <form method="dialog">
 <h3 id="question"></h3>
 <div class="row">
-<button value="no">Cancel</button>
-<button value="yes" class="primary">Confirm</button>
+<button value="no">Скасувати</button>
+<button value="yes" class="primary">Підтвердити</button>
 </div>
+</form>
+</dialog>
+<dialog id="details">
+<form method="dialog">
+<div id="full" class="body"></div>
+<div class="row"><button>Закрити</button></div>
 </form>
 </dialog>
 <dialog id="viewer">
 <form method="dialog">
 <img id="large" alt="">
-<div class="row"><button>Close</button></div>
+<div class="row"><button>Закрити</button></div>
 </form>
 </dialog>
 <p id="message" role="alert"></p>
@@ -155,11 +174,20 @@ export const ADMIN_HTML = `<!doctype html>
 /** Everything from the database is put on the page as text, never as markup. */
 export const ADMIN_SCRIPT = `'use strict';
 const $ = (id) => document.getElementById(id);
-const TABS = { masters: 'Profiles', documentReviews: 'Documents', complaints: 'Complaints', deletions: 'Deletions' };
-const REASONS = { not_needed: 'No longer needed', no_masters: 'Could not find a master',
-	no_clients: 'Too few clients', inconvenient: 'Hard to use', bugs: 'Errors in the app',
-	other_service: 'Uses another service', privacy: 'Worried about data', other: 'Other' };
-const STATUSES = { review: 'Waiting for review', published: 'Published', rejected: 'Rejected', hidden: 'Hidden' };
+const TABS = { masters: 'Профілі', documentReviews: 'Документи', complaints: 'Скарги', deletions: 'Видалення' };
+const STATUSES = { review: 'На перевірці', published: 'Опубліковані', rejected: 'Відхилені', hidden: 'Приховані' };
+const BADGES = { review: 'На перевірці', published: 'Опубліковано', rejected: 'Відхилено', hidden: 'Приховано',
+	draft: 'Чернетка' };
+const DOCUMENTS = { none: 'не перевірялися', review: 'на перевірці', verified: 'перевірено',
+	rejected: 'відхилено' };
+const KINDS = { diploma: 'диплом', permit: 'дозвіл' };
+const TARGETS = { master: 'майстра', work: 'роботу', review: 'відгук', client: 'клієнта' };
+const REASONS = { not_needed: 'Сервіс більше не потрібен', no_masters: 'Не вдалося знайти майстра',
+	no_clients: 'Замало клієнтів і записів', inconvenient: 'Незручно користуватися', bugs: 'Помилки в застосунку',
+	other_service: 'Інший сервіс', privacy: 'Турбується про дані', other: 'Інша причина' };
+const countries = new Intl.DisplayNames(['uk'], { type: 'region' });
+// "Budva, ME" from the server reads as "Budva, Чорногорія".
+const place = (city) => city.replace(/[A-Z]{2}$/, (code) => countries.of(code));
 let token = sessionStorage.getItem('adminToken') || '';
 let tab = 'masters';
 let status = 'review';
@@ -189,8 +217,8 @@ async function call(path, body) {
 		body: body ? JSON.stringify(body) : undefined,
 	});
 	if (res.status === 401) signOut();
-	if (res.status === 429) throw new Error('Too many requests, wait a minute');
-	if (!res.ok) throw new Error(res.status === 401 ? 'Wrong token' : 'Request failed: ' + res.status);
+	if (res.status === 429) throw new Error('Забагато запитів, зачекайте хвилину');
+	if (!res.ok) throw new Error(res.status === 401 ? 'Неправильний токен' : 'Помилка запиту: ' + res.status);
 	return res;
 }
 
@@ -222,7 +250,7 @@ function button(parent, label, className, action, question) {
 		try {
 			await action();
 			await load();
-			say(label + ': done');
+			say(label + ': готово');
 		} catch (error) {
 			report(error);
 			node.disabled = false;
@@ -233,7 +261,7 @@ function button(parent, label, className, action, question) {
 function photo(parent, src) {
 	const open = el('button', 'photo', parent);
 	open.type = 'button';
-	open.setAttribute('aria-label', 'Enlarge photo');
+	open.setAttribute('aria-label', 'Збільшити фото');
 	const image = el('img', '', open);
 	image.alt = '';
 	image.loading = 'lazy';
@@ -268,42 +296,74 @@ function heading(box, mark, title, subtitle) {
 	return head;
 }
 
-function card(master, parent) {
-	const box = el('article', 'profile', parent);
-	const initials = master.name.split(' ').map((word) => word.charAt(0)).join('').slice(0, 2).toUpperCase();
-	const head = heading(box, initials, master.name, master.city);
-	el('span', 'badge ' + master.status, head, STATUSES[master.status] || master.status);
-	const contact = [master.address, master.phone].filter(Boolean).join(' · ');
-	el('p', 'muted contact', box, contact || 'No address or phone');
-	el('p', master.about ? 'text' : 'text muted', box, master.about || 'No description');
-	const services = part(box, 'Services');
-	services.classList.add('services');
-	for (const title of master.services) el('span', 'chip', services, title);
-	if (!master.services.length) el('span', 'muted', services, 'None');
-	const photos = part(box, 'Photos');
-	photos.classList.add('photos');
-	for (const src of master.photos) photo(photos, src);
-	if (!master.photos.length) el('span', 'muted', photos, 'None');
-	const documents = part(box, 'Documents');
-	documents.classList.add('documents');
-	if (master.documentsStatus === 'none' && !master.documents.length) el('span', 'muted', documents, 'None');
-	else el('span', 'badge ' + master.documentsStatus, documents, master.documentsStatus);
+const initials = (name) => name.split(' ').map((word) => word.charAt(0)).join('').slice(0, 2).toUpperCase();
+
+function profileHead(box, master) {
+	heading(box, initials(master.name), master.name, place(master.city));
+	const meta = el('div', 'meta', box);
+	el('span', 'badge ' + master.status, meta, BADGES[master.status] || master.status);
+	if (master.documents.length || master.documentsStatus !== 'none') {
+		el('span', 'badge ' + master.documentsStatus, meta,
+			'Документи: ' + (DOCUMENTS[master.documentsStatus] || master.documentsStatus));
+	}
+}
+
+function downloads(parent, master) {
 	for (const kind of master.documents) {
-		const open = el('button', '', documents, 'Download ' + kind);
+		const open = el('button', '', parent, 'Завантажити ' + (KINDS[kind] || kind));
 		open.type = 'button';
 		open.onclick = () => openDocument(master, kind).catch(report);
 	}
-	return box;
+}
+
+/** Everything about one profile; the card only shows the beginning. */
+function showDetails(master) {
+	const full = $('full');
+	full.replaceChildren();
+	profileHead(full, master);
+	el('p', 'muted', full, [master.address, master.phone].filter(Boolean).join(' · ') || 'Адресу й телефон не вказано');
+	el('p', master.about ? 'text' : 'text muted', full, master.about || 'Без опису');
+	const services = part(full, 'Послуги');
+	for (const title of master.services) el('span', 'chip', services, title);
+	if (!master.services.length) el('span', 'muted', services, 'Немає');
+	const photos = part(full, 'Фото');
+	for (const src of master.photos) photo(photos, src);
+	if (!master.photos.length) el('span', 'muted', photos, 'Немає');
+	if (master.documents.length) downloads(part(full, 'Документи'), master);
+	$('details').showModal();
+}
+
+/** Every line has a fixed height, so all cards come out the same without scrolling inside them. */
+function card(master, parent) {
+	const box = el('article', '', parent);
+	profileHead(box, master);
+	el('div', 'muted line', box, [master.address, master.phone].filter(Boolean).join(' · ') || 'Адресу не вказано');
+	el('p', master.about ? 'clamp' : 'clamp muted', box, master.about || 'Без опису');
+	const services = el('ul', 'list', box);
+	const extra = master.services.length - 3;
+	for (const title of master.services.slice(0, extra > 0 ? 2 : 3)) el('li', 'line', services, title);
+	if (extra > 0) el('li', 'muted', services, 'Ще послуг: ' + (extra + 1));
+	if (!master.services.length) el('li', 'muted', services, 'Послуг немає');
+	const thumbs = el('div', 'thumbs', box);
+	for (let i = 0; i < 4; i++) {
+		if (master.photos[i]) photo(thumbs, master.photos[i]);
+		else el('div', 'blank', thumbs);
+	}
+	const actions = el('div', 'row actions', box);
+	const more = el('button', '', actions, 'Докладніше');
+	more.type = 'button';
+	more.onclick = () => showDetails(master);
+	return actions;
 }
 
 function drawDeletions({ total, reasons, comments }, root) {
-	if (!total) return el('div', 'empty', root, 'No accounts have been deleted yet.');
+	if (!total) return el('div', 'empty', root, 'Ще ніхто не видаляв акаунт.');
 	const summary = el('article', '', root);
-	heading(summary, String(total), 'Deleted accounts', 'Reasons people gave');
+	heading(summary, String(total), 'Видалені акаунти', 'Причини, які назвали люди');
 	const bars = el('div', 'bars', summary);
 	for (const { reason, count } of reasons) {
 		const row = el('div', 'meter', bars);
-		el('span', '', row, REASONS[reason] || 'Not given');
+		el('span', '', row, REASONS[reason] || 'Не вказано');
 		el('strong', '', row, String(count));
 		const bar = el('progress', '', row);
 		bar.max = total;
@@ -311,35 +371,38 @@ function drawDeletions({ total, reasons, comments }, root) {
 	}
 	for (const item of comments) {
 		const box = el('article', '', root);
-		heading(box, item.wasMaster ? 'M' : 'C', REASONS[item.reason] || 'Not given',
-			(item.wasMaster ? 'Master' : 'Client') + ' · ' + new Date(item.createdAt).toLocaleDateString());
+		heading(box, item.wasMaster ? 'М' : 'К', REASONS[item.reason] || 'Не вказано',
+			(item.wasMaster ? 'Майстер' : 'Клієнт') + ' · ' + new Date(item.createdAt).toLocaleDateString('uk-UA'));
 		el('p', 'text', box, item.comment);
 	}
 }
 
 const DRAW = {
 	masters(master, root) {
-		const actions = el('div', 'row actions', card(master, root));
+		const actions = card(master, root);
 		const set = (next) => () => call('/masters/' + master.id + '/status', { status: next });
-		if (master.status !== 'published') button(actions, 'Publish', 'primary', set('published'));
-		if (master.status === 'review') button(actions, 'Reject', 'danger', set('rejected'), 'Reject this profile?');
-		if (master.status === 'published') button(actions, 'Hide', 'danger', set('hidden'), 'Hide this profile?');
+		if (master.status !== 'published') button(actions, 'Опублікувати', 'primary', set('published'));
+		if (master.status === 'review') button(actions, 'Відхилити', 'danger', set('rejected'), 'Відхилити цей профіль?');
+		if (master.status === 'published') button(actions, 'Приховати', 'danger', set('hidden'), 'Приховати цей профіль?');
 	},
 	documentReviews(master, root) {
-		const actions = el('div', 'row actions', card(master, root));
+		const actions = card(master, root);
+		downloads(actions, master);
 		const answer = (approve) => () => call('/masters/' + master.id + '/documents', { approve });
-		button(actions, 'Approve documents', 'primary', answer(true), 'Approve the documents?');
-		button(actions, 'Reject documents', 'danger', answer(false), 'Reject the documents?');
+		button(actions, 'Прийняти', 'primary', answer(true), 'Прийняти документи?');
+		button(actions, 'Відхилити', 'danger', answer(false), 'Відхилити документи?');
 	},
 	complaints(item, root) {
 		const box = el('article', '', root);
-		heading(box, '!', item.subject, item.target + ' · ' + new Date(item.createdAt).toLocaleString());
+		const subject = { '(deleted)': '(видалено)', '(no name)': '(без імені)' }[item.subject] || item.subject;
+		heading(box, '!', subject, 'Скарга на ' + (TARGETS[item.target] || item.target) + ' · ' +
+			new Date(item.createdAt).toLocaleString('uk-UA'));
 		el('p', 'text', box, item.body);
 		if (item.photo) photo(el('div', 'row', box), item.photo);
 		const actions = el('div', 'row actions', box);
 		const resolve = (hide) => () => call('/complaints/' + item.id + '/resolve', { hide });
-		const label = item.target === 'client' ? 'Block the user' : 'Hide the ' + item.target;
-		button(actions, 'Dismiss', '', resolve(false));
+		const label = item.target === 'client' ? 'Заблокувати' : 'Приховати ' + TARGETS[item.target];
+		button(actions, 'Відхилити скаргу', '', resolve(false));
 		button(actions, label, 'danger', resolve(true), label + '?');
 	},
 };
@@ -370,11 +433,9 @@ function draw() {
 		});
 	}
 	$('content').replaceChildren();
-	// Only profile cards share one height.
-	$('content').style.gridAutoRows = tab === 'masters' || tab === 'documentReviews' ? '' : 'auto';
 	if (tab === 'deletions') return drawDeletions(data.deletions, $('content'));
 	for (const item of data[tab]) DRAW[tab](item, $('content'));
-	if (!data[tab].length) el('div', 'empty', $('content'), 'Nothing here. All caught up.');
+	if (!data[tab].length) el('div', 'empty', $('content'), 'Тут порожньо: усе опрацьовано.');
 }
 
 async function load() {

@@ -1,3 +1,4 @@
+import type { NotificationKind, NotificationParams } from '../services/notifications';
 import type {
 	BookingStatus,
 	CategoryCode,
@@ -59,6 +60,21 @@ interface LoginCodesTable {
 	created_at: Date;
 	expires_at: Date;
 	used_at: Date | null;
+}
+interface PushTokensTable {
+	token: string;
+	session_hash: string;
+	language: LanguageCode;
+	locale: string;
+}
+interface NotificationsTable {
+	id: Generated<string>;
+	user_id: string;
+	kind: NotificationKind;
+	params: ColumnType<NotificationParams, string, string>;
+	dedupe_key: string | null;
+	created_at: Date;
+	sent_at: Date | null;
 }
 interface AccountDeletionsTable {
 	id: Generated<string>;
@@ -162,6 +178,8 @@ interface WaitlistTable {
 	date: string;
 	duration_min: number;
 	created_at: Date;
+	notified_at: WithDefault<Date | null>;
+	checked_at: WithDefault<Date | null>;
 }
 interface WorkFavoritesTable {
 	work_id: string;
@@ -255,6 +273,8 @@ export interface Database {
 	consents: ConsentsTable;
 	login_codes: LoginCodesTable;
 	account_deletions: AccountDeletionsTable;
+	push_tokens: PushTokensTable;
+	notifications: NotificationsTable;
 	sessions: SessionsTable;
 	masters: MastersTable;
 	services: ServicesTable;

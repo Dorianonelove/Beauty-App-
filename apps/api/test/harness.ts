@@ -10,6 +10,7 @@ import { createDb } from '../src/db';
 import { migrateToLatest } from '../src/db/migrate';
 import { privateStorage } from '../src/documents';
 import { diskStorage } from '../src/photos';
+import type { PushMessage } from '../src/push';
 import { deleteAccount } from '../src/services/account';
 import { authenticate } from '../src/services/auth';
 
@@ -30,7 +31,9 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
 	const photoDir = await mkdtemp(path.join(tmpdir(), 'photos-'));
 	let now = START;
 	const codes = new Map<string, string>();
+	const pushed: PushMessage[] = [];
 	const ctx: Context = {
+		push: { send: async (messages) => (pushed.push(...messages), []) },
 		db,
 		now: () => now,
 		photos: diskStorage(photoDir),
@@ -148,6 +151,7 @@ export async function createHarness(options: Partial<AppOptions> = {}) {
 		ctx,
 		db,
 		codes,
+		pushed,
 		cityId: city.id,
 		call,
 		signIn,

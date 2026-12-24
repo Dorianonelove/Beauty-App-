@@ -3,6 +3,8 @@ import { createDb } from './db';
 import { loadEnv } from './env';
 import { warmUpCities } from './services/cities';
 import { runMaintenance } from './services/maintenance';
+import { expoPush } from './push';
+import { deliverNotices } from './services/notifications';
 import { createSmsSender } from './sms';
 import { createStorage } from './storage';
 
@@ -11,6 +13,7 @@ const db = createDb(env.DATABASE_URL);
 const ctx = {
 	db,
 	sms: createSmsSender(env),
+	push: expoPush,
 	...createStorage(env, db),
 	now: () => new Date(),
 	codeSecret: env.CODE_SECRET,
@@ -31,7 +34,12 @@ const maintenance = setInterval(() => {
 	runMaintenance(ctx).catch((error: unknown) => app.log.error(error, 'maintenance failed'));
 }, 60_000);
 
+const delivery = setInterval(() => {
+	deliverNotices(ctx).catch((error: unknown) => app.log.error(error, 'push delivery failed'));
+}, 5_000);
+
 async function shutdown() {
+	clearInterval(delivery);
 	clearInterval(maintenance);
 	await app.close();
 	await db.destroy();

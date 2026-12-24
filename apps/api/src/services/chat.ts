@@ -13,6 +13,7 @@ import type { Database, UserRow } from '../db/types';
 import { AppError } from '../errors';
 import { averageScore, findPublished, loadScores } from './catalog';
 import { findOwnMaster } from './masters';
+import { queueNotice } from './notifications';
 import { reliabilityByUser } from './reliability';
 
 const PAGE = 50;
@@ -207,6 +208,19 @@ export async function sendMessage(
 			})
 			.returningAll()
 			.executeTakeFirstOrThrow();
+		const master = await tx
+			.selectFrom('masters')
+			.select(['user_id', 'name'])
+			.where('id', '=', pair.masterId)
+			.executeTakeFirstOrThrow();
+		await queueNotice(tx, row.sent_at, {
+			userId: side === 'client' ? master.user_id : pair.clientId,
+			kind: 'message',
+			params:
+				side === 'client'
+					? { url: `/chats/master/${pair.clientId}`, name: user.name! }
+					: { url: `/chats/client/${pair.masterId}`, name: master.name },
+		});
 		return toMessage(row);
 	});
 }

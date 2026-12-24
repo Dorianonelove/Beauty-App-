@@ -15,6 +15,7 @@ import { NameForm } from '@/features/NameForm';
 import { I18nProvider, useI18n } from '@/i18n';
 import { CityProvider, useCity } from '@/lib/city';
 import { FiltersProvider } from '@/lib/filters';
+import { usePush } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 import { ThemeProvider, useTheme } from '@/ui/theme';
 import { ToastProvider } from '@/ui/Toast';
@@ -84,6 +85,7 @@ function Navigation() {
 
 function Screens() {
 	const { colors } = useTheme();
+	usePush();
 	return (
 		<Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
 			<Stack.Screen name="login" options={{ presentation: 'modal' }} />
