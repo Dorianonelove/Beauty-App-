@@ -13,5 +13,10 @@ export const LANGUAGES = {
 
 export type Language = keyof typeof LANGUAGES;
 
+/** Served at `/`; every other language has its own page at `/<code>/`. */
+export const DEFAULT_LANGUAGE: Language = 'uk';
+
+export const languagePath = (language: Language) => (language === DEFAULT_LANGUAGE ? '/' : `/${language}/`);
+
 export const isLanguage = (value: string | null | undefined): value is Language =>
 	!!value && value in LANGUAGES;

@@ -128,7 +128,7 @@ export function Story() {
 				>
 					<Phone className="h-[min(100%,720px)]">
 						{STEPS.map((step) => (
-							<Screenshot key={step.screen} name={step.screen} />
+							<Screenshot key={step.screen} name={step.screen} lazy />
 						))}
 					</Phone>
 				</div>

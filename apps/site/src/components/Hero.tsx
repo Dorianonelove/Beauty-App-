@@ -6,11 +6,24 @@ import { gsap, motionAllowed, useGSAP } from '../lib/motion';
 import { Phone, Screenshot } from './Phone';
 import { StoreButtons } from './StoreButtons';
 
-// Left, middle and right phone of the fan.
+// Left, middle and right phone of the fan. Each rises on its own, so that the CSS entrance never
+// competes with the transforms that scrolling applies to the phone inside.
 const FAN = [
-	{ screen: 'profile', className: 'h-[82%] -translate-x-[96%] -translate-y-[47%] -rotate-9' },
-	{ screen: 'home', className: 'z-10 h-full -translate-x-1/2 -translate-y-1/2' },
-	{ screen: 'book', className: 'h-[82%] -translate-x-[4%] -translate-y-[45%] rotate-9' },
+	{
+		screen: 'profile',
+		entrance: '[animation-delay:200ms] [--turn:12deg]',
+		className: 'h-[82%] -translate-x-[96%] -translate-y-[47%] -rotate-9',
+	},
+	{
+		screen: 'home',
+		entrance: 'z-10 [animation-delay:100ms]',
+		className: 'h-full -translate-x-1/2 -translate-y-1/2',
+	},
+	{
+		screen: 'book',
+		entrance: '[animation-delay:300ms] [--turn:-12deg]',
+		className: 'h-[82%] -translate-x-[4%] -translate-y-[45%] rotate-9',
+	},
 ];
 
 export function Hero() {
@@ -22,20 +35,6 @@ export function Hero() {
 			if (!motionAllowed()) return;
 			const q = gsap.utils.selector(root);
 			const [left, middle, right] = q('[data-phone]');
-			const line = q('[data-underline]')[0] as unknown as SVGPathElement;
-			const length = line.getTotalLength();
-
-			// Everything is hidden by CSS until its starting position is set.
-			gsap.set(q('[data-intro]'), { visibility: 'visible', animation: 'none' });
-			gsap.set(line, { strokeDasharray: length, strokeDashoffset: length });
-			gsap.timeline({ defaults: { ease: 'expo.out' } })
-				.from(q('[data-row]'), { yPercent: 115, duration: 1.3, stagger: 0.12 })
-				.to(line, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 0.8)
-				.from(q('[data-rise]'), { y: 24, opacity: 0, duration: 1, stagger: 0.12 }, 0.4)
-				.from(middle!, { y: '45vh', rotationX: 35, duration: 1.6 }, 0.1)
-				.from(left!, { x: 140, y: '55vh', rotation: 12, duration: 1.7 }, 0.3)
-				.from(right!, { x: -140, y: '55vh', rotation: -12, duration: 1.7 }, 0.4);
-
 			// The fan opens as the page scrolls. Values are relative to the CSS positions.
 			const scroll = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.6 };
 			gsap.timeline({ scrollTrigger: scroll, defaults: { ease: 'none' } })
@@ -57,7 +56,6 @@ export function Hero() {
 		{ scope: root },
 	);
 
-	const hidden = 'anim:invisible anim:animate-appear';
 	const row = '-mb-[0.14em] block overflow-hidden pb-[0.14em]';
 
 	return (
@@ -66,14 +64,12 @@ export function Hero() {
 			ref={root}
 		>
 			<div>
-				<h1 className={`text-[clamp(42px,6.2vw,84px)] font-extrabold ${hidden}`} data-intro>
+				<h1 className="text-[clamp(42px,6.2vw,84px)] font-extrabold">
 					<span className={row}>
-						<span className="block" data-row>
-							{t.h1a}
-						</span>
+						<span className="block anim:animate-headline">{t.h1a}</span>
 					</span>
 					<span className={row}>
-						<span className="block" data-row>
+						<span className="block anim:animate-headline anim:[animation-delay:120ms]">
 							<span className="relative inline-block text-berry">
 								{t.h1b}
 								<svg
@@ -82,29 +78,33 @@ export function Hero() {
 									preserveAspectRatio="none"
 									aria-hidden="true"
 								>
-									<path data-underline d="M4 14C70 5 190 2 296 9" />
+									<path
+										className="[stroke-dasharray:1] anim:animate-draw"
+										pathLength={1}
+										d="M4 14C70 5 190 2 296 9"
+									/>
 								</svg>
 							</span>
 						</span>
 					</span>
 				</h1>
-				<p className={`mt-7 max-w-[460px] text-[19px] text-soft ${hidden}`} data-intro data-rise>
-					{t.lead}
-				</p>
-				<div className={`mt-6 md:mt-8 ${hidden}`} data-intro data-rise>
+				{/* The text only slides, so it is readable from the first paint. */}
+				<p className="mt-7 max-w-[460px] text-[19px] text-soft anim:animate-lift">{t.lead}</p>
+				<div className="mt-6 md:mt-8 anim:animate-lift anim:[animation-delay:120ms]">
 					<StoreButtons />
 				</div>
 			</div>
 			<div
-				className={`relative h-[min(520px,118vw)] perspective-[1400px] md:h-[min(660px,76svh)] ${hidden}`}
+				className="relative h-[min(520px,118vw)] perspective-[1400px] md:h-[min(660px,76svh)]"
 				aria-hidden="true"
-				data-intro
 				data-fan
 			>
-				{FAN.map(({ screen, className }) => (
-					<Phone key={screen} className={`absolute top-1/2 left-1/2 ${className}`}>
-						<Screenshot name={screen} />
-					</Phone>
+				{FAN.map(({ screen, entrance, className }) => (
+					<div key={screen} className={`absolute inset-0 anim:animate-phone ${entrance}`}>
+						<Phone className={`absolute top-1/2 left-1/2 ${className}`}>
+							<Screenshot name={screen} priority={screen === 'home'} />
+						</Phone>
+					</div>
 				))}
 			</div>
 		</section>

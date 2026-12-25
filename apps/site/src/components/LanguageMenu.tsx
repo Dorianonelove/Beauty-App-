@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { LANGUAGES, type Language } from '../i18n/languages';
-import { setLanguage, useLanguage } from '../i18n/useLanguage';
-import { ScrollTrigger } from '../lib/motion';
+import { LANGUAGES, languagePath, type Language } from '../i18n/languages';
+import { rememberLanguage, useLanguage } from '../i18n/useLanguage';
 import { Flag } from './Flag';
 
 const IDS = Object.keys(LANGUAGES) as Language[];
@@ -15,13 +14,7 @@ export function LanguageMenu() {
 	const [open, setOpen] = useState(false);
 	const root = useRef<HTMLDivElement>(null);
 	const button = useRef<HTMLButtonElement>(null);
-	const items = () => [...(root.current?.querySelectorAll<HTMLButtonElement>('[role^=menuitem]') ?? [])];
-
-	useEffect(() => {
-		document.documentElement.lang = language;
-		// New texts change the height of the page, so scroll positions are measured again.
-		ScrollTrigger.refresh();
-	}, [language]);
+	const items = () => [...(root.current?.querySelectorAll<HTMLElement>('[role^=menuitem]') ?? [])];
 
 	useEffect(() => {
 		if (!open) return;
@@ -47,7 +40,7 @@ export function LanguageMenu() {
 		if (!step || !open) return;
 		e.preventDefault();
 		const list = items();
-		const at = list.indexOf(document.activeElement as HTMLButtonElement);
+		const at = list.indexOf(document.activeElement as HTMLElement);
 		list[(at + step + list.length) % list.length]?.focus();
 	};
 
@@ -85,14 +78,14 @@ export function LanguageMenu() {
 			>
 				{IDS.map((id) => (
 					<li key={id} role="none">
-						<button
-							type="button"
+						<a
+							href={languagePath(id)}
 							role="menuitemradio"
 							className="group flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-[15px] font-medium hover:bg-blush focus-visible:bg-blush"
 							aria-checked={id === language}
 							lang={id}
 							onClick={() => {
-								setLanguage(id);
+								rememberLanguage(id);
 								close();
 							}}
 						>
@@ -107,7 +100,7 @@ export function LanguageMenu() {
 							>
 								<path d="m5 12 5 5 9-10" />
 							</svg>
-						</button>
+						</a>
 					</li>
 				))}
 			</ul>

@@ -18,15 +18,20 @@ export function Phone({ className = '', children }: { className?: string; childr
 	);
 }
 
-export function Screenshot({ name, alt = '', lazy }: { name: string; alt?: string; lazy?: boolean }) {
+type ScreenshotProps = { name: string; alt?: string; lazy?: boolean; priority?: boolean };
+
+export function Screenshot({ name, alt = '', lazy, priority }: ScreenshotProps) {
 	return (
 		<img
 			className="absolute bottom-0 left-0 h-auto w-full"
-			src={`/img/${name}.webp`}
+			src={`/img/${name}-720.avif`}
+			srcSet={[360, 540, 720].map((width) => `/img/${name}-${width}.avif ${width}w`).join(', ')}
+			sizes="(max-width: 859px) 63vw, 300px"
 			alt={alt}
 			width={720}
 			height={1558}
 			loading={lazy ? 'lazy' : 'eager'}
+			fetchPriority={priority ? 'high' : undefined}
 		/>
 	);
 }
