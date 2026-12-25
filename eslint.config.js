@@ -11,6 +11,7 @@ module.exports = tseslint.config(
 			'**/scripts/**',
 			'**/.expo/**',
 			'**/*.config.js',
+			'**/*.config.mjs',
 			'**/expo-env.d.ts',
 		],
 	},

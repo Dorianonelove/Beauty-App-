@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react';
 import { useLanguage } from '../i18n/useLanguage';
 import { motionAllowed, ScrollTrigger, useGSAP } from '../lib/motion';
-import styles from './Statement.module.css';
 
 export function Statement() {
 	const { t } = useLanguage();
@@ -28,10 +27,13 @@ export function Statement() {
 	);
 
 	return (
-		<section className={`wrap ${styles.statement}`} ref={root}>
-			<p>
+		<section className="wrap py-[clamp(56px,9vh,104px)]" ref={root}>
+			<p className="max-w-[1000px] text-[clamp(30px,4.6vw,58px)] leading-[1.18] font-semibold tracking-[-0.03em]">
 				{words.map((word, i) => (
-					<span key={`${i}-${word}`} className={i < read * words.length ? styles.lit : styles.word}>
+					<span
+						key={`${i}-${word}`}
+						className={`transition-opacity ${i < read * words.length ? '' : 'anim:opacity-15'}`}
+					>
 						{word}{' '}
 					</span>
 				))}

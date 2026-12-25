@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/useLanguage';
 import { motionAllowed } from '../lib/motion';
-import styles from './Header.module.css';
 import { LanguageMenu } from './LanguageMenu';
 import { Logo } from './Logo';
 
@@ -30,16 +29,35 @@ export function Header() {
 
 	return (
 		<>
-			<a className={styles.skip} href="#main">
+			<a
+				className="sr-only rounded-lg bg-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5"
+				href="#main"
+			>
 				{t.skip}
 			</a>
-			<header className={`${styles.header} ${solid ? styles.solid : ''} ${away ? styles.away : ''}`}>
-				<div className={`wrap ${styles.bar}`}>
+			<header
+				className={`fixed inset-x-0 top-0 z-30 transition-[translate,background-color,box-shadow] duration-300 ${
+					solid ? 'bg-paper/85 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md' : ''
+				} ${away ? '-translate-y-full focus-within:translate-y-0' : ''}`}
+			>
+				<div className="wrap flex h-[72px] items-center justify-between gap-8">
 					<Logo />
-					<nav className={styles.nav}>
-						<a href="#how">{t.navHow}</a>
-						<a href="#masters">{t.navMasters}</a>
-						<a href="#faq">{t.navFaq}</a>
+					<nav className="ml-auto hidden gap-7 text-[15px] font-medium md:flex">
+						{(
+							[
+								['how', t.navHow],
+								['masters', t.navMasters],
+								['faq', t.navFaq],
+							] as const
+						).map(([id, label]) => (
+							<a
+								key={id}
+								href={`#${id}`}
+								className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_2px] bg-bottom-left bg-no-repeat py-2 transition-[background-size] duration-300 hover:bg-[length:100%_2px]"
+							>
+								{label}
+							</a>
+						))}
 					</nav>
 					<LanguageMenu />
 				</div>

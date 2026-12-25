@@ -8,8 +8,11 @@
 		"typecheck": "next typegen && tsc --noEmit"
 	},
 	"devDependencies": {
+		"@tailwindcss/postcss": "4.3.5",
 		"@types/react": "~19.3.0",
-		"@types/react-dom": "~19.3.0"
+		"@types/react-dom": "~19.3.0",
+		"prettier-plugin-tailwindcss": "0.8.1",
+		"tailwindcss": "4.3.5"
 	},
 	"dependencies": {
 		"@fontsource-variable/onest": "5.3.2",

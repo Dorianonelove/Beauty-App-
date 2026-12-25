@@ -2,7 +2,6 @@
 
 import { useLanguage } from '../i18n/useLanguage';
 import { LINKS } from '../lib/links';
-import styles from './Footer.module.css';
 import { Logo } from './Logo';
 
 const DOCUMENTS = [
@@ -14,9 +13,9 @@ const DOCUMENTS = [
 export function Footer() {
 	const { t } = useLanguage();
 	return (
-		<footer className={styles.footer}>
-			<div className={`wrap ${styles.inner}`}>
-				<Logo className={styles.logo} />
+		<footer className="border-t border-line pt-10 pb-14 text-sm text-soft">
+			<div className="wrap flex flex-wrap items-center gap-x-7 gap-y-4">
+				<Logo className="mr-auto text-ink" />
 				{DOCUMENTS.map(([link, label]) =>
 					LINKS[link] ? (
 						<a key={link} href={LINKS[link]}>
@@ -25,7 +24,7 @@ export function Footer() {
 					) : null,
 				)}
 				<span>© 2026 Belora</span>
-				<small>{t.note}</small>
+				<small className="w-full text-[13px]">{t.note}</small>
 			</div>
 		</footer>
 	);

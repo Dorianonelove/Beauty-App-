@@ -4,7 +4,6 @@ import { useRef } from 'react';
 import { useLanguage } from '../i18n/useLanguage';
 import { LINKS } from '../lib/links';
 import { gsap, motionAllowed, useGSAP } from '../lib/motion';
-import styles from './StoreButtons.module.css';
 
 const STORES = [
 	{
@@ -52,17 +51,25 @@ export function StoreButtons({ className = '' }: { className?: string }) {
 	);
 
 	return (
-		<div className={`${styles.stores} ${className}`} ref={root}>
+		<div className={`flex flex-wrap gap-3 ${className}`} ref={root}>
 			{STORES.map((store) => {
 				const url = LINKS[store.id];
 				return (
-					<a key={store.id} className={styles.store} href={url || undefined}>
-						<svg viewBox="0 0 24 24" aria-hidden="true">
+					<a
+						key={store.id}
+						className="flex min-w-40 flex-1 items-center gap-3 rounded-2xl bg-ink px-3.5 py-3 leading-tight text-white md:min-w-[190px] md:flex-none md:pr-5.5 md:pl-4.5 [&[href]]:hover:bg-berry"
+						href={url || undefined}
+					>
+						<svg
+							className="size-6.5 flex-none fill-current"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
 							<path d={store.icon} />
 						</svg>
 						<span>
-							<small>{url ? t.on : t.soon}</small>
-							<b>{store.name}</b>
+							<small className="block text-xs opacity-70">{url ? t.on : t.soon}</small>
+							<b className="text-[17px] font-semibold">{store.name}</b>
 						</span>
 					</a>
 				);
