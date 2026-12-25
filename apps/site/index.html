@@ -2,31 +2,55 @@
 <html lang="uk">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<title>Belora: запис до майстрів краси</title>
 		<meta
-			name="claude:search"
-			content="Landing page for Belora, a mobile app for booking beauty masters. Shows how booking works with animated phone mockups, features for clients and masters, and download buttons. Ukrainian, Russian and English."
+			name="description"
+			content="Belora: майстри краси поруч, вільний час і ціни. Запис без дзвінків."
 		/>
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<meta name="theme-color" content="#f7f2ee" />
 		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@500;800&display=swap"
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234a1a35'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='20' font-weight='800' text-anchor='middle' fill='%23fff'%3EB%3C/text%3E%3C/svg%3E"
 		/>
 		<style>
-			/* Plum night, blush light. Layout: hero with phone, category tape, pinned-phone story, bento, masters, FAQ, download. */
+			@font-face {
+				font-family: Onest;
+				src: url(fonts/onest-cyrillic-ext-wght-normal.woff2) format('woff2');
+				font-weight: 100 900;
+				font-display: swap;
+				unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F;
+			}
+			@font-face {
+				font-family: Onest;
+				src: url(fonts/onest-cyrillic-wght-normal.woff2) format('woff2');
+				font-weight: 100 900;
+				font-display: swap;
+				unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+			}
+			@font-face {
+				font-family: Onest;
+				src: url(fonts/onest-latin-ext-wght-normal.woff2) format('woff2');
+				font-weight: 100 900;
+				font-display: swap;
+				unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0, U+2C60-2C7F, U+A720-A7FF;
+			}
+			@font-face {
+				font-family: Onest;
+				src: url(fonts/onest-latin-wght-normal.woff2) format('woff2');
+				font-weight: 100 900;
+				font-display: swap;
+				unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2191;
+			}
 			:root {
-				color-scheme: dark;
-				--night: #170d13;
-				--plum: #7a2e5a;
-				--card: #251620;
-				--pink: #f2b8c6;
-				--rose: #e8587d;
-				--ink: #fbf1f3;
-				--muted: #c9b3bd;
-				--line: #44303b;
-				--display: 'Unbounded', system-ui, sans-serif;
-				--body: 'Manrope', system-ui, sans-serif;
+				--paper: #f7f2ee;
+				--ink: #27101d;
+				--soft: #6d5560;
+				--line: #e4d8d2;
+				--plum: #4a1a35;
+				--berry: #b92f66;
+				--blush: #f3dde4;
+				--pad: clamp(20px, 5vw, 56px);
 			}
 			* {
 				box-sizing: border-box;
@@ -38,36 +62,650 @@
 				overflow-x: clip;
 			}
 			body {
-				background: var(--night);
+				background: var(--paper);
 				color: var(--ink);
-				font: 16px/1.6 var(--body);
+				font:
+					400 17px/1.55 Onest,
+					system-ui,
+					sans-serif;
 				overflow-x: clip;
+			}
+			img {
+				display: block;
+				max-width: 100%;
 			}
 			a {
 				color: inherit;
 			}
+			:focus-visible {
+				outline: 3px solid var(--berry);
+				outline-offset: 3px;
+			}
+			.wrap {
+				width: min(1180px, 100%);
+				margin-inline: auto;
+				padding-inline: var(--pad);
+			}
+			.skip {
+				position: absolute;
+				left: -999px;
+			}
+			.skip:focus {
+				left: 12px;
+				top: 12px;
+				z-index: 99;
+				background: #fff;
+				padding: 10px 16px;
+				border-radius: 8px;
+			}
 			h1,
 			h2,
 			h3 {
-				font-family: var(--display);
-				line-height: 1.15;
+				line-height: 1.04;
+				letter-spacing: -0.035em;
 				text-wrap: balance;
 			}
 			h2 {
-				font-size: clamp(26px, 4vw, 44px);
+				font-size: clamp(34px, 5vw, 62px);
+				font-weight: 700;
+			}
+
+			header {
+				position: fixed;
+				inset: 0 0 auto;
+				z-index: 30;
+				transition:
+					translate 0.35s,
+					background 0.35s,
+					box-shadow 0.35s;
+			}
+			header.solid {
+				background: rgb(247 242 238 / 0.86);
+				backdrop-filter: blur(14px);
+				box-shadow: 0 1px 0 var(--line);
+			}
+			header.away {
+				translate: 0 -100%;
+			}
+			header .wrap {
+				display: flex;
+				align-items: center;
+				gap: 32px;
+				height: 72px;
+			}
+			.logo {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				font-weight: 800;
+				font-size: 21px;
+				letter-spacing: -0.03em;
+				text-decoration: none;
+			}
+			.logo i {
+				display: grid;
+				place-items: center;
+				width: 34px;
+				height: 34px;
+				border-radius: 10px;
+				background: var(--plum);
+				color: #fff;
+				font-style: normal;
+			}
+			nav {
+				display: flex;
+				gap: 28px;
+				margin-left: auto;
+				font-size: 15px;
+				font-weight: 500;
+			}
+			nav a {
+				text-decoration: none;
+				padding: 8px 0;
+				background: linear-gradient(currentcolor 0 0) left bottom / 0 2px no-repeat;
+				transition: background-size 0.3s;
+			}
+			nav a:hover {
+				background-size: 100% 2px;
+			}
+			.lang {
+				position: relative;
+			}
+			.lang > button {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				height: 44px;
+				padding: 0 14px;
+				border: 1px solid var(--line);
+				border-radius: 99px;
+				background: #fff;
+				color: var(--ink);
+				font:
+					600 14px Onest,
+					system-ui,
+					sans-serif;
+				cursor: pointer;
+			}
+			.lang svg {
+				width: 18px;
+				height: 18px;
+				fill: none;
+				stroke: currentcolor;
+				stroke-width: 1.7;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			.lang .chevron {
+				width: 14px;
+				transition: rotate 0.25s;
+			}
+			.lang [aria-expanded='true'] .chevron {
+				rotate: 180deg;
+			}
+			.lang ul {
+				position: absolute;
+				right: 0;
+				top: calc(100% + 8px);
+				min-width: 200px;
+				padding: 6px;
+				list-style: none;
+				background: #fff;
+				border: 1px solid var(--line);
+				border-radius: 18px;
+				box-shadow: 0 20px 50px rgb(39 16 29 / 0.16);
+				transform-origin: top right;
+				transition:
+					opacity 0.2s,
+					scale 0.2s,
+					visibility 0.2s;
+			}
+			.lang ul[data-closed] {
+				opacity: 0;
+				scale: 0.94;
+				visibility: hidden;
+			}
+			.lang li button {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				width: 100%;
+				min-height: 44px;
+				padding: 0 12px;
+				border: 0;
+				border-radius: 12px;
+				background: none;
+				color: var(--ink);
+				font:
+					500 15px Onest,
+					system-ui,
+					sans-serif;
+				cursor: pointer;
+			}
+			.lang li button:hover,
+			.lang li button:focus-visible {
+				background: var(--blush);
+			}
+			.lang li svg {
+				opacity: 0;
+			}
+			.lang li [aria-checked='true'] svg {
+				opacity: 1;
+			}
+
+			.hero {
+				min-height: 100svh;
+				display: grid;
+				grid-template-columns: 1.05fr 1fr;
+				align-items: center;
+				gap: 24px;
+				padding-top: 96px;
+				padding-bottom: 56px;
+			}
+			h1 {
+				font-size: clamp(42px, 6.2vw, 84px);
 				font-weight: 800;
 			}
-			.wrap {
-				max-width: 1140px;
-				margin: 0 auto;
-				padding: 0 20px;
+			h1 .row {
+				display: block;
+				overflow: hidden;
+				padding-bottom: 0.14em;
+				margin-bottom: -0.14em;
 			}
-			.muted {
-				color: var(--muted);
+			h1 .row > span {
+				display: block;
 			}
-			:focus-visible {
-				outline: 3px solid var(--pink);
-				outline-offset: 3px;
+			.mark {
+				position: relative;
+				display: inline-block;
+				color: var(--berry);
+			}
+			.mark svg {
+				position: absolute;
+				left: 0;
+				bottom: -0.1em;
+				width: 100%;
+				height: 0.22em;
+				overflow: visible;
+				fill: none;
+				stroke: currentcolor;
+				stroke-width: 5;
+				stroke-linecap: round;
+			}
+			.lead {
+				max-width: 460px;
+				margin-top: 28px;
+				font-size: 19px;
+				color: var(--soft);
+			}
+			.stores {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 12px;
+				margin-top: 32px;
+			}
+			.store {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				min-width: 190px;
+				padding: 12px 22px 12px 18px;
+				border-radius: 16px;
+				background: var(--ink);
+				color: #fff;
+				text-decoration: none;
+				line-height: 1.2;
+			}
+			.store[href]:hover {
+				background: var(--berry);
+			}
+			.store svg {
+				width: 26px;
+				height: 26px;
+				flex: none;
+				fill: currentcolor;
+			}
+			.store small {
+				display: block;
+				font-size: 12px;
+				opacity: 0.72;
+			}
+			.store b {
+				font-size: 17px;
+				font-weight: 600;
+			}
+			.fan {
+				position: relative;
+				height: min(660px, 76svh);
+				perspective: 1400px;
+			}
+			.fan .device {
+				position: absolute;
+				left: 50%;
+				top: 50%;
+				height: 100%;
+				translate: -50% -50%;
+			}
+			.fan .device:nth-child(1) {
+				height: 82%;
+				translate: -96% -47%;
+				rotate: -9deg;
+			}
+			.fan .device:nth-child(3) {
+				height: 82%;
+				translate: -4% -45%;
+				rotate: 9deg;
+			}
+			.fan .device:nth-child(2) {
+				z-index: 2;
+			}
+
+			.device {
+				aspect-ratio: 390 / 884;
+				padding: 1.1%;
+				border-radius: 12% / 5.3%;
+				background: #120910;
+				box-shadow:
+					0 0 0 1.5px #5b4a53,
+					0 40px 70px -20px rgb(39 16 29 / 0.45);
+			}
+			.screen {
+				position: relative;
+				height: 100%;
+				overflow: hidden;
+				border-radius: 10.5% / 4.6%;
+				background: #1d1319;
+				container-type: inline-size;
+			}
+			.screen > img {
+				position: absolute;
+				left: 0;
+				bottom: 0;
+				width: 100%;
+			}
+			.screen::before {
+				content: '9:41';
+				position: absolute;
+				top: 3cqw;
+				left: 9cqw;
+				color: #fff;
+				font:
+					600 4cqw/1 Onest,
+					system-ui,
+					sans-serif;
+				z-index: 3;
+			}
+			.screen::after {
+				content: '';
+				position: absolute;
+				top: 2.4cqw;
+				left: 50%;
+				width: 27cqw;
+				height: 7cqw;
+				translate: -50% 0;
+				border-radius: 99px;
+				background: #000;
+				z-index: 3;
+			}
+
+			.statement {
+				padding-block: clamp(90px, 16vh, 180px);
+			}
+			.statement p {
+				max-width: 1000px;
+				font-size: clamp(30px, 4.6vw, 58px);
+				line-height: 1.18;
+				font-weight: 600;
+				letter-spacing: -0.03em;
+			}
+			.anim .statement span {
+				opacity: 0.14;
+				transition: opacity 0.25s;
+			}
+			.anim .statement span.lit {
+				opacity: 1;
+			}
+
+			.story {
+				background: var(--plum);
+				color: #fff;
+				scroll-margin-top: 0;
+			}
+			.story .wrap {
+				padding-block: 100px;
+			}
+			.steps {
+				list-style: none;
+				display: grid;
+				gap: 80px;
+				margin-top: 56px;
+			}
+			.steps li {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				align-items: center;
+				gap: 40px;
+			}
+			.steps h3 {
+				font-size: clamp(30px, 4vw, 48px);
+				font-weight: 700;
+			}
+			.steps p {
+				max-width: 420px;
+				margin-top: 16px;
+				color: #e3c9d5;
+				font-size: 18px;
+			}
+			.steps .device {
+				width: min(300px, 100%);
+				justify-self: center;
+			}
+			.stage,
+			.dots {
+				display: none;
+			}
+
+			.anim .story .wrap {
+				height: 100svh;
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				grid-template-rows: auto 1fr;
+				column-gap: 40px;
+				padding-block: 40px;
+			}
+			.anim .story h2 {
+				align-self: start;
+				font-size: clamp(26px, 3vw, 40px);
+				grid-column: 1;
+			}
+			.anim .steps {
+				grid-area: 2 / 1;
+				display: grid;
+				align-content: center;
+				margin: 0;
+				gap: 0;
+			}
+			.anim .steps li {
+				grid-area: 1 / 1;
+				display: block;
+				opacity: 0;
+				translate: 0 32px;
+				transition:
+					opacity 0.4s,
+					translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+			}
+			.anim .steps li.on {
+				opacity: 1;
+				translate: 0 0;
+			}
+			.anim .steps .device {
+				display: none;
+			}
+			.anim .stage {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				grid-area: 1 / 2 / 3 / 3;
+				perspective: 1600px;
+				min-height: 0;
+			}
+			.anim .stage .device {
+				height: min(100%, 720px);
+			}
+			.stage img {
+				will-change: clip-path;
+			}
+			.anim .dots {
+				display: flex;
+				gap: 8px;
+				grid-area: 2 / 1;
+				align-self: end;
+				list-style: none;
+			}
+			.dots li {
+				width: 44px;
+				height: 4px;
+				border-radius: 4px;
+				background: rgb(255 255 255 / 0.2);
+				overflow: hidden;
+			}
+			.dots i {
+				display: block;
+				height: 100%;
+				background: #fff;
+				scale: var(--fill, 0) 1;
+				transform-origin: left;
+			}
+
+			.masters {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				align-items: center;
+				gap: 48px;
+				padding-block: clamp(90px, 14vh, 160px);
+			}
+			.masters .device {
+				width: min(320px, 82%);
+				justify-self: center;
+				rotate: -4deg;
+			}
+			.masters > div:last-child > p {
+				margin-top: 20px;
+				color: var(--soft);
+				font-size: 19px;
+			}
+			.checks {
+				list-style: none;
+				margin-top: 32px;
+			}
+			.checks li {
+				display: flex;
+				gap: 14px;
+				padding: 15px 0;
+				border-top: 1px solid var(--line);
+				font-weight: 500;
+			}
+			.checks svg {
+				width: 22px;
+				height: 22px;
+				flex: none;
+				margin-top: 2px;
+				fill: none;
+				stroke: var(--berry);
+				stroke-width: 2.5;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			.faq {
+				display: grid;
+				grid-template-columns: 1fr 1.4fr;
+				gap: 48px;
+				padding-block: 40px 120px;
+			}
+			details {
+				border-bottom: 1px solid var(--line);
+			}
+			summary {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 16px;
+				min-height: 76px;
+				font-size: 20px;
+				font-weight: 600;
+				cursor: pointer;
+				list-style: none;
+			}
+			summary::-webkit-details-marker {
+				display: none;
+			}
+			summary::after {
+				content: '+';
+				font-size: 30px;
+				font-weight: 300;
+				transition: rotate 0.3s;
+			}
+			details[open] summary::after {
+				rotate: 45deg;
+			}
+			details p {
+				padding-bottom: 24px;
+				color: var(--soft);
+				max-width: 560px;
+			}
+			:root {
+				interpolate-size: allow-keywords;
+			}
+			details::details-content {
+				height: 0;
+				overflow: clip;
+				transition:
+					height 0.35s,
+					content-visibility 0.35s allow-discrete;
+			}
+			details[open]::details-content {
+				height: auto;
+			}
+
+			footer {
+				border-top: 1px solid var(--line);
+				padding-block: 40px 56px;
+				font-size: 14px;
+				color: var(--soft);
+			}
+			footer .wrap {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 16px 28px;
+			}
+			footer .logo {
+				color: var(--ink);
+				margin-right: auto;
+			}
+			footer a:not([href]) {
+				display: none;
+			}
+			footer small {
+				width: 100%;
+				font-size: 13px;
+			}
+
+			@media (max-width: 860px) {
+				nav {
+					display: none;
+				}
+				header .lang {
+					margin-left: auto;
+				}
+				.hero {
+					grid-template-columns: 1fr;
+					gap: 40px;
+				}
+				.stores {
+					margin-top: 24px;
+				}
+				.store {
+					flex: 1;
+					min-width: 160px;
+					padding-inline: 14px;
+				}
+				.fan {
+					height: min(520px, 118vw);
+				}
+				.steps li,
+				.masters,
+				.faq {
+					grid-template-columns: 1fr;
+				}
+				.anim .story .wrap {
+					grid-template-columns: 1fr;
+					grid-template-rows: auto minmax(0, 1fr) auto auto;
+					row-gap: 16px;
+					padding-block: 20px;
+					text-align: center;
+				}
+				.anim .stage {
+					grid-area: 2 / 1;
+				}
+				.anim .steps {
+					grid-area: 3 / 1;
+				}
+				.anim .steps h3 {
+					font-size: 26px;
+				}
+				.anim .steps p {
+					margin: 8px auto 0;
+					font-size: 16px;
+				}
+				.anim .dots {
+					grid-area: 4 / 1;
+					justify-content: center;
+				}
+				.faq {
+					gap: 20px;
+				}
 			}
 			@media (prefers-reduced-motion: reduce) {
 				html {
@@ -76,818 +714,289 @@
 				*,
 				*::before,
 				*::after {
-					animation: none !important;
 					transition: none !important;
 				}
 			}
 		</style>
 	</head>
 	<body>
-		<style>
-			#progress {
-				position: fixed;
-				top: 0;
-				left: 0;
-				height: 3px;
-				width: 100%;
-				transform-origin: left;
-				transform: scaleX(0);
-				background: linear-gradient(90deg, var(--rose), var(--pink));
-				z-index: 10;
-			}
-			header {
-				position: sticky;
-				top: 0;
-				z-index: 9;
-				backdrop-filter: blur(14px);
-				background: #170d13b3;
-			}
-			header .wrap {
-				display: flex;
-				align-items: center;
-				gap: 12px;
-				height: 68px;
-			}
-			.logo {
-				display: flex;
-				align-items: center;
-				gap: 10px;
-				font: 800 18px var(--display);
-				text-decoration: none;
-				margin-right: auto;
-			}
-			.logo i {
-				width: 36px;
-				height: 36px;
-				border-radius: 11px;
-				background: var(--plum);
-				display: grid;
-				place-items: center;
-				font-style: normal;
-			}
-			.langs button {
-				background: none;
-				border: 0;
-				color: var(--muted);
-				font: 700 13px var(--body);
-				padding: 8px;
-				cursor: pointer;
-			}
-			.langs button[aria-pressed='true'] {
-				color: var(--pink);
-			}
-			.pill {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				min-height: 44px;
-				padding: 0 20px;
-				border-radius: 99px;
-				background: var(--pink);
-				color: #4e1b39;
-				font-weight: 800;
-				text-decoration: none;
-			}
-			@media (max-width: 560px) {
-				header .pill {
-					display: none;
-				}
-			}
-		</style>
-		<div id="progress"></div>
+		<a class="skip" href="#main" data-i="skip">До змісту</a>
 		<header>
 			<div class="wrap">
-				<a class="logo" href="#top"><i>B</i>Belora</a>
-				<div class="langs" role="group" aria-label="Language">
-					<button data-lang="uk" aria-pressed="true">UA</button
-					><button data-lang="ru" aria-pressed="false">RU</button
-					><button data-lang="en" aria-pressed="false">EN</button>
+				<a class="logo" href="#main"><i>B</i>Belora</a>
+				<nav>
+					<a href="#how" data-i="navHow">Як це працює</a>
+					<a href="#masters" data-i="navMasters">Майстрам</a>
+					<a href="#faq" data-i="navFaq">Питання</a>
+				</nav>
+				<div class="lang">
+					<button
+						type="button"
+						aria-haspopup="menu"
+						aria-expanded="false"
+						aria-controls="langs"
+						data-label="language"
+						aria-label="Мова"
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="12" r="9" />
+							<path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+						</svg>
+						<span id="code">UA</span>
+						<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="m6 9 6 6 6-6" />
+						</svg>
+					</button>
+					<ul id="langs" role="menu" data-closed></ul>
 				</div>
-				<a class="pill" href="#download" data-i="get">Завантажити</a>
 			</div>
 		</header>
 
-		<style>
-			#top {
-				position: relative;
-				isolation: isolate;
-			}
-			#aurora {
-				position: absolute;
-				inset: -68px 0 0;
-				width: 100%;
-				height: calc(100% + 68px);
-				z-index: -1;
-				filter: blur(60px);
-				opacity: 0.75;
-			}
-			.hero {
-				display: grid;
-				grid-template-columns: 1.15fr 0.85fr;
-				gap: 32px;
-				align-items: center;
-				padding-top: 56px;
-				padding-bottom: 72px;
-			}
-			.hero h1 {
-				font-size: clamp(34px, 6vw, 68px);
-				font-weight: 800;
-			}
-			.hero h1 em {
-				font-style: normal;
-				background: linear-gradient(100deg, var(--pink), var(--rose), var(--pink));
-				background-size: 200%;
-				-webkit-background-clip: text;
-				background-clip: text;
-				color: transparent;
-				animation: shine 6s linear infinite;
-			}
-			@keyframes shine {
-				to {
-					background-position: -200% 0;
-				}
-			}
-			.hero p {
-				max-width: 46ch;
-				font-size: 18px;
-				margin: 22px 0 30px;
-				color: var(--muted);
-			}
-			.stores {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 12px;
-			}
-			.store {
-				display: grid;
-				min-width: 180px;
-				padding: 12px 22px;
-				border-radius: 18px;
-				border: 1px solid var(--line);
-				background: #251620cc;
-				text-decoration: none;
-				line-height: 1.3;
-				transition:
-					transform 0.25s,
-					border-color 0.25s;
-			}
-			.store small {
-				color: var(--muted);
-				font-size: 12px;
-			}
-			.store b {
-				font-size: 18px;
-			}
-			a.store[href]:hover {
-				border-color: var(--pink);
-				transform: translateY(-3px);
-			}
-			.stage {
-				position: relative;
-				perspective: 1100px;
-				display: grid;
-				place-items: center;
-			}
-			.phone {
-				width: 290px;
-				height: 590px;
-				padding: 12px;
-				border-radius: 48px;
-				background: #0b0609;
-				border: 1px solid #5b4050;
-				box-shadow:
-					0 40px 90px -20px #000c,
-					0 0 80px -30px var(--rose);
-			}
-			.stage .phone {
-				transform: rotateX(var(--rx, 4deg)) rotateY(var(--ry, -12deg));
-				transition: transform 0.2s ease-out;
-			}
-			.screen {
-				position: relative;
-				height: 100%;
-				border-radius: 36px;
-				overflow: hidden;
-				background: #fff;
-				color: #2a1e24;
-				padding: 22px 16px;
-				font-size: 13px;
-			}
-			.screen h4 {
-				font: 800 17px var(--display);
-				margin-bottom: 12px;
-			}
-			.row {
-				display: flex;
-				gap: 10px;
-				align-items: center;
-				padding: 10px;
-				border-radius: 16px;
-				background: #fbf1f3;
-				margin-bottom: 8px;
-			}
-			.ava {
-				width: 42px;
-				height: 42px;
-				border-radius: 14px;
-				flex: none;
-				background: linear-gradient(135deg, var(--pink), var(--plum));
-			}
-			.row span {
-				display: block;
-				color: #6a5861;
-				font-size: 12px;
-			}
-			.times {
-				display: grid;
-				grid-template-columns: repeat(3, 1fr);
-				gap: 8px;
-				margin: 10px 0 14px;
-			}
-			.times div {
-				text-align: center;
-				padding: 10px 0;
-				border-radius: 12px;
-				background: #fbf1f3;
-				font-weight: 700;
-			}
-			.times .on {
-				background: var(--plum);
-				color: #fff;
-			}
-			.go {
-				text-align: center;
-				padding: 14px;
-				border-radius: 18px;
-				background: var(--plum);
-				color: #fff;
-				font-weight: 800;
-			}
-			.float {
-				position: absolute;
-				padding: 10px 16px;
-				border-radius: 16px;
-				background: #fff;
-				color: #2a1e24;
-				font-weight: 800;
-				font-size: 13px;
-				box-shadow: 0 16px 40px -10px #000a;
-				animation: bob 5s ease-in-out infinite;
-			}
-			@keyframes bob {
-				50% {
-					transform: translateY(-14px);
-				}
-			}
-			.example {
-				margin-top: 18px;
-				font-size: 12px;
-				color: var(--muted);
-			}
-			@media (max-width: 860px) {
-				.hero {
-					grid-template-columns: 1fr;
-					padding-top: 32px;
-				}
-				.float {
-					display: none;
-				}
-			}
-		</style>
-		<section id="top">
-			<canvas id="aurora" aria-hidden="true"></canvas>
-			<div class="wrap hero">
+		<main id="main">
+			<section class="hero wrap">
 				<div>
 					<h1>
-						<span data-i="h1a">Ваш майстер краси</span> <em data-i="h1b">за кілька дотиків</em>
+						<span class="row"><span data-i="h1a">Запис до майстра</span></span>
+						<span class="row">
+							<span>
+								<span class="mark">
+									<span data-i="h1b">без дзвінків</span>
+									<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+										<path d="M4 14C70 5 190 2 296 9" />
+									</svg>
+								</span>
+							</span>
+						</span>
 					</h1>
-					<p data-i="lead">
-						Знаходьте майстрів у своєму місті, обирайте вільний час і записуйтеся без дзвінків та
-						очікування відповіді.
+					<p class="lead" data-i="lead">
+						Майстри вашого міста з цінами, фото робіт і вільними годинами. Оберіть час і
+						приходьте.
 					</p>
 					<div class="stores">
-						<a class="store" data-link="appStore"
-							><small data-i="soon">Скоро в</small><b>App Store</b></a
-						>
-						<a class="store" data-link="googlePlay"
-							><small data-i="soon">Скоро в</small><b>Google Play</b></a
-						>
+						<a class="store" data-link="appStore">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path
+									d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8c-1.500 0-2.9.9-3.700 2.200-1.600 2.700-.4 6.800 1.100 9 .8 1.100 1.700 2.300 2.900 2.300 1.100-.1 1.600-.7 3-.7s1.800.7 3 .7c1.200 0 2-1.100 2.800-2.200.9-1.3 1.200-2.500 1.300-2.600-.1 0-2.500-1-2.500-3.500zM14.100 5.9c.6-.8 1.100-1.800.9-2.900-.9 0-2.100.6-2.7 1.400-.6.7-1.100 1.800-1 2.800 1.100.1 2.100-.5 2.800-1.3z"
+								/>
+							</svg>
+							<span><small data-i="soon">Скоро в</small><b>App Store</b></span>
+						</a>
+						<a class="store" data-link="googlePlay">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path
+									d="M6 3.8c0-.9 1-1.400 1.700-1l12 7.900c.7.5.7 1.500 0 2l-12 7.900c-.7.5-1.700 0-1.7-1z"
+								/>
+							</svg>
+							<span><small data-i="soon">Скоро в</small><b>Google Play</b></span>
+						</a>
 					</div>
 				</div>
-				<div>
-					<div class="stage" id="stage">
-						<div class="phone">
+				<div class="fan" aria-hidden="true">
+					<div class="device">
+						<div class="screen"><img src="img/profile.webp" alt="" /></div>
+					</div>
+					<div class="device">
+						<div class="screen"><img src="img/home.webp" alt="" /></div>
+					</div>
+					<div class="device">
+						<div class="screen"><img src="img/book.webp" alt="" /></div>
+					</div>
+				</div>
+			</section>
+
+			<section class="statement wrap">
+				<p data-i="statement" data-split></p>
+			</section>
+
+			<section class="story" id="how">
+				<div class="wrap">
+					<h2 data-i="how">Чотири дотики до візиту</h2>
+					<ol class="steps">
+						<li>
+							<div>
+								<h3 data-i="s1">Знайдіть свого майстра</h3>
+								<p data-i="s1t">
+									Оберіть місто й послугу. Фільтри за ціною, мовою майстра та відстанню.
+								</p>
+							</div>
+							<div class="device">
+								<div class="screen">
+									<img src="img/home.webp" data-alt="s1" alt="" loading="lazy" />
+								</div>
+							</div>
+						</li>
+						<li>
+							<div>
+								<h3 data-i="s2">Подивіться, перш ніж іти</h3>
+								<p data-i="s2t">
+									Ціни на кожну послугу, фото робіт, відгуки після візитів і адреса.
+								</p>
+							</div>
+							<div class="device">
+								<div class="screen">
+									<img src="img/profile.webp" data-alt="s2" alt="" loading="lazy" />
+								</div>
+							</div>
+						</li>
+						<li>
+							<div>
+								<h3 data-i="s3">Оберіть вільний час</h3>
+								<p data-i="s3t">
+									Показані тільки справді вільні години. Підсумкова ціна видна одразу.
+								</p>
+							</div>
+							<div class="device">
+								<div class="screen">
+									<img src="img/book.webp" data-alt="s3" alt="" loading="lazy" />
+								</div>
+							</div>
+						</li>
+						<li>
+							<div>
+								<h3 data-i="s4">Запитайте, якщо треба</h3>
+								<p data-i="s4t">
+									Чат із майстром прямо в застосунку, без пошуку номерів і месенджерів.
+								</p>
+							</div>
+							<div class="device">
+								<div class="screen">
+									<img src="img/chat.webp" data-alt="s4" alt="" loading="lazy" />
+								</div>
+							</div>
+						</li>
+					</ol>
+					<div class="stage" aria-hidden="true">
+						<div class="device">
 							<div class="screen">
-								<h4 data-i="pick">Оберіть час</h4>
-								<div class="row">
-									<div class="ava"></div>
-									<div><b>Олена К.</b><span data-i="svc">Манікюр з гель-лаком</span></div>
-								</div>
-								<div class="times">
-									<div>10:00</div>
-									<div>11:30</div>
-									<div class="on">13:00</div>
-									<div>14:30</div>
-									<div>16:00</div>
-									<div>17:30</div>
-								</div>
-								<div class="row">
-									<div>
-										<b data-i="price">Ціна відома заздалегідь</b
-										><span data-i="pay">Оплата напряму майстру</span>
-									</div>
-								</div>
-								<div class="go" data-i="book">Записатися на 13:00</div>
-							</div>
-						</div>
-						<div class="float" style="left: -6px; top: 14px" data-i="f1">
-							✓ Запис підтверджено
-						</div>
-						<div
-							class="float"
-							style="right: 0; bottom: 120px; animation-delay: -2.5s"
-							data-i="f2"
-						>
-							Звільнився час о 14:30
-						</div>
-					</div>
-					<p class="example" style="text-align: center" data-i="ex">
-						Екрани та імена наведені для прикладу.
-					</p>
-				</div>
-			</div>
-		</section>
-
-		<style>
-			.tape {
-				overflow: hidden;
-				border-block: 1px solid var(--line);
-				padding: 18px 0;
-				transform: rotate(-1.5deg) scale(1.02);
-				background: var(--plum);
-			}
-			.tape div {
-				display: flex;
-				width: max-content;
-				animation: run 28s linear infinite;
-			}
-			.tape span {
-				font: 800 clamp(18px, 3vw, 30px) var(--display);
-				padding-right: 40px;
-				white-space: nowrap;
-			}
-			.tape span::after {
-				content: '✦';
-				color: var(--pink);
-				padding-left: 40px;
-			}
-			@keyframes run {
-				to {
-					transform: translateX(-50%);
-				}
-			}
-		</style>
-		<div class="tape" aria-hidden="true"><div id="tape"></div></div>
-
-		<style>
-			.story {
-				display: grid;
-				grid-template-columns: 1fr 1fr;
-				gap: 40px;
-				padding-top: 110px;
-			}
-			.steps article {
-				min-height: 70vh;
-				display: flex;
-				flex-direction: column;
-				justify-content: center;
-				gap: 14px;
-				border-left: 3px solid var(--line);
-				padding-left: 28px;
-				transition: border-color 0.4s;
-			}
-			.steps article.on {
-				border-color: var(--rose);
-			}
-			.steps h3 {
-				font-size: clamp(22px, 3vw, 32px);
-			}
-			.pin {
-				position: sticky;
-				top: 100px;
-				height: 590px;
-				align-self: start;
-				display: grid;
-				place-items: center;
-			}
-			.pin .screen > div {
-				position: absolute;
-				inset: 22px 16px;
-				opacity: 0;
-				transform: translateY(30px);
-				transition: 0.5s;
-			}
-			.pin .screen > div.on {
-				opacity: 1;
-				transform: none;
-			}
-			.msg {
-				padding: 12px 14px;
-				border-radius: 18px;
-				margin-bottom: 8px;
-				max-width: 85%;
-				background: #fbf1f3;
-			}
-			.msg.me {
-				margin-left: auto;
-				background: var(--plum);
-				color: #fff;
-			}
-			.map {
-				height: 250px;
-				border-radius: 22px;
-				margin-bottom: 12px;
-				position: relative;
-				background:
-					repeating-linear-gradient(35deg, transparent 0 46px, #fff 46px 54px),
-					repeating-linear-gradient(-55deg, transparent 0 66px, #fff 66px 74px), #f1e6de;
-			}
-			.map i {
-				position: absolute;
-				width: 22px;
-				height: 22px;
-				border-radius: 50% 50% 50% 0;
-				background: var(--plum);
-				transform: rotate(-45deg);
-				border: 4px solid var(--pink);
-			}
-			@media (max-width: 860px) {
-				.story {
-					grid-template-columns: 1fr;
-					padding-top: 70px;
-				}
-				.steps article {
-					min-height: 0;
-					margin-bottom: 40px;
-				}
-				.pin {
-					display: none;
-				}
-			}
-		</style>
-		<section class="wrap">
-			<h2 style="padding-top: 90px" data-i="how">Від пошуку до візиту</h2>
-			<div class="story" style="padding-top: 20px">
-				<div class="steps">
-					<article class="on">
-						<h3 data-i="s1">Знайдіть майстра поруч</h3>
-						<p class="muted" data-i="s1t">
-							Оберіть місто, перегляньте карту, портфоліо, послуги з цінами та відгуки.
-						</p>
-					</article>
-					<article>
-						<h3 data-i="s2">Оберіть вільний час</h3>
-						<p class="muted" data-i="s2t">
-							Видно лише справді вільні години. Зайнято? Станьте в лист очікування.
-						</p>
-					</article>
-					<article>
-						<h3 data-i="s3">Залишайтеся на зв’язку</h3>
-						<p class="muted" data-i="s3t">
-							Листуйтеся з майстром у застосунку, переносьте або скасовуйте візит.
-						</p>
-					</article>
-				</div>
-				<div class="pin">
-					<div class="phone">
-						<div class="screen" id="pinned" aria-hidden="true">
-							<div class="on">
-								<h4 data-i="near">Майстри поруч</h4>
-								<div class="map">
-									<i style="left: 22%; top: 28%"></i><i style="left: 64%; top: 46%"></i
-									><i style="left: 40%; top: 72%"></i>
-								</div>
-								<div class="row">
-									<div class="ava"></div>
-									<div><b>Олена К.</b><span>★ 4.9</span></div>
-								</div>
-								<div class="row">
-									<div class="ava"></div>
-									<div><b>Марія Т.</b><span>★ 4.8</span></div>
-								</div>
-							</div>
-							<div>
-								<h4 data-i="pick">Оберіть час</h4>
-								<div class="times">
-									<div>09:00</div>
-									<div class="on">10:30</div>
-									<div>12:00</div>
-									<div>13:30</div>
-									<div>15:00</div>
-									<div>18:00</div>
-								</div>
-								<div class="go" data-i="confirm">Підтвердити запис</div>
-							</div>
-							<div>
-								<h4 data-i="chat">Чат</h4>
-								<div class="msg me" data-i="m1">Чи можна прийти на 15 хвилин пізніше?</div>
-								<div class="msg" data-i="m2">Так, чекаю на вас!</div>
-								<div class="msg me" data-i="m3">Дякую!</div>
+								<img src="img/home.webp" alt="" />
+								<img src="img/profile.webp" alt="" />
+								<img src="img/book.webp" alt="" />
+								<img src="img/chat.webp" alt="" />
 							</div>
 						</div>
 					</div>
+					<ul class="dots" aria-hidden="true">
+						<li><i></i></li>
+						<li><i></i></li>
+						<li><i></i></li>
+						<li><i></i></li>
+					</ul>
 				</div>
-			</div>
-		</section>
+			</section>
 
-		<style>
-			.bento {
-				display: grid;
-				grid-template-columns: repeat(6, 1fr);
-				gap: 14px;
-				margin-top: 36px;
-			}
-			.tile {
-				grid-column: span 2;
-				padding: 28px;
-				border-radius: 28px;
-				border: 1px solid var(--line);
-				min-height: 190px;
-				background:
-					radial-gradient(
-						420px circle at var(--x, 120%) var(--y, -20%),
-						#e8587d40,
-						transparent 45%
-					),
-					var(--card);
-			}
-			.tile.wide {
-				grid-column: span 3;
-			}
-			.tile b {
-				display: block;
-				font: 500 20px/1.3 var(--display);
-				margin-bottom: 10px;
-			}
-			.tile .big {
-				font: 800 clamp(48px, 7vw, 84px)/1 var(--display);
-				color: var(--pink);
-				display: block;
-				margin-bottom: 8px;
-			}
-			@media (max-width: 860px) {
-				.tile,
-				.tile.wide {
-					grid-column: 1 / -1;
-				}
-			}
-		</style>
-		<section class="wrap" style="padding-top: 90px">
-			<h2 data-i="why">Усе важливе під рукою</h2>
-			<div class="bento">
-				<div class="tile wide">
-					<b data-i="t1">Чесні відгуки</b>
-					<p class="muted" data-i="t1t">
-						Відгук залишають після візиту й окремо оцінюють якість, чистоту, пунктуальність і
-						відповідність ціни.
-					</p>
+			<section class="masters wrap" id="masters">
+				<div class="device">
+					<div class="screen">
+						<img src="img/cabinet.webp" data-alt="cabinetAlt" alt="" loading="lazy" />
+					</div>
 				</div>
-				<div class="tile wide">
-					<b data-i="t2">Нагадування</b>
-					<p class="muted" data-i="t2t">
-						Сповіщення за добу та за 2 години, а також про зміни в записі й вільний час із листа
-						очікування.
-					</p>
-				</div>
-				<div class="tile">
-					<span class="big">36</span>
-					<p class="muted" data-i="t3">мов інтерфейсу</p>
-				</div>
-				<div class="tile">
-					<b data-i="t4">Обране</b>
-					<p class="muted" data-i="t4t">Зберігайте майстрів і роботи, які сподобалися.</p>
-				</div>
-				<div class="tile">
-					<b data-i="t5">Ваші дані</b>
-					<p class="muted" data-i="t5t">Акаунт можна видалити будь-коли.</p>
-				</div>
-			</div>
-		</section>
-
-		<style>
-			.masters {
-				margin-top: 100px;
-				background: var(--pink);
-				color: #3a1229;
-				border-radius: 40px;
-				padding: 56px clamp(22px, 5vw, 60px);
-				display: grid;
-				grid-template-columns: 1fr 1fr;
-				gap: 36px;
-			}
-			.masters ul {
-				list-style: none;
-				display: grid;
-				gap: 10px;
-			}
-			.masters li {
-				padding: 14px 18px;
-				border-radius: 16px;
-				background: #fff9;
-				font-weight: 600;
-			}
-			.masters .pill {
-				background: #4e1b39;
-				color: #fff;
-				margin-top: 24px;
-			}
-			@media (max-width: 860px) {
-				.masters {
-					grid-template-columns: 1fr;
-				}
-			}
-		</style>
-		<section class="wrap">
-			<div class="masters">
 				<div>
-					<h2 data-i="pro">Для майстрів: менше переписок, більше роботи</h2>
-					<p style="margin-top: 16px" data-i="prot">
-						Створіть профіль, додайте послуги та графік. Клієнти записуються самі, а ви бачите
-						весь свій день.
+					<h2 data-i="pro">Ви працюєте, записи приходять самі</h2>
+					<p data-i="prot">
+						Додайте послуги й графік один раз. Профіль майстра створюється прямо в застосунку.
 					</p>
-					<a class="pill" href="#download" data-i="join">Приєднатися</a>
+					<ul class="checks">
+						<li><span data-i="p1">Увесь день і дохід за нього на одному екрані</span></li>
+						<li><span data-i="p2">Підтверджуйте вручну або автоматично</span></li>
+						<li><span data-i="p3">Показуйте роботи в портфоліо та стрічці</span></li>
+						<li><span data-i="p4">Заповнюйте вільні вікна знижками</span></li>
+					</ul>
 				</div>
-				<ul>
-					<li data-i="p1">Графік і записи в одному кабінеті</li>
-					<li data-i="p2">Підтвердження записів вручну або автоматично</li>
-					<li data-i="p3">Портфоліо з вашими роботами</li>
-					<li data-i="p4">Знижки на вільний час</li>
-					<li data-i="p5">Надійність клієнтів перед візитом</li>
-				</ul>
-			</div>
-		</section>
+			</section>
 
-		<style>
-			details {
-				border-bottom: 1px solid var(--line);
-			}
-			summary {
-				cursor: pointer;
-				padding: 20px 0;
-				font-weight: 800;
-				font-size: 18px;
-			}
-			details p {
-				padding-bottom: 20px;
-				color: var(--muted);
-			}
-			.end {
-				text-align: center;
-				padding-top: 100px;
-				padding-bottom: 80px;
-			}
-			.end .stores {
-				justify-content: center;
-				margin-top: 28px;
-			}
-			.end .store {
-				text-align: left;
-			}
-			footer {
-				border-top: 1px solid var(--line);
-				padding: 28px 0;
-				font-size: 14px;
-			}
-			footer .wrap {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 20px;
-			}
-			footer a[href] {
-				color: var(--muted);
-			}
-			footer a:not([href]) {
-				display: none;
-			}
-		</style>
-		<section class="wrap" style="padding-top: 100px; max-width: 800px">
-			<h2 data-i="faq">Часті запитання</h2>
-			<details>
-				<summary data-i="q1">Як оплачувати послуги?</summary>
-				<p data-i="a1">Напряму майстру. Ціну видно до запису.</p>
-			</details>
-			<details>
-				<summary data-i="q2">Чи можна скасувати запис?</summary>
-				<p data-i="a2">
-					Так, у застосунку. Скасування менш ніж за 12 годин до візиту вважається пізнім.
-				</p>
-			</details>
-			<details>
-				<summary data-i="q3">Як стати майстром?</summary>
-				<p data-i="a3">Створіть профіль у застосунку та надішліть його на перевірку.</p>
-			</details>
-		</section>
-		<section class="wrap end" id="download">
-			<h2 data-i="end">Наступний візит уже близько</h2>
-			<div class="stores">
-				<a class="store" data-link="appStore"><small data-i="soon">Скоро в</small><b>App Store</b></a>
-				<a class="store" data-link="googlePlay"
-					><small data-i="soon">Скоро в</small><b>Google Play</b></a
-				>
-			</div>
-		</section>
+			<section class="faq wrap" id="faq">
+				<h2 data-i="faq">Коротко про головне</h2>
+				<div>
+					<details name="faq">
+						<summary data-i="q1">Як платити за послугу?</summary>
+						<p data-i="a1">Напряму майстру. Ціну ви бачите ще до запису.</p>
+					</details>
+					<details name="faq">
+						<summary data-i="q2">Чи можна скасувати запис?</summary>
+						<p data-i="a2">
+							Так, у застосунку. Скасування менш ніж за 12 годин до візиту вважається пізнім.
+						</p>
+					</details>
+					<details name="faq">
+						<summary data-i="q3">Як стати майстром?</summary>
+						<p data-i="a3">Створіть профіль у застосунку та надішліть його на перевірку.</p>
+					</details>
+					<details name="faq">
+						<summary data-i="q4">Якими мовами працює застосунок?</summary>
+						<p data-i="a4">
+							Доступно 36 мов. Спочатку вмикається мова телефона, змінити її можна в профілі.
+						</p>
+					</details>
+				</div>
+			</section>
+		</main>
+
 		<footer>
 			<div class="wrap">
-				<span class="muted" style="margin-right: auto">© 2026 Belora</span>
+				<a class="logo" href="#main"><i>B</i>Belora</a>
 				<a data-link="privacy" data-i="privacy">Політика конфіденційності</a>
 				<a data-link="terms" data-i="terms">Угода користувача</a>
 				<a data-link="deleteAccount" data-i="del">Видалення акаунта</a>
+				<span>© 2026 Belora</span>
+				<small data-i="note">На екранах — застосунок із тестовими даними.</small>
 			</div>
 		</footer>
 
+		<script src="vendor/gsap.min.js"></script>
+		<script src="vendor/ScrollTrigger.min.js"></script>
 		<script>
-			// Fill these in when the addresses exist. An empty link is shown as "coming soon" or hidden.
 			const LINKS = { appStore: '', googlePlay: '', privacy: '', terms: '', deleteAccount: '' };
-
-			// [Russian, English]; the Ukrainian text is the markup itself.
+			const LANGUAGES = { uk: ['UA', 'Українська'], ru: ['RU', 'Русский'], en: ['EN', 'English'] };
+			// Ukrainian lives in the markup; every other language is listed here as [ru, en].
 			const TEXT = {
-				get: ['Скачать', 'Download'],
-				h1a: ['Ваш мастер красоты', 'Your beauty master'],
-				h1b: ['в несколько касаний', 'a few taps away'],
+				skip: ['К содержимому', 'Skip to content'],
+				language: ['Язык', 'Language'],
+				navHow: ['Как это работает', 'How it works'],
+				navMasters: ['Мастерам', 'For masters'],
+				navFaq: ['Вопросы', 'Questions'],
+				h1a: ['Запись к мастеру', 'Book your master'],
+				h1b: ['без звонков', 'without calls'],
 				lead: [
-					'Находите мастеров в своём городе, выбирайте свободное время и записывайтесь без звонков и ожидания ответа.',
-					'Find beauty masters in your city, pick a free time and book without calls or waiting for a reply.',
+					'Мастера вашего города с ценами, фото работ и свободными часами. Выберите время и приходите.',
+					'Beauty masters in your city with prices, photos and free hours. Pick a time and come.',
 				],
 				soon: ['Скоро в', 'Coming soon to'],
 				on: ['Скачать в', 'Get it on'],
-				pick: ['Выберите время', 'Pick a time'],
-				svc: ['Маникюр с гель-лаком', 'Gel manicure'],
-				price: ['Цена известна заранее', 'Price known upfront'],
-				pay: ['Оплата напрямую мастеру', 'Pay the master directly'],
-				book: ['Записаться на 13:00', 'Book 13:00'],
-				f1: ['✓ Запись подтверждена', '✓ Booking confirmed'],
-				f2: ['Освободилось время в 14:30', '14:30 just opened up'],
-				ex: ['Экраны и имена приведены для примера.', 'Screens and names are examples.'],
-				tags: [
-					'Ногти|Ресницы|Брови|Макияж|Кожа|Волосы|Массаж',
-					'Nails|Lashes|Brows|Makeup|Skin|Hair|Massage',
-				],
-				how: ['От поиска до визита', 'From search to visit'],
-				s1: ['Найдите мастера рядом', 'Find a master nearby'],
+				how: ['Четыре касания до визита', 'Four taps to your visit'],
+				s1: ['Найдите своего мастера', 'Find your master'],
 				s1t: [
-					'Выберите город, посмотрите карту, портфолио, услуги с ценами и отзывы.',
-					'Choose a city, browse the map, portfolios, services with prices and reviews.',
+					'Выберите город и услугу. Фильтры по цене, языку мастера и расстоянию.',
+					'Choose a city and a service. Filter by price, language and distance.',
 				],
-				s2: ['Выберите свободное время', 'Pick a free time'],
+				s2: ['Посмотрите, прежде чем идти', 'Look before you go'],
 				s2t: [
-					'Видны только действительно свободные часы. Занято? Встаньте в лист ожидания.',
-					'Only truly free hours are shown. Fully booked? Join the waiting list.',
+					'Цены на каждую услугу, фото работ, отзывы после визитов и адрес.',
+					'A price for every service, photos of work, reviews after visits and the address.',
 				],
-				s3: ['Оставайтесь на связи', 'Stay in touch'],
+				s3: ['Выберите свободное время', 'Pick a free time'],
 				s3t: [
-					'Переписывайтесь с мастером в приложении, переносите или отменяйте визит.',
-					'Chat with your master, move or cancel a visit.',
+					'Показаны только действительно свободные часы. Итоговая цена видна сразу.',
+					'Only truly free hours are shown. You see the total price right away.',
 				],
-				near: ['Мастера рядом', 'Masters nearby'],
-				confirm: ['Подтвердить запись', 'Confirm booking'],
-				chat: ['Чат', 'Chat'],
-				m1: ['Можно прийти на 15 минут позже?', 'May I come 15 minutes later?'],
-				m2: ['Да, жду вас!', 'Sure, see you!'],
-				m3: ['Спасибо!', 'Thank you!'],
-				why: ['Всё важное под рукой', 'Everything that matters'],
-				t1: ['Честные отзывы', 'Honest reviews'],
-				t1t: [
-					'Отзыв оставляют после визита и отдельно оценивают качество, чистоту, пунктуальность и соответствие цены.',
-					'Reviews follow a real visit and rate quality, cleanliness, punctuality and price accuracy.',
+				s4: ['Спросите, если нужно', 'Ask if you need to'],
+				s4t: [
+					'Чат с мастером прямо в приложении, без поиска номеров и мессенджеров.',
+					'Chat with your master in the app. No hunting for numbers or messengers.',
 				],
-				t2: ['Напоминания', 'Reminders'],
-				t2t: [
-					'Уведомления за сутки и за 2 часа, об изменениях записи и о времени из листа ожидания.',
-					'Alerts a day and two hours ahead, about changes and waiting-list openings.',
-				],
-				t3: ['языков интерфейса', 'interface languages'],
-				t4: ['Избранное', 'Favorites'],
-				t4t: ['Сохраняйте мастеров и понравившиеся работы.', 'Save masters and the work you like.'],
-				t5: ['Ваши данные', 'Your data'],
-				t5t: ['Аккаунт можно удалить в любой момент.', 'Delete your account at any time.'],
-				pro: [
-					'Для мастеров: меньше переписок, больше работы',
-					'For masters: less messaging, more work',
-				],
+				cabinetAlt: ['Кабинет мастера с расписанием', 'Master schedule screen'],
+				pro: ['Вы работаете, записи приходят сами', 'You work, bookings come in'],
 				prot: [
-					'Создайте профиль, добавьте услуги и график. Клиенты записываются сами, а вы видите весь свой день.',
-					'Create a profile, add services and hours. Clients book themselves and you see your whole day.',
+					'Добавьте услуги и график один раз. Профиль мастера создаётся прямо в приложении.',
+					'Add services and hours once. Your master profile is created right in the app.',
 				],
-				join: ['Присоединиться', 'Join'],
-				p1: ['График и записи в одном кабинете', 'Schedule and bookings in one place'],
-				p2: ['Подтверждение вручную или автоматически', 'Manual or automatic confirmation'],
-				p3: ['Портфолио с вашими работами', 'A portfolio of your work'],
-				p4: ['Скидки на свободное время', 'Discounts for quiet hours'],
-				p5: ['Надёжность клиентов перед визитом', 'Client reliability before the visit'],
-				faq: ['Частые вопросы', 'Questions'],
-				q1: ['Как оплачивать услуги?', 'How do I pay?'],
+				p1: ['Весь день и доход за него на одном экране', 'Your day and its income on one screen'],
+				p2: ['Подтверждайте вручную или автоматически', 'Confirm manually or automatically'],
+				p3: ['Показывайте работы в портфолио и ленте', 'Show your work in a portfolio and feed'],
+				p4: ['Заполняйте свободные окна скидками', 'Fill quiet hours with discounts'],
+				faq: ['Коротко о главном', 'Good to know'],
+				q1: ['Как платить за услугу?', 'How do I pay?'],
 				a1: [
-					'Напрямую мастеру. Цену видно до записи.',
+					'Напрямую мастеру. Цену вы видите ещё до записи.',
 					'Directly to the master. You see the price before booking.',
 				],
 				q2: ['Можно ли отменить запись?', 'Can I cancel?'],
@@ -900,102 +1009,268 @@
 					'Создайте профиль в приложении и отправьте его на проверку.',
 					'Create a profile in the app and send it for review.',
 				],
-				end: ['Следующий визит уже близко', 'Your next visit is close'],
+				q4: ['На каких языках работает приложение?', 'Which languages does the app speak?'],
+				a4: [
+					'Доступно 36 языков. Сначала включается язык телефона, изменить его можно в профиле.',
+					'There are 36. It starts in your phone language and you can change it in the profile.',
+				],
 				privacy: ['Политика конфиденциальности', 'Privacy policy'],
 				terms: ['Пользовательское соглашение', 'Terms of use'],
 				del: ['Удаление аккаунта', 'Delete account'],
+				note: [
+					'На экранах приложение на украинском с тестовыми данными.',
+					'Screens show the app in Ukrainian with test data.',
+				],
 			};
-			const UK_TAGS = 'Нігті|Вії|Брови|Макіяж|Шкіра|Волосся|Масаж';
+			const STATEMENT = {
+				uk: 'Не треба телефонувати, чекати відповіді в дірект і гадати про ціну. Відкрили, обрали майстра та вільну годину — і все.',
+				ru: 'Не нужно звонить, ждать ответа в директе и гадать о цене. Открыли, выбрали мастера и свободный час — и всё.',
+				en: 'No calling, no waiting for a reply in your DMs, no guessing the price. Open, pick a master and a free hour. Done.',
+			};
+
+			const $ = (s) => document.querySelector(s);
 			const $$ = (s) => [...document.querySelectorAll(s)];
+			const root = document.documentElement;
+			const clamp = (n) => Math.min(1, Math.max(0, n));
+
 			for (const a of $$('[data-link]')) {
 				const url = LINKS[a.dataset.link];
 				if (!url) continue;
 				a.href = url;
-				if (a.classList.contains('store')) a.querySelector('small').dataset.i = 'on';
-			}
-			const original = new Map($$('[data-i]').map((n) => [n, n.textContent]));
-
-			function setLanguage(lang) {
-				const at = { ru: 0, en: 1 }[lang];
-				for (const [node, uk] of original) {
-					const key = node.dataset.i;
-					node.textContent = at !== undefined ? TEXT[key][at] : key === 'on' ? 'Завантажити в' : uk;
+				const label = a.querySelector('small');
+				if (label) {
+					label.dataset.i = 'on';
+					label.textContent = 'Завантажити в';
 				}
-				const tags = (at === undefined ? UK_TAGS : TEXT.tags[at]).split('|');
-				const line = tags.map((t) => `<span>${t}</span>`).join('');
-				document.getElementById('tape').innerHTML = line + line;
-				document.documentElement.lang = lang;
-				for (const b of $$('.langs button'))
-					b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
 			}
-			for (const b of $$('.langs button')) b.onclick = () => setLanguage(b.dataset.lang);
-			setLanguage('uk');
+			const original = new Map($$('[data-i]:not([data-split])').map((n) => [n, n.textContent]));
+			const ukrainian = { language: 'Мова' };
+			for (const [node, text] of original) ukrainian[node.dataset.i] = text;
+			ukrainian.cabinetAlt = 'Кабінет майстра з розкладом';
 
-			const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-			const stage = document.getElementById('stage');
-			if (!calm) {
-				addEventListener('pointermove', (e) => {
-					if (e.pointerType !== 'mouse') return;
-					stage.style.setProperty('--ry', `${(e.clientX / innerWidth - 0.6) * 24}deg`);
-					stage.style.setProperty('--rx', `${(0.5 - e.clientY / innerHeight) * 16}deg`);
-				});
+			const button = $('.lang > button');
+			const menu = $('#langs');
+			const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+			menu.innerHTML = Object.entries(LANGUAGES)
+				.map(
+					([id, [, name]]) =>
+						`<li role="none"><button type="button" role="menuitemradio" data-lang="${id}" lang="${id}">${name}${check}</button></li>`,
+				)
+				.join('');
+			const items = $$('#langs button');
+
+			function translate(lang) {
+				const at = { ru: 0, en: 1 }[lang];
+				const say = (key) => (at === undefined ? ukrainian[key] : TEXT[key][at]);
+				for (const [node] of original) node.textContent = say(node.dataset.i);
+				for (const img of $$('[data-alt]')) img.alt = say(img.dataset.alt);
+				button.setAttribute('aria-label', say('language'));
+				$('[data-split]').innerHTML = STATEMENT[lang]
+					.split(' ')
+					.map((word) => `<span>${word}</span>`)
+					.join(' ');
+				root.lang = lang;
+				$('#code').textContent = LANGUAGES[lang][0];
+				for (const item of items)
+					item.setAttribute('aria-checked', String(item.dataset.lang === lang));
 			}
-			for (const tile of $$('.tile')) {
-				tile.onpointermove = (e) => {
-					const box = tile.getBoundingClientRect();
-					tile.style.setProperty('--x', `${e.clientX - box.left}px`);
-					tile.style.setProperty('--y', `${e.clientY - box.top}px`);
+
+			function openMenu(open) {
+				menu.toggleAttribute('data-closed', !open);
+				button.setAttribute('aria-expanded', String(open));
+				if (open) setTimeout(() => items.find((i) => i.ariaChecked === 'true').focus(), 30);
+			}
+			button.onclick = () => openMenu(button.ariaExpanded !== 'true');
+			for (const item of items) {
+				item.onclick = () => {
+					translate(item.dataset.lang);
+					try {
+						localStorage.setItem('lang', item.dataset.lang);
+					} catch {}
+					openMenu(false);
+					button.focus();
+					window.ScrollTrigger?.refresh();
+					window.dispatchEvent(new Event('scroll'));
 				};
 			}
+			$('.lang').addEventListener('keydown', (e) => {
+				if (e.key === 'Escape') {
+					openMenu(false);
+					button.focus();
+				}
+				const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+				if (!step) return;
+				e.preventDefault();
+				const at = items.indexOf(document.activeElement);
+				items[(at + step + items.length) % items.length].focus();
+			});
+			$('.lang').addEventListener('focusout', (e) => {
+				if (!e.currentTarget.contains(e.relatedTarget)) openMenu(false);
+			});
+			addEventListener('pointerdown', (e) => {
+				if (!e.target.closest('.lang')) openMenu(false);
+			});
 
-			const steps = $$('.steps article');
-			const screens = $$('#pinned > div');
+			function initialLanguage() {
+				try {
+					const saved = localStorage.getItem('lang');
+					if (saved in LANGUAGES) return saved;
+				} catch {}
+				const device = navigator.languages.map((l) => l.slice(0, 2)).find((l) => l in LANGUAGES);
+				return device ?? 'en';
+			}
+			translate(initialLanguage());
+
+			for (const li of $$('.checks li')) li.insertAdjacentHTML('afterbegin', check);
+
+			const header = $('header');
+			const words = () => $$('[data-split] span');
+			let last = 0;
 			function onScroll() {
-				const max = document.documentElement.scrollHeight - innerHeight;
-				document.getElementById('progress').style.transform =
-					`scaleX(${max > 0 ? scrollY / max : 0})`;
-				const middle = innerHeight / 2;
-				const distance = steps.map((s) =>
-					Math.abs(s.getBoundingClientRect().top + s.offsetHeight / 2 - middle),
-				);
-				const active = distance.indexOf(Math.min(...distance));
-				steps.forEach((s, i) => s.classList.toggle('on', i === active));
-				screens.forEach((s, i) => s.classList.toggle('on', i === active));
+				header.classList.toggle('solid', scrollY > 10);
+				const hide = scrollY > last && scrollY > 400 && button.ariaExpanded !== 'true';
+				header.classList.toggle('away', hide);
+				last = scrollY;
+				const box = $('.statement p').getBoundingClientRect();
+				const read = clamp((innerHeight * 0.85 - box.top) / (box.height + innerHeight * 0.3));
+				const all = words();
+				all.forEach((w, i) => w.classList.toggle('lit', i < read * all.length));
 			}
 			addEventListener('scroll', onScroll, { passive: true });
+
+			const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			// Short landscape screens cannot fit a pinned phone, so they get the plain list.
+			if (window.gsap && !calm && innerHeight > 520) animate();
 			onScroll();
 
-			// Slow drifting light behind the hero; drawn small because it is blurred anyway.
-			const canvas = document.getElementById('aurora');
-			const ctx = canvas.getContext('2d');
-			const BLOBS = [
-				['#7a2e5a', 0.2, 0.3, 0.45],
-				['#e8587d', 0.8, 0.2, 0.28],
-				['#5e2045', 0.6, 0.8, 0.5],
-			];
-			let visible = true;
-			new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(canvas);
-			function paint(time) {
-				if (visible) {
-					canvas.width = 240;
-					canvas.height = 160;
-					BLOBS.forEach(([color, x, y, r], i) => {
-						const t = time / 4000 + i * 2;
-						ctx.fillStyle = color;
-						ctx.beginPath();
-						ctx.arc(
-							(x + Math.sin(t) * 0.12) * 240,
-							(y + Math.cos(t * 0.8) * 0.14) * 160,
-							r * 110,
-							0,
-							Math.PI * 2,
-						);
-						ctx.fill();
+			function animate() {
+				root.classList.add('anim');
+				gsap.registerPlugin(ScrollTrigger);
+				const [left, middle, right] = $$('.fan .device');
+
+				const line = $('.mark path');
+				const length = line.getTotalLength();
+				gsap.set(line, { strokeDasharray: length, strokeDashoffset: length });
+				gsap.timeline({ defaults: { ease: 'expo.out' } })
+					.from('h1 .row > span', { yPercent: 115, duration: 1.3, stagger: 0.12 })
+					.to(line, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 0.8)
+					.from('.lead, .stores', { y: 24, opacity: 0, duration: 1, stagger: 0.12 }, 0.4)
+					.from(middle, { y: '45vh', rotationX: 35, duration: 1.6 }, 0.1)
+					.from(left, { x: 140, y: '55vh', rotation: 12, duration: 1.7 }, 0.3)
+					.from(right, { x: -140, y: '55vh', rotation: -12, duration: 1.7 }, 0.4);
+
+				const scrub = {
+					trigger: '.hero',
+					start: 'top top',
+					end: 'bottom top',
+					scrub: 0.6,
+				};
+				gsap.timeline({ scrollTrigger: scrub, defaults: { ease: 'none' } })
+					.to(middle, { yPercent: -10, scale: 1.06 }, 0)
+					.to(left, { xPercent: -28, yPercent: 8, rotationY: 28 }, 0)
+					.to(right, { xPercent: 28, yPercent: -18, rotationY: -28 }, 0);
+
+				const pointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+				if (pointer) {
+					const tiltX = gsap.quickTo('.fan', 'rotationX', { duration: 0.8 });
+					const tiltY = gsap.quickTo('.fan', 'rotationY', { duration: 0.8 });
+					$('.hero').addEventListener('pointermove', (e) => {
+						tiltY((e.clientX / innerWidth - 0.5) * 12);
+						tiltX((0.5 - e.clientY / innerHeight) * 8);
+					});
+					for (const store of $$('.store')) {
+						const x = gsap.quickTo(store, 'x', { duration: 0.4 });
+						const y = gsap.quickTo(store, 'y', { duration: 0.4 });
+						store.addEventListener('pointermove', (e) => {
+							const box = store.getBoundingClientRect();
+							x((e.clientX - box.x - box.width / 2) * 0.12);
+							y((e.clientY - box.y - box.height / 2) * 0.25);
+						});
+						store.addEventListener('pointerleave', () => {
+							x(0);
+							y(0);
+						});
+					}
+				}
+
+				// The dark section grows from a rounded card to the full width.
+				gsap.fromTo(
+					'.story',
+					{ clipPath: 'inset(0% 6% 0% 6% round 48px)' },
+					{
+						clipPath: 'inset(0% 0% 0% 0% round 0px)',
+						ease: 'none',
+						scrollTrigger: { trigger: '.story', start: 'top 90%', end: 'top top', scrub: true },
+					},
+				);
+
+				const steps = $$('.steps li');
+				const screens = $$('.stage img');
+				const fills = $$('.dots i');
+				const phone = $('.stage .device');
+				function show(progress) {
+					const at = progress * (steps.length - 1);
+					const active = Math.round(at);
+					steps.forEach((s, i) => s.classList.toggle('on', i === active));
+					screens.forEach((img, i) => {
+						// Each screen wipes in during the middle of the way between two steps.
+						const shown = i === 0 ? 1 : clamp((at - (i - 1) - 0.25) * 2);
+						img.style.clipPath = `inset(${(1 - shown) * 100}% 0 0 0)`;
+					});
+					fills.forEach((f, i) =>
+						f.style.setProperty('--fill', clamp(progress * fills.length - i)),
+					);
+					const swing = Math.sin((at % 1) * Math.PI);
+					gsap.set(phone, {
+						rotationY: swing * (Math.floor(at) % 2 ? 24 : -24),
+						rotationZ: swing * (Math.floor(at) % 2 ? -3 : 3),
+						scale: 1 - swing * 0.05,
 					});
 				}
-				if (!calm) requestAnimationFrame(paint);
+				ScrollTrigger.create({
+					trigger: '.story .wrap',
+					start: 'top top',
+					end: () => `+=${innerHeight * 3}`,
+					pin: true,
+					scrub: 0.4,
+					// Never rest halfway between two screens.
+					snap: { snapTo: 1 / (steps.length - 1), duration: { min: 0.2, max: 0.6 }, delay: 0.1 },
+					animation: gsap.to(
+						{},
+						{
+							duration: 1,
+							ease: 'none',
+							onUpdate() {
+								show(this.progress());
+							},
+						},
+					),
+					invalidateOnRefresh: true,
+				});
+				show(0);
+
+				gsap.from('.masters .device', {
+					y: 120,
+					rotation: -14,
+					ease: 'none',
+					scrollTrigger: {
+						trigger: '.masters',
+						start: 'top 90%',
+						end: 'center center',
+						scrub: 0.6,
+					},
+				});
+				for (const group of ['.masters > div:last-child > *', '.faq > *']) {
+					gsap.from(group, {
+						y: 40,
+						opacity: 0,
+						duration: 0.9,
+						ease: 'expo.out',
+						stagger: 0.1,
+						scrollTrigger: { trigger: group.split(' ')[0], start: 'top 70%' },
+					});
+				}
 			}
-			requestAnimationFrame(paint);
 		</script>
 	</body>
 </html>
