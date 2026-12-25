@@ -1,0 +1,48 @@
+.stores {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.store {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 190px;
+	padding: 12px 22px 12px 18px;
+	border-radius: 16px;
+	background: var(--ink);
+	color: #fff;
+	text-decoration: none;
+	line-height: 1.2;
+}
+
+.store[href]:hover {
+	background: var(--berry);
+}
+
+.store svg {
+	width: 26px;
+	height: 26px;
+	flex: none;
+	fill: currentcolor;
+}
+
+.store small {
+	display: block;
+	font-size: 12px;
+	opacity: 0.72;
+}
+
+.store b {
+	font-size: 17px;
+	font-weight: 600;
+}
+
+@media (max-width: 860px) {
+	.store {
+		flex: 1;
+		min-width: 160px;
+		padding-inline: 14px;
+	}
+}

@@ -1,0 +1,20 @@
+.statement {
+	padding-block: clamp(56px, 9vh, 104px);
+}
+
+.statement p {
+	max-width: 1000px;
+	font-size: clamp(30px, 4.6vw, 58px);
+	line-height: 1.18;
+	font-weight: 600;
+	letter-spacing: -0.03em;
+}
+
+.word,
+.lit {
+	transition: opacity 0.25s;
+}
+
+:global(.anim) .word {
+	opacity: 0.14;
+}

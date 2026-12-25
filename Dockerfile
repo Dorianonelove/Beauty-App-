@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 COPY packages/contract/package.json packages/contract/
 COPY apps/api/package.json apps/api/
 COPY apps/mobile/package.json apps/mobile/
+COPY apps/site/package.json apps/site/
 RUN npm ci
 COPY . .
 RUN npm run build -w @beauty/api
@@ -18,6 +19,7 @@ ENV NODE_ENV=production WEB_DIR=/app/web
 COPY package.json package-lock.json ./
 COPY packages/contract/package.json packages/contract/
 COPY apps/api/package.json apps/api/
+COPY apps/site/package.json apps/site/
 RUN npm ci --omit=dev -w @beauty/api
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY apps/api/migrations apps/api/migrations

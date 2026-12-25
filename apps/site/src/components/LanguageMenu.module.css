@@ -1,0 +1,103 @@
+.menu {
+	position: relative;
+}
+
+.button {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 44px;
+	padding: 0 14px;
+	border: 1px solid var(--line);
+	border-radius: 99px;
+	background: #fff;
+	color: var(--ink);
+	cursor: pointer;
+}
+
+.flag {
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px rgb(39 16 29 / 0.14);
+}
+
+.chevron,
+.check {
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.chevron {
+	width: 14px;
+	height: 14px;
+	transition: rotate 0.25s;
+}
+
+.button[aria-expanded='true'] .chevron {
+	rotate: 180deg;
+}
+
+.list {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 8px);
+	min-width: 200px;
+	padding: 6px;
+	list-style: none;
+	background: #fff;
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	box-shadow: 0 20px 50px rgb(39 16 29 / 0.16);
+	transform-origin: top right;
+	transition:
+		opacity 0.2s,
+		scale 0.2s,
+		visibility 0.2s;
+}
+
+.list[data-open='false'] {
+	opacity: 0;
+	scale: 0.94;
+	visibility: hidden;
+}
+
+.list button {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	color: var(--ink);
+	font-size: 15px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.list button:hover,
+.list button:focus-visible {
+	background: var(--blush);
+}
+
+.list span {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.check {
+	width: 18px;
+	height: 18px;
+	opacity: 0;
+}
+
+.list [aria-checked='true'] .check {
+	opacity: 1;
+}

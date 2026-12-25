@@ -5,7 +5,9 @@ module.exports = tseslint.config(
 	{
 		ignores: [
 			'**/dist/**',
-			'apps/site/vendor/**',
+			'**/.next/**',
+			'**/out/**',
+			'**/next-env.d.ts',
 			'**/scripts/**',
 			'**/.expo/**',
 			'**/*.config.js',
@@ -36,5 +38,5 @@ module.exports = tseslint.config(
 			'@typescript-eslint/no-unsafe-argument': 'off',
 		},
 	},
-	{ files: ['apps/mobile/**'], ...reactHooks.configs.flat.recommended },
+	{ files: ['apps/mobile/**', 'apps/site/**'], ...reactHooks.configs.flat.recommended },
 );
