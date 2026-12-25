@@ -1,5 +1,8 @@
 node_modules/
 dist/
+.next/
+/apps/site/out/
+next-env.d.ts
 /apps/api/data/
 /data/
 .expo/
