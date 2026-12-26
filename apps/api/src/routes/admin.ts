@@ -66,8 +66,8 @@ export function adminRoutes(app: Server, ctx: Context, token: string): void {
 				'/queue',
 				{ config: limit, schema: { querystring: adminQueueQuery, response: { 200: adminQueue } } },
 				(req) => {
-					const { status, by, q } = req.query;
-					return getQueue(ctx, status, by && q ? { by, q } : undefined);
+					const { by, q } = req.query;
+					return getQueue(ctx, req.query, by && q ? { by, q } : undefined);
 				},
 			);
 			scope.post(

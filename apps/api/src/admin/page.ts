@@ -1,3 +1,5 @@
+import { ADMIN_PAGE_SIZE } from '@beauty/contract';
+
 const STYLE = `
 :root {
 	color-scheme: light dark;
@@ -73,7 +75,7 @@ input { min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); bord
 }
 header { position: sticky; top: 0; z-index: 1; background: var(--card);
 	border-bottom: 1px solid var(--line); }
-.bar, main { max-width: 1360px; margin: 0 auto; padding: 12px 20px; }
+.bar, main { max-width: 1480px; margin: 0 auto; padding: 12px 20px; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .bar h1 { font-size: 18px; margin-right: auto; }
 main { padding-top: 20px; padding-bottom: 80px; }
@@ -104,8 +106,18 @@ select { font: inherit; color: inherit; }
 .contact > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .contact svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 1.8;
 	stroke-linecap: round; stroke-linejoin: round; }
-.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
-article { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px; background: var(--card);
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr)); }
+/* Five in a row on a wide screen, so a page of ten is two full rows. */
+@media (min-width: 560px) { .grid { --columns: 2; } }
+@media (min-width: 840px) { .grid { --columns: 3; } }
+@media (min-width: 1080px) { .grid { --columns: 4; } }
+@media (min-width: 1280px) { .grid { --columns: 5; } }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 24px; }
+.pager button { min-width: 40px; padding: 8px 10px; }
+.pager button[aria-current='page'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pager button:disabled { opacity: 0.4; cursor: default; }
+.pager .range { width: 100%; text-align: center; font-size: 13px; }
+article { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; background: var(--card);
 	border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
 .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
@@ -142,7 +154,16 @@ h3 { font-size: 17px; }
 .photo { flex: none; width: 88px; height: 88px; min-height: 0; padding: 0; overflow: hidden; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .actions { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
-.actions button { flex: 1 1 auto; padding: 8px 10px; }
+.actions button { flex: 1 1 auto; padding: 8px 6px; }
+/* Five narrow cards: smaller details keep the name and both buttons on one line each. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+	article { padding: 12px; }
+	article h3 { font-size: 15px; }
+	article .avatar { width: 40px; height: 40px; }
+	article .head { gap: 8px; }
+	.actions { gap: 6px; }
+	.actions button { font-size: 13px; }
+}
 .empty { grid-column: 1 / -1; padding: 56px 20px; text-align: center; color: var(--muted);
 	border: 1px dashed var(--line); border-radius: 20px; }
 dialog { width: min(92vw, 420px); padding: 24px; border: 1px solid var(--line); border-radius: 20px;
@@ -205,6 +226,7 @@ export const ADMIN_HTML = `<!doctype html>
 </form>
 <div id="filter" class="filter" aria-label="Статус профілю"></div>
 <div id="content" class="grid"></div>
+<nav id="pager" class="pager" aria-label="Сторінки"></nav>
 </main>
 </div>
 <dialog id="confirm">
@@ -257,6 +279,10 @@ let data = null;
 let latest = 0;
 let fading;
 let typing;
+// Each tab remembers its own page.
+const pages = { masters: 1, documentReviews: 1 };
+const PAGE_SIZE = ${ADMIN_PAGE_SIZE};
+const totalOf = (key) => (key === 'deletions' ? data[key].total : (data[key + 'Total'] ?? data[key].length));
 const HINTS = { name: 'Введіть ім’я майстра', address: 'Введіть вулицю або номер будинку',
 	phone: 'Введіть номер телефону' };
 const languageNames = new Intl.DisplayNames(['uk'], { type: 'language' });
@@ -549,7 +575,7 @@ function draw() {
 			tab = key;
 			draw();
 		});
-		el('span', 'count', node, String(key === 'deletions' ? data[key].total : data[key].length));
+		el('span', 'count', node, String(totalOf(key)));
 	}
 	$('search').hidden = tab !== 'masters';
 	$('filter').hidden = tab !== 'masters';
@@ -562,6 +588,7 @@ function draw() {
 		});
 	}
 	$('content').replaceChildren();
+	drawPager();
 	if (tab === 'deletions') return drawDeletions(data.deletions, $('content'));
 	for (const item of data[tab]) DRAW[tab](item, $('content'));
 	if (!data[tab].length) {
@@ -570,11 +597,45 @@ function draw() {
 	}
 }
 
+/** The first and last pages, the current one and its neighbours; gaps become an ellipsis. */
+function drawPager() {
+	const pager = $('pager');
+	pager.replaceChildren();
+	const total = tab in pages ? totalOf(tab) : 0;
+	const last = Math.ceil(total / PAGE_SIZE);
+	pager.hidden = last < 2;
+	if (pager.hidden) return;
+	const current = pages[tab];
+	const go = (page, label, name) => {
+		const node = action(pager, label, () => {
+			pages[tab] = page;
+			load()
+				.then(() => scrollTo({ top: 0 }))
+				.catch(report);
+		});
+		node.setAttribute('aria-label', name);
+		node.disabled = page < 1 || page > last;
+		return node;
+	};
+	go(current - 1, '‹', 'Попередня сторінка');
+	let previous = 0;
+	for (let page = 1; page <= last; page++) {
+		if (page !== 1 && page !== last && Math.abs(page - current) > 1) continue;
+		if (page - previous > 1) el('span', 'muted', pager, '…');
+		const node = go(page, String(page), 'Сторінка ' + page);
+		if (page === current) node.setAttribute('aria-current', 'page');
+		previous = page;
+	}
+	go(current + 1, '›', 'Наступна сторінка');
+	const first = (current - 1) * PAGE_SIZE + 1;
+	el('div', 'muted range', pager, first + '–' + Math.min(current * PAGE_SIZE, total) + ' з ' + total);
+}
+
 async function load() {
 	const request = ++latest;
 	$('refresh').disabled = true;
 	try {
-		const params = new URLSearchParams({ status });
+		const params = new URLSearchParams({ status, page: pages.masters, documentsPage: pages.documentReviews });
 		if (searching()) {
 			params.set('by', $('by').value);
 			params.set('q', $('query').value.trim());
@@ -583,6 +644,16 @@ async function load() {
 		// A slower answer to an earlier choice must not replace a newer one.
 		if (request !== latest) return;
 		data = answer;
+		// The last item of the last page may have just been dealt with.
+		let moved = false;
+		for (const key in pages) {
+			const last = Math.max(1, Math.ceil(totalOf(key) / PAGE_SIZE));
+			if (pages[key] > last) {
+				pages[key] = last;
+				moved = true;
+			}
+		}
+		if (moved) return load();
 		$('login').hidden = true;
 		$('panel').hidden = false;
 		draw();
@@ -625,6 +696,7 @@ $('login').onsubmit = async (event) => {
 	}
 };
 function resetSearch() {
+	pages.masters = 1;
 	clearTimeout(typing);
 	$('search').reset();
 	$('query').disabled = true;
@@ -632,7 +704,10 @@ function resetSearch() {
 	$('clear').disabled = true;
 }
 
-const find = () => load().catch(report);
+const find = () => {
+	pages.masters = 1;
+	load().catch(report);
+};
 
 // The field opens once it is known what to look for in.
 $('by').onchange = () => {
