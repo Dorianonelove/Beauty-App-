@@ -29,13 +29,48 @@ button:disabled { opacity: 0.5; cursor: wait; }
 .danger { color: var(--danger); }
 .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
 	background: #7a2e5a; color: #ffffff; font-weight: 800; font-size: 20px; }
-.login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-.login form { width: 100%; max-width: 360px; display: grid; gap: 14px; justify-items: stretch;
-	background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px;
-	box-shadow: var(--shadow); }
-.login .logo { width: 56px; height: 56px; border-radius: 18px; font-size: 28px; }
 input { min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px;
 	background: var(--page); }
+/* Sign-in. Only transform and opacity move, so the animations stay smooth on weak machines. */
+.login { position: relative; isolation: isolate; min-height: 100vh; min-height: 100dvh; display: grid;
+	grid-template-columns: minmax(0, 400px);
+	place-content: center; padding: 20px; overflow: hidden; }
+.login::before, .login::after { content: ''; position: absolute; z-index: -1; width: 90vmax; aspect-ratio: 1;
+	border-radius: 50%; pointer-events: none; }
+.login::before { top: -45vmax; left: -35vmax;
+	background: radial-gradient(closest-side, #c2457f55, #c2457f00); animation: drift 14s ease-in-out infinite alternate; }
+.login::after { right: -35vmax; bottom: -45vmax;
+	background: radial-gradient(closest-side, #7a2e5a66, #7a2e5a00); animation: drift 18s ease-in-out infinite alternate-reverse; }
+.login form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; text-align: center; padding: 36px 32px;
+	background: var(--card); border: 1px solid var(--line); border-radius: 28px;
+	box-shadow: 0 30px 70px -30px #7a2e5a66; animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.login form > * { animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.login form > :nth-child(2) { animation-delay: 80ms; }
+.login form > :nth-child(3) { animation-delay: 140ms; }
+.login form > :nth-child(4) { animation-delay: 200ms; }
+.login form > :nth-child(5) { animation-delay: 260ms; }
+.login form > :nth-child(6) { animation-delay: 320ms; }
+.login .logo { justify-self: center; width: 68px; height: 68px; border-radius: 22px; font-size: 32px;
+	background: linear-gradient(135deg, #a83b72, #5b1f43); box-shadow: 0 14px 30px -10px #7a2e5a99; }
+.login h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
+.login .primary { min-height: 50px; border: 0; border-radius: 14px; font-size: 16px;
+	transition: transform 0.2s, opacity 0.2s; }
+.login .primary:hover:enabled { transform: translateY(-2px); }
+.login .primary:active:enabled { transform: none; }
+.field { display: flex; align-items: center; gap: 4px; padding-right: 4px; border: 1px solid var(--line);
+	border-radius: 14px; background: var(--page); }
+.field:focus-within { border-color: var(--accent); outline: 3px solid var(--accent); outline-offset: 2px; }
+.field input { flex: 1; width: 0; min-width: 0; min-height: 50px; border: 0; background: transparent; outline: 0; }
+.field button { min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--muted);
+	font-size: 13px; }
+.hint { font-size: 12px; }
+.login form.shake { animation: shake 0.4s; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes drift { to { transform: translate(12vmax, 8vmax) scale(1.15); } }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation: none !important; transition: none !important; }
+}
 header { position: sticky; top: 0; z-index: 1; background: var(--card);
 	border-bottom: 1px solid var(--line); }
 .bar, main { max-width: 1360px; margin: 0 auto; padding: 12px 20px; }
@@ -123,11 +158,15 @@ export const ADMIN_HTML = `<!doctype html>
 <div id="login" class="login">
 <form>
 <div class="logo">B</div>
-<h1>Адміністрування Belora</h1>
-<p class="muted">Введіть токен адміністратора з налаштувань сервера.</p>
-<input id="token" type="password" aria-label="Токен адміністратора" placeholder="Токен адміністратора"
+<h1 id="greeting">Вітаємо!</h1>
+<p class="muted">Раді бачити вас у Belora. Увійдіть, щоб переглянути нові профілі та звернення.</p>
+<div class="field">
+<input id="token" type="password" aria-label="Токен адміністратора" placeholder="Ваш токен"
 	autocomplete="current-password" required>
-<button class="primary">Увійти</button>
+<button id="reveal" type="button" aria-pressed="false">Показати</button>
+</div>
+<button id="enter" class="primary">Увійти</button>
+<p class="muted hint">Токен задано в налаштуваннях сервера.</p>
 </form>
 </div>
 <div id="panel" hidden>
@@ -454,12 +493,38 @@ async function load() {
 	}
 }
 
-$('login').onsubmit = (event) => {
+const hour = new Date().getHours();
+$('greeting').textContent = hour < 5 ? 'Доброї ночі!' : hour < 12 ? 'Доброго ранку!' : hour < 18 ? 'Добрий день!'
+	: 'Добрий вечір!';
+
+function reveal(show) {
+	$('token').type = show ? 'text' : 'password';
+	$('reveal').textContent = show ? 'Сховати' : 'Показати';
+	$('reveal').setAttribute('aria-pressed', String(show));
+}
+$('reveal').onclick = () => reveal($('token').type === 'password');
+
+$('login').onsubmit = async (event) => {
 	event.preventDefault();
+	const form = event.target;
+	const enter = $('enter');
 	token = $('token').value.trim();
-	$('token').value = '';
 	sessionStorage.setItem('adminToken', token);
-	load().catch(report);
+	form.classList.remove('shake');
+	enter.disabled = true;
+	enter.textContent = 'Входимо…';
+	try {
+		await load();
+		$('token').value = '';
+		reveal(false);
+	} catch (error) {
+		report(error);
+		form.classList.add('shake');
+		$('token').select();
+	} finally {
+		enter.disabled = false;
+		enter.textContent = 'Увійти';
+	}
 };
 $('logout').onclick = signOut;
 $('refresh').onclick = () => load().catch(report);
