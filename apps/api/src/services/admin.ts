@@ -44,10 +44,7 @@ async function listMasters(
 		documentsStatus: m.documents_status,
 		documents: documents.filter((d) => d.master_id === m.id).map((d) => d.kind),
 		services: services.filter((s) => s.master_id === m.id).map((s) => s.title),
-		photos: works
-			.filter((w) => w.master_id === m.id)
-			.slice(0, 12)
-			.map((w) => `/v1/photos/${w.photo_key}/small`),
+		photos: works.filter((w) => w.master_id === m.id).map((w) => `/v1/photos/${w.photo_key}/small`),
 	}));
 }
 
