@@ -75,4 +75,24 @@ describe('administrator', () => {
 		expect(flag.headers['content-type']).toContain('image/svg+xml');
 		expect((await app.inject({ method: 'GET', url: '/admin/flags/constructor' })).statusCode).toBe(404);
 	});
+
+	it('gives profiles ten at a time', async () => {
+		for (let i = 0; i < 12; i++) {
+			const master = await h.createMaster();
+			await h.db
+				.updateTable('masters')
+				.set({ status: 'rejected' })
+				.where('id', '=', master.id)
+				.execute();
+		}
+		const page = async (number: number) =>
+			(await admin(`/v1/admin/queue?status=rejected&page=${number}`)).json();
+		const [first, second] = [await page(1), await page(2)];
+		expect(first.mastersTotal).toBe(12);
+		expect(first.masters).toHaveLength(10);
+		expect(second.masters).toHaveLength(2);
+		const ids = [...first.masters, ...second.masters].map((m: { id: string }) => m.id);
+		expect(new Set(ids).size).toBe(12);
+		expect((await admin('/v1/admin/queue?page=0')).statusCode).toBe(400);
+	});
 });

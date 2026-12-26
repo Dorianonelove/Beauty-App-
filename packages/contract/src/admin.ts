@@ -1,11 +1,16 @@
 import { z } from 'zod';
 import { masterStatus } from './master';
 
+export const ADMIN_PAGE_SIZE = 10;
+const pageNumber = z.coerce.number().int().min(1).max(100_000).default(1);
+
 export const adminQueueQuery = z.object({
 	status: masterStatus.default('review'),
 	/** With both set, profiles of every status are searched and `status` is ignored. */
 	by: z.enum(['name', 'address', 'phone']).optional(),
 	q: z.string().trim().max(100).optional(),
+	page: pageNumber,
+	documentsPage: pageNumber,
 });
 export type AdminSearch = { by: 'name' | 'address' | 'phone'; q: string };
 
@@ -52,7 +57,9 @@ export type AdminDeletions = z.infer<typeof adminDeletions>;
 export const adminQueue = z.object({
 	deletions: adminDeletions,
 	masters: z.array(adminMaster),
+	mastersTotal: z.int(),
 	documentReviews: z.array(adminMaster),
+	documentReviewsTotal: z.int(),
 	complaints: z.array(adminComplaint),
 });
 export type AdminQueue = z.infer<typeof adminQueue>;

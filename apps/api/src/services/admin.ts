@@ -1,10 +1,11 @@
-import type {
-	AdminComplaint,
-	AdminDeletions,
-	AdminMaster,
-	AdminQueue,
-	AdminSearch,
-	MasterStatus,
+import {
+	ADMIN_PAGE_SIZE,
+	type AdminComplaint,
+	type AdminDeletions,
+	type AdminMaster,
+	type AdminQueue,
+	type AdminSearch,
+	type MasterStatus,
 } from '@beauty/contract';
 import { sql } from 'kysely';
 import type { Context } from '../context';
@@ -22,20 +23,15 @@ const contains = (part: string) => `%${part.replace(/[\\%_]/g, '\\$&')}%`;
 async function listMasters(
 	ctx: Context,
 	filter: { status?: MasterStatus; documents?: boolean; search?: AdminSearch },
-): Promise<AdminMaster[]> {
-	let query = ctx.db
-		.selectFrom('masters as m')
-		.innerJoin('cities as c', 'c.id', 'm.city_id')
-		.selectAll('m')
-		.select(['c.name as city', 'c.country_code'])
-		.orderBy('m.name')
-		.limit(200);
+	page: number,
+): Promise<{ rows: AdminMaster[]; total: number }> {
+	let query = ctx.db.selectFrom('masters as m').innerJoin('cities as c', 'c.id', 'm.city_id');
 	if (filter.status) query = query.where('m.status', '=', filter.status);
 	if (filter.documents) query = query.where('m.documents_status', '=', 'review');
 	if (filter.search?.by === 'phone') {
 		// Only digits count, and the leading zero of a local number is dropped.
 		const digits = filter.search.q.replace(/\D/g, '').replace(/^0+/, '');
-		if (!digits) return [];
+		if (!digits) return { rows: [], total: 0 };
 		query = query.where(
 			sql<boolean>`regexp_replace(m.contact_phone, '[^0-9]', '', 'g') like ${contains(digits)}`,
 		);
@@ -47,8 +43,20 @@ async function listMasters(
 			);
 		}
 	}
-	const masters = await query.execute();
-	if (masters.length === 0) return [];
+	const [{ count }, masters] = await Promise.all([
+		query.select((eb) => eb.fn.countAll<string>().as('count')).executeTakeFirstOrThrow(),
+		query
+			.selectAll('m')
+			.select(['c.name as city', 'c.country_code'])
+			// Namesakes need a fixed order, or one could show up on two pages.
+			.orderBy('m.name')
+			.orderBy('m.id')
+			.limit(ADMIN_PAGE_SIZE)
+			.offset((page - 1) * ADMIN_PAGE_SIZE)
+			.execute(),
+	]);
+	const total = Number(count);
+	if (masters.length === 0) return { rows: [], total };
 	const ids = masters.map((m) => m.id);
 	const [services, works, documents] = await Promise.all([
 		ctx.db.selectFrom('services').select(['master_id', 'title']).where('master_id', 'in', ids).execute(),
@@ -65,7 +73,7 @@ async function listMasters(
 			.where('master_id', 'in', ids)
 			.execute(),
 	]);
-	return masters.map((m) => ({
+	const rows = masters.map((m) => ({
 		id: m.id,
 		name: m.name,
 		city: `${m.city}, ${m.country_code}`,
@@ -79,6 +87,7 @@ async function listMasters(
 		services: services.filter((s) => s.master_id === m.id).map((s) => s.title),
 		photos: works.filter((w) => w.master_id === m.id).map((w) => `/v1/photos/${w.photo_key}/small`),
 	}));
+	return { rows, total };
 }
 
 async function describe(
@@ -143,7 +152,7 @@ async function listDeletions(ctx: Context): Promise<AdminDeletions> {
 
 export async function getQueue(
 	ctx: Context,
-	status: MasterStatus,
+	{ status, page, documentsPage }: { status: MasterStatus; page: number; documentsPage: number },
 	search?: AdminSearch,
 ): Promise<AdminQueue> {
 	const open = await ctx.db
@@ -162,9 +171,15 @@ export async function getQueue(
 			...(await describe(ctx, c.target, c.target_id)),
 		})),
 	);
+	const [masters, documents] = await Promise.all([
+		listMasters(ctx, search ? { search } : { status }, page),
+		listMasters(ctx, { documents: true }, documentsPage),
+	]);
 	return {
-		masters: await listMasters(ctx, search ? { search } : { status }),
-		documentReviews: await listMasters(ctx, { documents: true }),
+		masters: masters.rows,
+		mastersTotal: masters.total,
+		documentReviews: documents.rows,
+		documentReviewsTotal: documents.total,
 		complaints,
 		deletions: await listDeletions(ctx),
 	};
