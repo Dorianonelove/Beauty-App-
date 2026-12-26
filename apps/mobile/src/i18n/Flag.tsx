@@ -1,7 +1,6 @@
-import type { LanguageCode } from '@beauty/contract';
+import { FLAGS, type LanguageCode } from '@beauty/contract';
 import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { FLAGS } from './flags';
 
 export function Flag({ code, size = 22 }: { code: LanguageCode; size?: number }) {
 	return (

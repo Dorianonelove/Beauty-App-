@@ -1,10 +1,27 @@
-import type { AdminComplaint, AdminDeletions, AdminMaster, AdminQueue, MasterStatus } from '@beauty/contract';
+import type {
+	AdminComplaint,
+	AdminDeletions,
+	AdminMaster,
+	AdminQueue,
+	AdminSearch,
+	MasterStatus,
+} from '@beauty/contract';
+import { sql } from 'kysely';
 import type { Context } from '../context';
 import { AppError } from '../errors';
 
+/** Letters typed without their marks still match: "hodzic" finds "Hodžić". */
+const MARKED = 'čćžšđáàâäãåéèêëíìîïóòôöõúùûüýÿñçłńśźżřěůőűğșțăё';
+const PLAIN = 'cczsdaaaaaaeeeeiiiiooooouuuuyynclnszzreuougstaе';
+
+const fold = (text: string) =>
+	Array.from(text.toLowerCase(), (letter) => PLAIN[MARKED.indexOf(letter)] ?? letter).join('');
+
+const contains = (part: string) => `%${part.replace(/[\\%_]/g, '\\$&')}%`;
+
 async function listMasters(
 	ctx: Context,
-	filter: { status?: MasterStatus; documents?: boolean },
+	filter: { status?: MasterStatus; documents?: boolean; search?: AdminSearch },
 ): Promise<AdminMaster[]> {
 	let query = ctx.db
 		.selectFrom('masters as m')
@@ -15,6 +32,21 @@ async function listMasters(
 		.limit(200);
 	if (filter.status) query = query.where('m.status', '=', filter.status);
 	if (filter.documents) query = query.where('m.documents_status', '=', 'review');
+	if (filter.search?.by === 'phone') {
+		// Only digits count, and the leading zero of a local number is dropped.
+		const digits = filter.search.q.replace(/\D/g, '').replace(/^0+/, '');
+		if (!digits) return [];
+		query = query.where(
+			sql<boolean>`regexp_replace(m.contact_phone, '[^0-9]', '', 'g') like ${contains(digits)}`,
+		);
+	} else if (filter.search) {
+		const column = sql.ref(filter.search.by === 'name' ? 'm.name' : 'm.address');
+		for (const word of filter.search.q.split(/\s+/)) {
+			query = query.where(
+				sql<boolean>`translate(lower(${column}), ${MARKED}, ${PLAIN}) like ${contains(fold(word))}`,
+			);
+		}
+	}
 	const masters = await query.execute();
 	if (masters.length === 0) return [];
 	const ids = masters.map((m) => m.id);
@@ -40,6 +72,7 @@ async function listMasters(
 		address: m.address,
 		about: m.about,
 		phone: m.contact_phone,
+		languages: m.languages,
 		status: m.status,
 		documentsStatus: m.documents_status,
 		documents: documents.filter((d) => d.master_id === m.id).map((d) => d.kind),
@@ -108,7 +141,11 @@ async function listDeletions(ctx: Context): Promise<AdminDeletions> {
 	};
 }
 
-export async function getQueue(ctx: Context, status: MasterStatus): Promise<AdminQueue> {
+export async function getQueue(
+	ctx: Context,
+	status: MasterStatus,
+	search?: AdminSearch,
+): Promise<AdminQueue> {
 	const open = await ctx.db
 		.selectFrom('complaints')
 		.selectAll()
@@ -126,7 +163,7 @@ export async function getQueue(ctx: Context, status: MasterStatus): Promise<Admi
 		})),
 	);
 	return {
-		masters: await listMasters(ctx, { status }),
+		masters: await listMasters(ctx, search ? { search } : { status }),
 		documentReviews: await listMasters(ctx, { documents: true }),
 		complaints,
 		deletions: await listDeletions(ctx),

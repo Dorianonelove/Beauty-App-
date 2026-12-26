@@ -3,6 +3,8 @@ import {
 	adminDocumentsBody,
 	adminQueue,
 	adminQueueQuery,
+	FLAGS,
+	languageCode,
 	adminResolveBody,
 	adminStatusBody,
 	documentKind,
@@ -43,6 +45,12 @@ export function adminRoutes(app: Server, ctx: Context, token: string): void {
 			.type('text/html')
 			.send(ADMIN_HTML),
 	);
+	// The same flags the app shows. The policy above allows images from this server only.
+	app.get('/admin/flags/:code', (req, res) => {
+		const code = languageCode.safeParse((req.params as { code: string }).code);
+		if (!code.success) return res.status(404).send();
+		return res.header('cache-control', 'max-age=86400').type('image/svg+xml').send(FLAGS[code.data]);
+	});
 	app.get('/admin/app.js', (_req, res) => res.type('text/javascript').send(ADMIN_SCRIPT));
 
 	void app.register(
@@ -57,7 +65,10 @@ export function adminRoutes(app: Server, ctx: Context, token: string): void {
 			scope.get(
 				'/queue',
 				{ config: limit, schema: { querystring: adminQueueQuery, response: { 200: adminQueue } } },
-				(req) => getQueue(ctx, req.query.status),
+				(req) => {
+					const { status, by, q } = req.query;
+					return getQueue(ctx, status, by && q ? { by, q } : undefined);
+				},
 			);
 			scope.post(
 				'/masters/:id/status',
