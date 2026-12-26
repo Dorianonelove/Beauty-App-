@@ -50,4 +50,29 @@ describe('administrator', () => {
 		await admin(`/v1/admin/masters/${master.id}/status`, { status: 'hidden' });
 		expect((await h.call('GET', `/masters/${master.id}`)).status).toBe(404);
 	});
+
+	it('searches profiles of every status by name, address or telephone', async () => {
+		const master = await h.createMaster();
+		await h.db
+			.updateTable('masters')
+			.set({ name: 'Zorica Šćepanović', address: 'Jadranski put 7', contact_phone: '+38267123456' })
+			.where('id', '=', master.id)
+			.execute();
+		const found = async (by: string, q: string) => {
+			const queue = (await admin(`/v1/admin/queue?${new URLSearchParams({ by, q })}`)).json();
+			return queue.masters.some((m: { id: string }) => m.id === master.id);
+		};
+		expect(await found('name', 'scepanovic zori')).toBe(true);
+		expect(await found('address', 'jadranski')).toBe(true);
+		expect(await found('phone', '067 123-456')).toBe(true);
+		expect(await found('phone', 'abc')).toBe(false);
+		expect(await found('name', '%')).toBe(false);
+		expect(await found('address', 'zorica')).toBe(false);
+	});
+
+	it('serves the flags of the languages', async () => {
+		const flag = await app.inject({ method: 'GET', url: '/admin/flags/uk' });
+		expect(flag.headers['content-type']).toContain('image/svg+xml');
+		expect((await app.inject({ method: 'GET', url: '/admin/flags/constructor' })).statusCode).toBe(404);
+	});
 });

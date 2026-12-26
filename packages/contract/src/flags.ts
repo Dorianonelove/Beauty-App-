@@ -1,4 +1,4 @@
-import type { LanguageCode } from '@beauty/contract';
+import type { LanguageCode } from './common';
 
 /* prettier-ignore */
 /** circle-flags (c) HatScripts, MIT licence. */

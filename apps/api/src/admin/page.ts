@@ -86,6 +86,24 @@ nav button[aria-pressed='true'] { background: var(--accent); border-color: var(-
 .filter button[aria-pressed='true'] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 .count { display: inline-block; min-width: 22px; margin-left: 8px; padding: 0 6px; border-radius: 11px;
 	background: var(--soft); color: var(--ink); font-size: 12px; }
+select { font: inherit; color: inherit; }
+.search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.search select, .search input { min-height: 46px; border: 1px solid var(--line); border-radius: 12px;
+	background-color: var(--card); }
+.search select { padding: 8px 12px; cursor: pointer; }
+.search input { flex: 1 1 240px; max-width: 420px; }
+.search input:disabled { opacity: 0.8; cursor: not-allowed; }
+.search button { min-height: 46px; }
+/* "Очистити" already does this. */
+.search input::-webkit-search-cancel-button { display: none; }
+@media (max-width: 600px) {
+	.search select { width: 100%; }
+	.search input { flex-basis: 0; }
+}
+.contact { display: grid; gap: 6px; }
+.contact > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.contact svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 1.8;
+	stroke-linecap: round; stroke-linejoin: round; }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
 article { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px; background: var(--card);
 	border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
@@ -119,6 +137,8 @@ h3 { font-size: 17px; }
 	text-transform: uppercase; letter-spacing: 0.05em; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 4px 10px; border-radius: 10px; background: var(--soft); font-size: 13px; }
+.language { display: inline-flex; align-items: center; gap: 7px; }
+.language img { width: 18px; height: 18px; border-radius: 50%; }
 .photo { flex: none; width: 88px; height: 88px; min-height: 0; padding: 0; overflow: hidden; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .actions { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -172,6 +192,17 @@ export const ADMIN_HTML = `<!doctype html>
 </header>
 <main>
 <nav id="tabs" aria-label="Розділи"></nav>
+<form id="search" class="search" role="search">
+<select id="by" aria-label="За чим шукати">
+<option value="" disabled selected>Оберіть тип пошуку</option>
+<option value="name">Пошук за ім’ям</option>
+<option value="address">Пошук за адресою</option>
+<option value="phone">Пошук за телефоном</option>
+</select>
+<input id="query" type="search" aria-label="Пошук майстра" placeholder="Спочатку оберіть тип пошуку"
+	maxlength="100" autocomplete="off" disabled>
+<button id="clear" type="button" disabled>Очистити</button>
+</form>
 <div id="filter" class="filter" aria-label="Статус профілю"></div>
 <div id="content" class="grid"></div>
 </main>
@@ -225,6 +256,18 @@ let status = 'review';
 let data = null;
 let latest = 0;
 let fading;
+let typing;
+const HINTS = { name: 'Введіть ім’я майстра', address: 'Введіть вулицю або номер будинку',
+	phone: 'Введіть номер телефону' };
+const languageNames = new Intl.DisplayNames(['uk'], { type: 'language' });
+// The app writes Montenegrin as "me", which is not its standard code.
+const languageName = (code) => (code === 'me' ? 'чорногорська' : languageNames.of(code));
+const ICONS = {
+	address: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+	phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+};
+
+const searching = () => ($('by').value && $('query').value.trim() ? true : false);
 
 function el(tag, className, parent, text) {
 	const node = document.createElement(tag);
@@ -256,6 +299,7 @@ async function call(path, body) {
 function signOut() {
 	token = '';
 	data = null;
+	resetSearch();
 	sessionStorage.removeItem('adminToken');
 	$('content').replaceChildren();
 	$('panel').hidden = true;
@@ -347,16 +391,43 @@ function downloads(parent, master) {
 	}
 }
 
+/** Address and telephone, a line with an icon for each. */
+function contact(box, master) {
+	const list = el('div', 'contact muted', box);
+	const rows = [['address', master.address, 'Адресу не вказано'], ['phone', master.phone, 'Телефон не вказано']];
+	for (const [kind, value, missing] of rows) {
+		const row = el('div', '', list);
+		const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		icon.setAttribute('viewBox', '0 0 24 24');
+		icon.setAttribute('role', 'img');
+		icon.setAttribute('aria-label', kind === 'address' ? 'Адреса' : 'Телефон');
+		const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+		path.setAttribute('d', ICONS[kind]);
+		icon.append(path);
+		row.append(icon);
+		el('span', 'line', row, value || missing).title = value || '';
+	}
+}
+
 /** Everything about one profile; the card only shows the beginning. */
 function showDetails(master) {
 	const full = $('full');
 	full.replaceChildren();
 	profileHead(full, master);
-	el('p', 'muted', full, [master.address, master.phone].filter(Boolean).join(' · ') || 'Адресу й телефон не вказано');
+	contact(full, master);
 	el('p', master.about ? 'text' : 'text muted', full, master.about || 'Без опису');
 	const services = part(full, 'Послуги');
 	for (const title of master.services) el('span', 'chip', services, title);
 	if (!master.services.length) el('span', 'muted', services, 'Немає');
+	const languages = part(full, 'Мови');
+	for (const code of master.languages) {
+		const chip = el('span', 'chip language', languages);
+		const flag = el('img', '', chip);
+		flag.src = '/admin/flags/' + code;
+		flag.alt = '';
+		chip.append(languageName(code));
+	}
+	if (!master.languages.length) el('span', 'muted', languages, 'Не вказано');
 	const photos = part(full, 'Фото');
 	for (const src of master.photos) photo(photos, src);
 	if (!master.photos.length) el('span', 'muted', photos, 'Немає');
@@ -402,7 +473,7 @@ function thumbnails(box, master) {
 function card(master, parent) {
 	const box = el('article', '', parent);
 	profileHead(box, master);
-	el('div', 'muted line', box, [master.address, master.phone].filter(Boolean).join(' · ') || 'Адресу не вказано');
+	contact(box, master);
 	el('p', master.about ? 'clamp' : 'clamp muted', box, master.about || 'Без опису');
 	if (master.services.length) action(box, 'Послуги · ' + master.services.length, () => showServices(master));
 	else el('div', 'muted', box, 'Послуг немає');
@@ -480,25 +551,35 @@ function draw() {
 		});
 		el('span', 'count', node, String(key === 'deletions' ? data[key].total : data[key].length));
 	}
+	$('search').hidden = tab !== 'masters';
 	$('filter').hidden = tab !== 'masters';
 	$('filter').replaceChildren();
 	for (const key in STATUSES) {
-		toggle($('filter'), STATUSES[key], key === status, () => {
+		toggle($('filter'), STATUSES[key], key === status && !searching(), () => {
 			status = key;
+			resetSearch();
 			load().catch(report);
 		});
 	}
 	$('content').replaceChildren();
 	if (tab === 'deletions') return drawDeletions(data.deletions, $('content'));
 	for (const item of data[tab]) DRAW[tab](item, $('content'));
-	if (!data[tab].length) el('div', 'empty', $('content'), 'Тут порожньо: усе опрацьовано.');
+	if (!data[tab].length) {
+		const found = tab === 'masters' && searching();
+		el('div', 'empty', $('content'), found ? 'Нікого не знайдено.' : 'Тут порожньо: усе опрацьовано.');
+	}
 }
 
 async function load() {
 	const request = ++latest;
 	$('refresh').disabled = true;
 	try {
-		const answer = await (await call('/queue?status=' + status)).json();
+		const params = new URLSearchParams({ status });
+		if (searching()) {
+			params.set('by', $('by').value);
+			params.set('q', $('query').value.trim());
+		}
+		const answer = await (await call('/queue?' + params)).json();
 		// A slower answer to an earlier choice must not replace a newer one.
 		if (request !== latest) return;
 		data = answer;
@@ -543,6 +624,40 @@ $('login').onsubmit = async (event) => {
 		enter.textContent = 'Увійти';
 	}
 };
+function resetSearch() {
+	clearTimeout(typing);
+	$('search').reset();
+	$('query').disabled = true;
+	$('query').placeholder = 'Спочатку оберіть тип пошуку';
+	$('clear').disabled = true;
+}
+
+const find = () => load().catch(report);
+
+// The field opens once it is known what to look for in.
+$('by').onchange = () => {
+	$('query').disabled = false;
+	$('query').placeholder = HINTS[$('by').value];
+	$('query').type = $('by').value === 'phone' ? 'tel' : 'search';
+	$('clear').disabled = false;
+	$('query').focus();
+	if ($('query').value.trim()) find();
+};
+// Waits for a pause in typing instead of asking the server on every letter.
+$('query').oninput = () => {
+	clearTimeout(typing);
+	typing = setTimeout(find, 300);
+};
+$('search').onsubmit = (event) => {
+	event.preventDefault();
+	clearTimeout(typing);
+	find();
+};
+$('clear').onclick = () => {
+	resetSearch();
+	find();
+};
+
 $('logout').onclick = signOut;
 $('refresh').onclick = () => load().catch(report);
 if (token) load().catch(report);

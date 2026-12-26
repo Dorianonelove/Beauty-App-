@@ -1,5 +1,6 @@
 export * from './admin';
 export * from './common';
+export * from './flags';
 export * from './auth';
 export * from './catalog';
 export * from './chat';

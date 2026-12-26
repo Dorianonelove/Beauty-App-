@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { masterStatus } from './master';
 
-export const adminQueueQuery = z.object({ status: masterStatus.default('review') });
+export const adminQueueQuery = z.object({
+	status: masterStatus.default('review'),
+	/** With both set, profiles of every status are searched and `status` is ignored. */
+	by: z.enum(['name', 'address', 'phone']).optional(),
+	q: z.string().trim().max(100).optional(),
+});
+export type AdminSearch = { by: 'name' | 'address' | 'phone'; q: string };
 
 export const adminMaster = z.object({
 	id: z.uuid(),
@@ -15,6 +21,7 @@ export const adminMaster = z.object({
 	documents: z.array(z.string()),
 	services: z.array(z.string()),
 	photos: z.array(z.string()),
+	languages: z.array(z.string()),
 });
 export type AdminMaster = z.infer<typeof adminMaster>;
 

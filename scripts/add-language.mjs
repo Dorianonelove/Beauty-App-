@@ -57,7 +57,7 @@ const files = [
 		/\r?\n\] as const;[^\n]*\r?\nexport const languageCode/,
 		`\n\t'${code}',`,
 	),
-	insert(`${i18n}/flags.ts`, /\r?\n\};/, `\n\t${code}: ${quote(svg)},`),
+	insert('packages/contract/src/flags.ts', /\r?\n\};/, `\n\t${code}: ${quote(svg)},`),
 	[languages, withImport.slice(0, end.index) + entry + withImport.slice(end.index)],
 	[target, readFileSync(`${i18n}/messages/en.json`, 'utf8')],
 ];
