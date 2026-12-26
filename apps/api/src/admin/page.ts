@@ -92,10 +92,11 @@ article { display: flex; flex-direction: column; gap: 12px; min-width: 0; paddin
 .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 	height: 3em; }
-.list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; height: 76px; align-content: start; }
 .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .thumbs .photo, .thumbs .blank { width: 100%; height: auto; aspect-ratio: 1; }
-.blank { border-radius: 12px; background: var(--soft); }
+.thumbs .more { position: relative; }
+.more::after { content: attr(data-more); position: absolute; inset: 0; display: grid; place-items: center;
+	background: #1d1319b8; color: #ffffff; font-size: 18px; font-weight: 700; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .bars { display: grid; gap: 10px; }
 .meter { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
@@ -109,15 +110,6 @@ article { display: flex; flex-direction: column; gap: 12px; min-width: 0; paddin
 h3 { font-size: 17px; }
 .muted { color: var(--muted); }
 .text { white-space: pre-wrap; }
-/* Every profile card keeps the same shape; long content scrolls inside its own block. */
-.profile > .contact { height: 3em; overflow: auto; }
-.profile > .text { height: 4.5em; overflow: auto; }
-.services { height: 66px; overflow: auto; align-content: flex-start; }
-.photos { height: 96px; flex-wrap: nowrap; overflow: auto hidden; }
-.documents { min-height: 40px; align-items: center; }
-.bars { display: grid; gap: 10px; }
-.meter { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
-.meter progress { grid-column: 1 / -1; width: 100%; height: 8px; accent-color: var(--accent); }
 .badge { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
 	background: var(--soft); }
 .published, .verified { background: var(--ok-soft); color: var(--ok); }
@@ -372,26 +364,51 @@ function showDetails(master) {
 	$('details').showModal();
 }
 
-/** Every line has a fixed height, so all cards come out the same without scrolling inside them. */
+function action(parent, label, onclick) {
+	const node = el('button', '', parent, label);
+	node.type = 'button';
+	node.onclick = onclick;
+	return node;
+}
+
+function showServices(master) {
+	const full = $('full');
+	full.replaceChildren();
+	heading(full, initials(master.name), master.name, 'Послуги: ' + master.services.length);
+	const list = el('div', 'row', full);
+	for (const title of master.services) el('span', 'chip', list, title);
+	$('details').showModal();
+}
+
+/** Four squares at most: with more photos the last one tells how many are left. */
+function thumbnails(box, master) {
+	const { photos } = master;
+	if (!photos.length) return el('div', 'muted', box, 'Фото немає');
+	const thumbs = el('div', 'thumbs', box);
+	const shown = photos.length > 4 ? 3 : photos.length;
+	for (const src of photos.slice(0, shown)) photo(thumbs, src);
+	if (photos.length === shown) return;
+	const more = action(thumbs, '', () => showDetails(master));
+	more.className = 'photo more';
+	more.dataset.more = '+' + (photos.length - shown);
+	more.setAttribute('aria-label', 'Ще фото: ' + (photos.length - shown));
+	const image = el('img', '', more);
+	image.alt = '';
+	image.loading = 'lazy';
+	image.src = photos[shown];
+}
+
+/** Long texts are cut to a fixed number of lines, so the cards stay even. */
 function card(master, parent) {
 	const box = el('article', '', parent);
 	profileHead(box, master);
 	el('div', 'muted line', box, [master.address, master.phone].filter(Boolean).join(' · ') || 'Адресу не вказано');
 	el('p', master.about ? 'clamp' : 'clamp muted', box, master.about || 'Без опису');
-	const services = el('ul', 'list', box);
-	const extra = master.services.length - 3;
-	for (const title of master.services.slice(0, extra > 0 ? 2 : 3)) el('li', 'line', services, title);
-	if (extra > 0) el('li', 'muted', services, 'Ще послуг: ' + (extra + 1));
-	if (!master.services.length) el('li', 'muted', services, 'Послуг немає');
-	const thumbs = el('div', 'thumbs', box);
-	for (let i = 0; i < 4; i++) {
-		if (master.photos[i]) photo(thumbs, master.photos[i]);
-		else el('div', 'blank', thumbs);
-	}
+	if (master.services.length) action(box, 'Послуги · ' + master.services.length, () => showServices(master));
+	else el('div', 'muted', box, 'Послуг немає');
+	thumbnails(box, master);
 	const actions = el('div', 'row actions', box);
-	const more = el('button', '', actions, 'Докладніше');
-	more.type = 'button';
-	more.onclick = () => showDetails(master);
+	action(actions, 'Докладніше', () => showDetails(master));
 	return actions;
 }
 
