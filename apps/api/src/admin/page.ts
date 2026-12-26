@@ -128,6 +128,22 @@ article { display: flex; flex-direction: column; gap: 12px; min-width: 0; paddin
 .more::after { content: attr(data-more); position: absolute; inset: 0; display: grid; place-items: center;
 	background: #1d1319b8; color: #ffffff; font-size: 18px; font-weight: 700; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Each block of a card has one height, so neighbours line up whatever they contain. */
+article .meta { flex-wrap: nowrap; overflow: hidden; }
+article .badge { white-space: nowrap; }
+article h3, article .head .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+article .none { min-height: 40px; display: flex; align-items: center; }
+/* Five narrow cards: smaller details keep the name and both buttons on one line each. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+	article { padding: 12px; }
+	article h3 { font-size: 15px; }
+	article .avatar { width: 40px; height: 40px; }
+	article .head { gap: 8px; }
+	.actions { gap: 6px; }
+	article .meta { gap: 4px; }
+	article .badge { padding: 3px 6px; font-size: 11px; }
+	.actions button { font-size: 13px; }
+}
 .bars { display: grid; gap: 10px; }
 .meter { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
 .meter progress { grid-column: 1 / -1; width: 100%; height: 8px; accent-color: var(--accent); }
@@ -155,15 +171,6 @@ h3 { font-size: 17px; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .actions { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
 .actions button { flex: 1 1 auto; padding: 8px 6px; }
-/* Five narrow cards: smaller details keep the name and both buttons on one line each. */
-@media (min-width: 1280px) and (max-width: 1439px) {
-	article { padding: 12px; }
-	article h3 { font-size: 15px; }
-	article .avatar { width: 40px; height: 40px; }
-	article .head { gap: 8px; }
-	.actions { gap: 6px; }
-	.actions button { font-size: 13px; }
-}
 .empty { grid-column: 1 / -1; padding: 56px 20px; text-align: center; color: var(--muted);
 	border: 1px dashed var(--line); border-radius: 20px; }
 dialog { width: min(92vw, 420px); padding: 24px; border: 1px solid var(--line); border-radius: 20px;
@@ -392,20 +399,26 @@ function heading(box, mark, title, subtitle) {
 	const head = el('div', 'head', box);
 	el('div', 'avatar', head, mark);
 	const names = el('div', '', head);
-	el('h3', '', names, title);
-	el('div', 'muted', names, subtitle);
+	el('h3', '', names, title).title = title;
+	el('div', 'muted', names, subtitle).title = subtitle;
 	return head;
 }
 
 const initials = (name) => name.split(' ').map((word) => word.charAt(0)).join('').slice(0, 2).toUpperCase();
 
-function profileHead(box, master) {
+// A card has room for one line of badges, so there the state of the documents is a mark.
+const DOCUMENT_MARKS = { review: '?', verified: '✓', rejected: '✕' };
+
+function profileHead(box, master, short) {
 	heading(box, initials(master.name), master.name, place(master.city));
 	const meta = el('div', 'meta', box);
 	el('span', 'badge ' + master.status, meta, BADGES[master.status] || master.status);
 	if (master.documents.length || master.documentsStatus !== 'none') {
-		el('span', 'badge ' + master.documentsStatus, meta,
-			'Документи: ' + (DOCUMENTS[master.documentsStatus] || master.documentsStatus));
+		const full = 'Документи: ' + (DOCUMENTS[master.documentsStatus] || master.documentsStatus);
+		const mark = DOCUMENT_MARKS[master.documentsStatus];
+		const badge = el('span', 'badge ' + master.documentsStatus, meta,
+			short && mark ? 'Документи ' + mark : full);
+		badge.title = full;
 	}
 }
 
@@ -498,11 +511,11 @@ function thumbnails(box, master) {
 /** Long texts are cut to a fixed number of lines, so the cards stay even. */
 function card(master, parent) {
 	const box = el('article', '', parent);
-	profileHead(box, master);
+	profileHead(box, master, true);
 	contact(box, master);
 	el('p', master.about ? 'clamp' : 'clamp muted', box, master.about || 'Без опису');
 	if (master.services.length) action(box, 'Послуги · ' + master.services.length, () => showServices(master));
-	else el('div', 'muted', box, 'Послуг немає');
+	else el('div', 'muted none', box, 'Послуг немає');
 	thumbnails(box, master);
 	const actions = el('div', 'row actions', box);
 	action(actions, 'Докладніше', () => showDetails(master));
