@@ -163,7 +163,7 @@ export const ADMIN_HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Belora — адміністрування</title>
+<title>Belora | Дашборд</title>
 <style>${STYLE}</style>
 </head>
 <body>
@@ -185,7 +185,7 @@ export const ADMIN_HTML = `<!doctype html>
 <header>
 <div class="bar">
 <div class="logo">B</div>
-<h1>Belora — адміністрування</h1>
+<h1>Belora</h1>
 <button id="refresh" type="button">Оновити</button>
 <button id="logout" type="button">Вийти</button>
 </div>
