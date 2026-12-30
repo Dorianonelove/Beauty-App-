@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMapMasters, useMaster } from '@/api/queries';
 import { CityMapView } from '@/features/CityMapView';
-import { FilterChips } from '@/features/FilterChips';
+import { FiltersSheet } from '@/features/Filters';
 import { MasterListItem } from '@/features/MasterViews';
 import { useI18n } from '@/i18n';
 import { useCity } from '@/lib/city';
@@ -23,7 +23,8 @@ export default function MapScreen() {
 	const colors = useColors();
 	const insets = useSafeAreaInsets();
 	const { city } = useCity();
-	const { category, set, query } = useFilters();
+	const { category, set, query, activeCount } = useFilters();
+	const [filtering, setFiltering] = useState(false);
 	const masters = useMapMasters(query);
 	const [selectedId, setSelectedId] = useState(params.master ?? null);
 	const items = masters.data?.items ?? NOBODY;
@@ -39,7 +40,12 @@ export default function MapScreen() {
 		<Screen fixed title={t('Карта')}>
 			<View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 10 }}>
 				<Strip gap={8}>
-					<FilterChips onlyActive />
+					<Chip
+						title={t('Фильтры')}
+						icon="filters"
+						selected={activeCount > 0}
+						onPress={() => setFiltering(true)}
+					/>
 					{[null, ...CATEGORY_CODES].map((c) => (
 						<Chip
 							key={c}
@@ -53,6 +59,7 @@ export default function MapScreen() {
 					))}
 				</Strip>
 			</View>
+			{filtering ? <FiltersSheet onClose={() => setFiltering(false)} /> : null}
 			{error ? (
 				<View style={{ padding: 16 }}>
 					<Failure error={error} onRetry={() => void masters.refetch()} />

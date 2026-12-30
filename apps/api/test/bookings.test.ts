@@ -190,6 +190,28 @@ describe('time freed at short notice', () => {
 	});
 });
 
+it('does not offer a discounted time that starts within the hour', async () => {
+	const m = await h.createMaster({ settings: { hotDiscount: true } });
+	const { token } = await h.signIn();
+	const { body } = await h.book(token, m.serviceId, at(TUE, '12:00'));
+	await h.call('POST', `/bookings/${body.id}/cancel`, token);
+	const offered = async () =>
+		((await h.call('GET', `/hot?cityId=${h.cityId}`)).body.items as any[]).filter(
+			(o) => o.master.id === m.id,
+		);
+	h.setNow(new Date(+new Date(at(TUE, '12:00')) - 30 * 60_000));
+	expect(await offered()).toEqual([]);
+	h.setNow(new Date(+new Date(at(TUE, '12:00')) - 90 * 60_000));
+	expect(await offered()).toHaveLength(1);
+	const listed = async () =>
+		(
+			(await h.call('GET', `/masters?cityId=${h.cityId}&discounted=true`)).body.items as {
+				id: string;
+			}[]
+		).map((x) => x.id);
+	expect(await listed()).toContain(m.id);
+});
+
 it('tells a waiting client when a full day gets free time', async () => {
 	const m = await h.createMaster({ schedule: [{ weekday: 2, start: '12:00', end: '13:30' }] });
 	const [a, b] = [await h.signIn(), await h.signIn()];

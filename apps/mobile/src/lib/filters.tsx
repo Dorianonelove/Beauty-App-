@@ -22,7 +22,7 @@ import type { Message } from '@/i18n';
 import { askLocation, type Point } from './location';
 
 export const FLAG_FILTERS = {
-	soon: 'Сегодня и завтра',
+	discounted: 'Только со скидкой',
 	near: 'До 1 км',
 	kidsAllowed: 'Можно с ребёнком',
 	parking: 'Парковка',
@@ -39,6 +39,9 @@ export const ANY_PRICE: PriceRange = { min: 0, max: null };
 interface Choice {
 	text: string;
 	category: CategoryCode | null;
+	/** Ready-made service titles picked in the list of all services. */
+	titles: readonly string[];
+	date: string | null;
 	flags: ReadonlySet<FlagFilter>;
 	languages: readonly LanguageCode[];
 	price: PriceRange;
@@ -47,6 +50,8 @@ interface Choice {
 const NOTHING: Choice = {
 	text: '',
 	category: null,
+	titles: [],
+	date: null,
 	flags: new Set(),
 	languages: [],
 	price: ANY_PRICE,
@@ -59,6 +64,9 @@ interface Filters extends Choice {
 	setSort: (sort: Sort) => void;
 	reset: () => void;
 	hasPrice: boolean;
+	/** How many of the choices made in the filters sheet are on. */
+	activeCount: number;
+	clearFilters: () => void;
 	point: Point | null;
 	locate: () => Promise<Point | null>;
 	locationDenied: boolean;
@@ -86,9 +94,14 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 	}
 	const [point, setPoint] = useState<Point | null>(null);
 	const [locationDenied, setLocationDenied] = useState(false);
-	const set = useCallback((change: Partial<Choice>) => setChoice((old) => ({ ...old, ...change })), []);
+	const set = useCallback(
+		(change: Partial<Choice>) =>
+			// A newly picked category replaces the services picked before it.
+			setChoice((old) => ({ ...old, ...('category' in change ? { titles: [] } : {}), ...change })),
+		[],
+	);
 	const text = useDeferredValue(choice.text.trim());
-	const { category, flags, languages, price, sort } = choice;
+	const { category, titles, date, flags, languages, price, sort } = choice;
 	const hasPrice = price.min > 0 || price.max !== null;
 
 	const query = useMemo<CatalogQuery | null>(() => {
@@ -101,7 +114,9 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 			terms: matching(text, SEARCHABLE),
 			languages: [...languages],
 			category: category ?? undefined,
-			soon: on('soon'),
+			titles: [...titles],
+			date: date ?? undefined,
+			discounted: on('discounted'),
 			kidsAllowed: on('kidsAllowed'),
 			parking: on('parking'),
 			sterileTools: on('sterileTools'),
@@ -110,7 +125,7 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 			maxDistanceKm: flags.has('near') ? 1 : undefined,
 			...point,
 		};
-	}, [cityId, text, matching, category, flags, languages, price, hasPrice, sort, point]);
+	}, [cityId, text, matching, category, titles, date, flags, languages, price, hasPrice, sort, point]);
 
 	const locate = useCallback(async () => {
 		const found = await askLocation();
@@ -127,6 +142,8 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 			...choice,
 			set,
 			hasPrice,
+			activeCount: flags.size + Number(date !== null) + Number(hasPrice) + Number(languages.length > 0),
+			clearFilters: () => set({ date: null, price: ANY_PRICE, languages: [], flags: new Set() }),
 			point,
 			locate,
 			locationDenied,
@@ -145,6 +162,6 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 				next === 'distance' ? void withPlace(() => set({ sort: next })) : set({ sort: next }),
 			reset: () => setChoice((old) => ({ ...NOTHING, sort: old.sort })),
 		};
-	}, [choice, set, hasPrice, point, locate, locationDenied, query, flags]);
+	}, [choice, set, hasPrice, point, locate, locationDenied, query, flags, date, languages]);
 	return <FiltersContext value={value}>{children}</FiltersContext>;
 }

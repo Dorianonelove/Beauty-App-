@@ -53,6 +53,12 @@ export const catalogQuery = z
 		terms: listOf(z.string().max(80), 60),
 		languages: listOf(languageCode, 40),
 		soon: flag,
+		/** Only masters with a free time on this day, in their own city. */
+		date: localDate.optional(),
+		/** Exact service titles, any of which is enough. */
+		titles: listOf(z.string().max(80), 40),
+		/** Only masters who have a discounted time right now. */
+		discounted: flag,
 		maxDistanceKm: z.coerce.number<number>().positive().max(100).optional(),
 		minPriceMinor: z.coerce.number<number>().int().min(0).optional(),
 		maxPriceMinor: z.coerce.number<number>().int().positive().optional(),
@@ -70,8 +76,9 @@ export const catalogQuery = z
 		(v) => v.lat !== undefined || (v.sort !== 'distance' && v.maxDistanceKm === undefined),
 		'distance needs lat and lng',
 	);
-export type CatalogQuery = Omit<z.input<typeof catalogQuery>, 'terms' | 'languages'> & {
+export type CatalogQuery = Omit<z.input<typeof catalogQuery>, 'terms' | 'titles' | 'languages'> & {
 	terms?: string[];
+	titles?: string[];
 	languages?: LanguageCode[];
 };
 
@@ -139,6 +146,7 @@ export type HotOffer = z.infer<typeof hotOffer>;
 export const hotQuery = z.object({
 	cityId: z.uuid(),
 	category: categoryCode.optional(),
+	titles: listOf(z.string().max(80), 40),
 	lat: z.coerce.number<number>().min(-90).max(90).optional(),
 	lng: z.coerce.number<number>().min(-180).max(180).optional(),
 });
