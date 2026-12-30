@@ -88,6 +88,9 @@ function toOffered(start: Date, zone: string, rules: Rules, hot: Set<number> | u
 	return { ...toSlot(start, zone), discountPercent: hot?.has(+start) ? rules.hotDiscountPercent : 0 };
 }
 
+/** A discounted time offered on the home screen must still be reachable. */
+const HOT_NOTICE_MS = 60 * 60_000;
+
 const horizon = (now: Date, zone: string, rules: Rules) => {
 	const today = toLocalDate(now, zone);
 	const dates = Array.from({ length: rules.bookingHorizonDays }, (_, i) => addDays(today, i));
@@ -122,11 +125,26 @@ export async function getAvailability(db: Db, input: AvailabilityInput): Promise
 	};
 }
 
+export interface Upcoming {
+	next: OfferedSlot | null;
+	hot: OfferedSlot | null;
+	/** Whether the day asked about still has a free time. */
+	freeOn: boolean;
+}
+
+interface NextSlotsInput {
+	zone: string;
+	rules: Rules;
+	now: Date;
+	viewerId?: string | undefined;
+	on?: string | undefined;
+}
+
 export async function nextSlots(
 	db: Db,
 	masters: { id: string; durationMin: number }[],
-	{ zone, rules, now, viewerId }: { zone: string; rules: Rules; now: Date; viewerId?: string | undefined },
-): Promise<Map<string, { next: OfferedSlot | null; hot: OfferedSlot | null }>> {
+	{ zone, rules, now, viewerId, on }: NextSlotsInput,
+): Promise<Map<string, Upcoming>> {
 	const ids = masters.map((m) => m.id);
 	const { dates, range } = horizon(now, zone, rules);
 	const [hours, busy, hotStarts] = await Promise.all([
@@ -134,21 +152,24 @@ export async function nextSlots(
 		loadBusy(db, ids, range, { now }),
 		loadHotStarts(db, ids, { now, zone, viewerId }),
 	]);
-	const result = new Map<string, { next: OfferedSlot | null; hot: OfferedSlot | null }>();
+	const result = new Map<string, Upcoming>();
 	for (const { id, durationMin } of masters) {
 		const own = hotStarts.get(id);
-		const found = { next: null as OfferedSlot | null, hot: null as OfferedSlot | null };
+		const found: Upcoming = { next: null, hot: null, freeOn: false };
 		result.set(id, found);
-		for (const [index, date] of dates.entries()) {
-			if (found.next && (found.hot || !own || index > 1)) break;
-			const starts = freeStarts({
+		const startsOn = (date: string) =>
+			freeStarts({
 				working: workingIntervals(date, hours.get(id)!, zone),
 				busy: busy.get(id)!,
 				durationMin,
 				stepMin: rules.slotStepMinutes,
 				now,
 			});
-			const hot = starts.find((s) => own?.has(+s));
+		if (on && dates.includes(on)) found.freeOn = startsOn(on).length > 0;
+		for (const [index, date] of dates.entries()) {
+			if (found.next && (found.hot || !own || index > 1)) break;
+			const starts = startsOn(date);
+			const hot = starts.find((s) => own?.has(+s) && +s >= +now + HOT_NOTICE_MS);
 			if (!found.next && starts[0]) found.next = toOffered(starts[0], zone, rules, own);
 			if (!found.hot && hot) found.hot = toOffered(hot, zone, rules, own);
 		}

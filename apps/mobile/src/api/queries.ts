@@ -96,11 +96,18 @@ export const useMasterCount = (query: CatalogQuery | null) =>
 export const useHotOffers = (
 	cityId: string | undefined,
 	category: CategoryCode | null,
+	titles: readonly string[],
 	point: { lat: number; lng: number } | null,
 ) =>
 	useQuery({
-		queryKey: ['calendar', 'hot', cityId, category, point],
-		queryFn: () => api.get<HotResponse>('/hot', { cityId, category: category ?? undefined, ...point }),
+		queryKey: ['calendar', 'hot', cityId, category, titles, point],
+		queryFn: () =>
+			api.get<HotResponse>('/hot', {
+				cityId,
+				category: category ?? undefined,
+				titles: [...titles],
+				...point,
+			}),
 		placeholderData: keepPreviousData,
 		enabled: cityId !== undefined,
 	});

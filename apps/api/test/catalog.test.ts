@@ -111,3 +111,19 @@ it('limits requests from one address', async () => {
 	expect(statuses).toEqual([200, 200, 429]);
 	await strict.close();
 });
+
+it('narrows the list to chosen services and to a day with free time', async () => {
+	const tuesdays = await h.createMaster({
+		schedule: [{ weekday: 2, start: '10:00', end: '19:00' }],
+		services: [{ title: 'Педикюр с покрытием' }],
+	});
+	const found = async (extra: string) =>
+		((await h.call('GET', `/masters?cityId=${h.cityId}&${extra}`)).body.items as { id: string }[]).map(
+			(x) => x.id,
+		);
+	const title = `titles=${encodeURIComponent('Педикюр с покрытием')}`;
+	expect(await found(title)).toContain(tuesdays.id);
+	expect(await found(`titles=${encodeURIComponent('Укладка')}`)).not.toContain(tuesdays.id);
+	expect(await found(`${title}&date=2026-06-02`)).toContain(tuesdays.id);
+	expect(await found(`${title}&date=2026-06-03`)).not.toContain(tuesdays.id);
+});

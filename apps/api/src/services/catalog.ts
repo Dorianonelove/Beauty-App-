@@ -21,7 +21,7 @@ import type { Db } from '../db';
 import type { ServiceRow } from '../db/types';
 import { addDays, toLocalDate } from '../domain/time';
 import { AppError } from '../errors';
-import { nextSlots } from './availability';
+import { nextSlots, type Upcoming } from './availability';
 import { loadCovers } from './photo-links';
 import { getSettings } from './settings';
 
@@ -126,13 +126,23 @@ interface CardOptions {
 	price?: { min: number; max: number } | undefined;
 	viewerId?: string | undefined;
 	from?: Point | undefined;
+	titles?: ReadonlySet<string> | undefined;
+	on?: string | undefined;
+}
+
+interface BuiltCard {
+	card: MasterCard;
+	services: ServiceRow[];
+	relevant: ServiceRow[];
+	hot: OfferedSlot | null;
+	freeOn: boolean;
 }
 
 async function buildCards(
 	ctx: Context,
 	masters: PublishedMaster[],
-	{ category, price, from, viewerId }: CardOptions = {},
-): Promise<{ card: MasterCard; services: ServiceRow[]; relevant: ServiceRow[]; hot: OfferedSlot | null }[]> {
+	{ category, price, from, viewerId, titles, on }: CardOptions = {},
+): Promise<BuiltCard[]> {
 	const { db } = ctx;
 	const ids = masters.map((m) => m.id);
 	const [services, covers, scores, { rules }] = await Promise.all([
@@ -149,6 +159,7 @@ async function buildCards(
 				.filter(
 					(s) =>
 						(!category || s.category === category) &&
+						(!titles || titles.has(s.title)) &&
 						(!price || (s.price_minor >= price.min && s.price_minor <= price.max)),
 				)
 				.sort((a, b) => a.price_minor - b.price_minor),
@@ -156,7 +167,7 @@ async function buildCards(
 	);
 	const bookable = masters.filter((m) => relevant.get(m.id)!.length > 0);
 
-	const slots = new Map<string, { next: OfferedSlot | null; hot: OfferedSlot | null }>();
+	const slots = new Map<string, Upcoming>();
 	for (const zone of new Set(bookable.map((m) => m.timezone))) {
 		const group = bookable
 			.filter((m) => m.timezone === zone)
@@ -164,7 +175,7 @@ async function buildCards(
 				id: m.id,
 				durationMin: Math.min(...relevant.get(m.id)!.map((s) => s.duration_min)),
 			}));
-		for (const [id, slot] of await nextSlots(db, group, { zone, rules, now: ctx.now(), viewerId }))
+		for (const [id, slot] of await nextSlots(db, group, { zone, rules, now: ctx.now(), viewerId, on }))
 			slots.set(id, slot);
 	}
 
@@ -177,6 +188,7 @@ async function buildCards(
 			services: own,
 			relevant: matching,
 			hot: slots.get(m.id)?.hot ?? null,
+			freeOn: slots.get(m.id)?.freeOn ?? false,
 			card: {
 				id: m.id,
 				slug: m.slug,
@@ -191,7 +203,8 @@ async function buildCards(
 				reviewCount: score?.count ?? 0,
 				distanceKm: distanceKm(from, m),
 				priceFromMinor: cheapest.price_minor,
-				matchedService: price ? { title: cheapest.title, priceMinor: cheapest.price_minor } : null,
+				matchedService:
+					price || titles ? { title: cheapest.title, priceMinor: cheapest.price_minor } : null,
 				currency: m.currency,
 				kidsAllowed: m.kids_allowed,
 				parking: m.parking,
@@ -257,10 +270,19 @@ export async function searchCatalog(
 		q.minPriceMinor === undefined && q.maxPriceMinor === undefined
 			? undefined
 			: { min: q.minPriceMinor ?? 0, max: q.maxPriceMinor ?? Infinity };
-	const options = { category: q.category, price, from: pointOf(q), viewerId };
+	const options = {
+		category: q.category,
+		price,
+		from: pointOf(q),
+		viewerId,
+		titles: q.titles?.length ? new Set(q.titles) : undefined,
+		on: q.date,
+	};
 	const priceCeilingMinor = await priceCeiling(ctx.db, q.cityId);
 	const found = (await buildCards(ctx, await query.execute(), options))
-		.filter(({ card, services }) => {
+		.filter(({ card, services, freeOn, hot }) => {
+			if (q.date && !freeOn) return false;
+			if (q.discounted && !hot) return false;
 			if (needle) {
 				const offered = [
 					...card.categories.map((c) => CATEGORY_NAMES[c]),
@@ -289,7 +311,12 @@ export async function listHotOffers(ctx: Context, q: z.output<typeof hotQuery>, 
 		.where('masters.city_id', '=', q.cityId)
 		.where('masters.hot_discount', '=', true)
 		.execute();
-	const cards = await buildCards(ctx, masters, { category: q.category, from: pointOf(q), viewerId });
+	const cards = await buildCards(ctx, masters, {
+		category: q.category,
+		titles: q.titles?.length ? new Set(q.titles) : undefined,
+		from: pointOf(q),
+		viewerId,
+	});
 	const items = cards.flatMap(({ card, relevant, hot }): HotOffer[] => {
 		if (!hot) return [];
 		const service = relevant.reduce((a, b) => (b.duration_min < a.duration_min ? b : a));
@@ -308,7 +335,14 @@ export async function listHotOffers(ctx: Context, q: z.output<typeof hotQuery>, 
 			},
 		];
 	});
-	items.sort((a, b) => a.slot.startsAt.localeCompare(b.slot.startsAt));
+	const rating = new Map(cards.map(({ card }) => [card.id, card.rating ?? 0]));
+	// Soonest first; at the same time the nearer master wins, then the better rated one.
+	items.sort(
+		(a, b) =>
+			a.slot.startsAt.localeCompare(b.slot.startsAt) ||
+			(a.master.distanceKm ?? 0) - (b.master.distanceKm ?? 0) ||
+			rating.get(b.master.id)! - rating.get(a.master.id)!,
+	);
 	return { today, items };
 }
 

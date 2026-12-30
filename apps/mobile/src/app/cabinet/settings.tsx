@@ -11,7 +11,7 @@ import { api } from '@/api/client';
 import { useConfig, useMyMaster, useSaveMaster } from '@/api/queries';
 import { CityPicker } from '@/features/CityPicker';
 import { PhoneField } from '@/features/PhoneField';
-import { LanguageChips } from '@/features/FilterChips';
+import { LanguageChips } from '@/features/Filters';
 import { useI18n } from '@/i18n';
 import { cityLabel, useCity } from '@/lib/city';
 import { askLocation } from '@/lib/location';

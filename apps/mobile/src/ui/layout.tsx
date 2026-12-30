@@ -152,8 +152,10 @@ interface SheetProps {
 	title: string;
 	onClose: () => void;
 	children: ReactNode;
+	/** Actions that stay in view while the content scrolls. */
+	footer?: ReactNode;
 }
-export function Sheet({ title, onClose, children }: SheetProps) {
+export function Sheet({ title, onClose, children, footer }: SheetProps) {
 	const { t, language } = useI18n();
 	const colors = useColors();
 	const insets = useSafeAreaInsets();
@@ -176,11 +178,16 @@ export function Sheet({ title, onClose, children }: SheetProps) {
 						<IconButton icon="close" label={t('Закрыть')} onPress={onClose} />
 					</View>
 					<ScrollView
-						contentContainerStyle={{ gap: 14, paddingBottom: 20 + insets.bottom }}
+						contentContainerStyle={{ gap: 14, paddingBottom: footer ? 14 : 20 + insets.bottom }}
 						keyboardShouldPersistTaps="handled"
 					>
 						{children}
 					</ScrollView>
+					{footer ? (
+						<View style={[styles.sheetFooter, { paddingBottom: 16 + insets.bottom }]}>
+							{footer}
+						</View>
+					) : null}
 				</View>
 			</KeyboardAvoidingView>
 		</Modal>
@@ -226,5 +233,6 @@ const styles = StyleSheet.create({
 		maxWidth: 560,
 		alignSelf: 'center',
 	},
+	sheetFooter: { flexDirection: 'row', gap: 10, paddingTop: 8 },
 	sheetHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
 });

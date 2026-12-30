@@ -58,6 +58,15 @@ const SHAPES = {
 			<Circle cx="12" cy="9.500" r="2.500" />
 		</>
 	),
+	filters: <Path d="M4 7h16M7 12h10M10 17h4" />,
+	grid: (
+		<>
+			<Rect x="4" y="4" width="6" height="6" rx="1.5" />
+			<Rect x="14" y="4" width="6" height="6" rx="1.5" />
+			<Rect x="4" y="14" width="6" height="6" rx="1.5" />
+			<Rect x="14" y="14" width="6" height="6" rx="1.5" />
+		</>
+	),
 	down: <Path d="m6 9 6 6 6-6" />,
 	up: <Path d="m6 15 6-6 6 6" />,
 	plus: <Path d="M12 5v14M5 12h14" />,
