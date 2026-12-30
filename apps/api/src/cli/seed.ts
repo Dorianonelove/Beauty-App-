@@ -23,7 +23,8 @@ if (await db.selectFrom('masters').select('id').executeTakeFirst()) {
 }
 
 const SERVICES: Record<CategoryCode, [factor: number, minutes: number][]> = {
-	nails: [[1, 90], [0.6, 50], [1.7, 150], [1.3, 100]],
+	nails: [[1, 90], [0.6, 50], [1.7, 150]],
+	pedicure: [[1, 100], [0.7, 60]],
 	lashes: [[1, 100], [1.25, 120], [0.9, 60]],
 	brows: [[1, 50], [1.4, 60], [0.6, 25]],
 	pmu: [[1, 120], [1.1, 150]],
@@ -57,7 +58,7 @@ const MASTERS: DemoMaster[] = [
 	['Ivana Nikolić', 'skin', 45, ['massage', 35], '22. novembra 14', 'ps', 'me ru uk', true, 42.28496, 18.83744],
 	['Sara Marković', 'nails', 22, ['lashes', 28], 'Rozino, Mainski put 70', 'k', 'me en', true, 42.29181, 18.84255],
 	['Jovana Bošković', 'massage', 35, null, 'Stari grad 9', 's', 'me en de fr', false, 42.27861, 18.83779],
-	['Amina Hodžić', 'nails', 30, null, 'Bečići, Jadranski put 33', 'ps', 'me ru tr', false, 42.28343, 18.86514],
+	['Amina Hodžić', 'pedicure', 30, null, 'Bečići, Jadranski put 33', 'ps', 'me ru tr', false, 42.28343, 18.86514],
 	['Nina Kovačević', 'hair', 25, null, 'Trg Sunca 2', 'k', 'me', false, 42.28800, 18.83948],
 	['Anđela Vujović', 'lashes', 30, null, 'Rozino, Prva proleterska 45', 'ks', 'me ru uk en', true, 42.29009, 18.83447],
 	['Lejla Ramović', 'makeup', 40, ['brows', 20], 'Popa Jola Zeca 16', 'kp', 'me en tr', false, 42.28923, 18.84029],

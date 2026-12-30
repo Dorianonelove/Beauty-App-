@@ -101,7 +101,6 @@
 	"Каре": "Bob",
 	"Запись": "Boeking",
 	"Перенос записи": "Afspraak verzetten",
-	"Услуга": "Behandeling",
 	"День": "Dag",
 	"Время": "Tijd",
 	"В этот день мастер не работает.": "De specialist werkt niet op deze dag.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Door u afgezegd",
 	"Выйти": "Uitloggen",
 	"Готово": "Klaar",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Standaardnamen worden automatisch vertaald, eigen namen blijven ongewijzigd.",
 	"График работы": "Werktijden",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Voor injecties en laser zijn documenten nodig. Tot ze zijn gecontroleerd, zien klanten uw profiel niet.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Het is minder dan {0} uur tot de afspraak, dus afzeggen verlaagt uw betrouwbaarheid enigszins.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Deblokkeren",
 	"Разрешите доступ к местоположению в настройках телефона.": "Sta toegang tot uw locatie toe in de telefooninstellingen.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Beschrijf wat er is gebeurd. Tijdens de beoordeling verandert uw betrouwbaarheid niet.",
-	"Своё название": "Eigen naam",
 	"Сколько длится": "Hoe lang het duurt",
 	"Слишком много попыток. Подождите немного и повторите.": "Te veel pogingen. Wacht even en probeer opnieuw.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Te veel foto’s. Verwijder oude om nieuwe toe te voegen.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Dienst of naam van de vakman",
 	"Фильтры": "Filters",
 	"Все услуги": "Alle diensten",
-	"Найти услугу": "Dienst zoeken",
 	"Когда": "Wanneer",
 	"Выбрать дату": "Kies een datum",
 	"Дополнительно": "Meer opties",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Lastminutedeals",
 	"Ещё окошки: {0}": "Meer deals: {0}",
 	"Сортировка": "Sorteren",
-	"Услуги: {0}": "Diensten: {0}"
+	"Педикюр": "Pedicure",
+	"Название": "Naam"
 }

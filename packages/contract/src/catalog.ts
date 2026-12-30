@@ -55,8 +55,6 @@ export const catalogQuery = z
 		soon: flag,
 		/** Only masters with a free time on this day, in their own city. */
 		date: localDate.optional(),
-		/** Exact service titles, any of which is enough. */
-		titles: listOf(z.string().max(80), 40),
 		/** Only masters who have a discounted time right now. */
 		discounted: flag,
 		maxDistanceKm: z.coerce.number<number>().positive().max(100).optional(),
@@ -76,9 +74,8 @@ export const catalogQuery = z
 		(v) => v.lat !== undefined || (v.sort !== 'distance' && v.maxDistanceKm === undefined),
 		'distance needs lat and lng',
 	);
-export type CatalogQuery = Omit<z.input<typeof catalogQuery>, 'terms' | 'titles' | 'languages'> & {
+export type CatalogQuery = Omit<z.input<typeof catalogQuery>, 'terms' | 'languages'> & {
 	terms?: string[];
-	titles?: string[];
 	languages?: LanguageCode[];
 };
 
@@ -146,7 +143,6 @@ export type HotOffer = z.infer<typeof hotOffer>;
 export const hotQuery = z.object({
 	cityId: z.uuid(),
 	category: categoryCode.optional(),
-	titles: listOf(z.string().max(80), 40),
 	lat: z.coerce.number<number>().min(-90).max(90).optional(),
 	lng: z.coerce.number<number>().min(-180).max(180).optional(),
 });
@@ -168,7 +164,8 @@ export const waitlistResponse = z.object({
 export type WaitlistResponse = z.infer<typeof waitlistResponse>;
 
 export const SERVICE_TITLES = {
-	nails: ['Маникюр с гель-лаком', 'Маникюр без покрытия', 'Наращивание ногтей', 'Педикюр с покрытием'],
+	nails: ['Маникюр с гель-лаком', 'Маникюр без покрытия', 'Наращивание ногтей'],
+	pedicure: ['Педикюр с покрытием'],
 	lashes: ['Классическое наращивание', 'Объём 2D', 'Ламинирование ресниц'],
 	brows: ['Коррекция и окрашивание', 'Ламинирование бровей', 'Только коррекция'],
 	pmu: ['Перманент бровей', 'Перманент губ'],

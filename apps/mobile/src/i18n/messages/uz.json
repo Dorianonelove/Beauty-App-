@@ -101,7 +101,6 @@
 	"Каре": "Kare",
 	"Запись": "Yozuv",
 	"Перенос записи": "Yozuvni ko'chirish",
-	"Услуга": "Xizmat",
 	"День": "Kun",
 	"Время": "Vaqt",
 	"В этот день мастер не работает.": "Bu kuni usta ishlamaydi.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Siz bekor qildingiz",
 	"Выйти": "Chiqish",
 	"Готово": "Tayyor",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Tayyor nomlar o'zi tarjima qilinadi, o'z nomingiz shundayligicha qoladi.",
 	"График работы": "Ish jadvali",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Inyeksiya va lazer uchun hujjatlar kerak. Tekshirilmaguncha mijozlar profilingizni ko'rmaydi.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Tashrifgacha {0} soatdan kam qoldi, shuning uchun bekor qilish ishonchliligingizni biroz pasaytiradi.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Blokdan chiqarish",
 	"Разрешите доступ к местоположению в настройках телефона.": "Telefon sozlamalarida joylashuvga ruxsat bering.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Qanday bo'lganini aytib bering. Tekshiruv paytida ishonchliligingizga ta'sir qilmaydi.",
-	"Своё название": "O'z nomim",
 	"Сколько длится": "Qancha davom etadi",
 	"Слишком много попыток. Подождите немного и повторите.": "Urinishlar juda ko'p. Biroz kutib, qaytaring.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Fotolar juda ko'p. Yangisini qo'shish uchun eskisini o'chiring.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Xizmat yoki usta ismi",
 	"Фильтры": "Filtrlar",
 	"Все услуги": "Barcha xizmatlar",
-	"Найти услугу": "Xizmat qidirish",
 	"Когда": "Qachon",
 	"Выбрать дату": "Sanani tanlash",
 	"Дополнительно": "Qoʻshimcha",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Chegirmali vaqtlar",
 	"Ещё окошки: {0}": "Yana vaqtlar: {0}",
 	"Сортировка": "Saralash",
-	"Услуги: {0}": "Xizmatlar: {0}"
+	"Педикюр": "Pedikyur",
+	"Название": "Nomi"
 }

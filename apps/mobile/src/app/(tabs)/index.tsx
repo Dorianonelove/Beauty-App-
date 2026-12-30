@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalog, useHotOffers } from '@/api/queries';
+import { CategoryTile } from '@/features/CategoryTile';
 import { FiltersSheet, ServicesSheet } from '@/features/Filters';
 import { HotBanner } from '@/features/HotOffers';
 import { MasterListItem } from '@/features/MasterViews';
@@ -11,7 +12,7 @@ import { capitalize, type Message, useI18n } from '@/i18n';
 import { cityLabel, useCity } from '@/lib/city';
 import { type Sort, useFilters } from '@/lib/filters';
 import { Badge, Button, Chip } from '@/ui/controls';
-import { Icon, type IconName } from '@/ui/Icon';
+import { Icon } from '@/ui/Icon';
 import { Box, Chips, Failure, Loading, Sheet } from '@/ui/layout';
 import { Logo } from '@/ui/Logo';
 import { Text, useTextStart } from '@/ui/Text';
@@ -24,7 +25,7 @@ const SORT_NAMES: Record<Sort, Message> = {
 };
 
 /** Categories with their own tile on the home screen; the rest are in the list of all services. */
-const TILES: readonly CategoryCode[] = ['nails', 'lashes', 'brows', 'pmu'];
+const TILES: readonly CategoryCode[] = ['nails', 'lashes', 'hair'];
 
 type OpenSheet = 'filters' | 'services' | 'sort' | null;
 
@@ -37,12 +38,12 @@ export default function CatalogScreen() {
 	const { city } = useCity();
 	const filters = useFilters();
 	const catalog = useCatalog(filters.query);
-	const hot = useHotOffers(city?.id, filters.category, filters.titles, filters.point);
+	const hot = useHotOffers(city?.id, filters.category, filters.point);
 	const [sheet, setSheet] = useState<OpenSheet>(null);
 	const close = () => setSheet(null);
 	const pages = catalog.data?.pages ?? [];
 	const today = pages[0]?.today;
-	const { category, titles, date } = filters;
+	const { category, date } = filters;
 	const otherCategory = category !== null && !TILES.includes(category) ? category : null;
 
 	const header = (
@@ -97,18 +98,20 @@ export default function CatalogScreen() {
 			</View>
 			<View style={styles.tiles}>
 				{TILES.map((code) => (
-					<Tile
+					<CategoryTile
 						key={code}
+						style={styles.tile}
 						icon={code}
 						title={t(CATEGORY_NAMES[code])}
 						selected={category === code}
 						onPress={() => filters.set({ category: category === code ? null : code })}
 					/>
 				))}
-				<Tile
+				<CategoryTile
 					icon="grid"
+					style={styles.tile}
 					title={t('Все')}
-					selected={otherCategory !== null || titles.length > 0}
+					selected={otherCategory !== null}
 					onPress={() => setSheet('services')}
 				/>
 			</View>
@@ -129,7 +132,7 @@ export default function CatalogScreen() {
 					<Icon name="down" color={colors.accent} size={16} />
 				</Pressable>
 			</View>
-			{(date && today) || otherCategory || titles.length ? (
+			{(date && today) || otherCategory ? (
 				<Chips>
 					{date && today ? (
 						<Chip
@@ -145,14 +148,6 @@ export default function CatalogScreen() {
 							trailing="close"
 							selected
 							onPress={() => filters.set({ category: null })}
-						/>
-					) : null}
-					{titles.length ? (
-						<Chip
-							title={t('Услуги: {0}', titles.length)}
-							trailing="close"
-							selected
-							onPress={() => filters.set({ titles: [] })}
 						/>
 					) : null}
 				</Chips>
@@ -224,34 +219,6 @@ export default function CatalogScreen() {
 	);
 }
 
-interface TileProps {
-	icon: IconName;
-	title: string;
-	selected: boolean;
-	onPress: () => void;
-}
-
-function Tile({ icon, title, selected, onPress }: TileProps) {
-	const colors = useColors();
-	return (
-		<Pressable
-			role="button"
-			aria-pressed={selected}
-			accessibilityState={{ selected }}
-			aria-label={title}
-			onPress={onPress}
-			style={styles.tile}
-		>
-			<View style={[styles.tileIcon, { backgroundColor: selected ? colors.button : colors.soft }]}>
-				<Icon name={icon} size={28} color={selected ? colors.onButton : colors.accent} />
-			</View>
-			<Text variant="label" numberOfLines={2} style={{ textAlign: 'center', fontSize: 12 }}>
-				{title}
-			</Text>
-		</Pressable>
-	);
-}
-
 const styles = StyleSheet.create({
 	header: { gap: 16, paddingBottom: 4 },
 	empty: { paddingTop: 14 },
@@ -270,8 +237,7 @@ const styles = StyleSheet.create({
 	filterButton: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 	filterBadge: { position: 'absolute', top: -4, end: -4 },
 	tiles: { flexDirection: 'row', gap: 4 },
-	tile: { flex: 1, alignItems: 'center', gap: 8 },
-	tileIcon: { width: 60, height: 60, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+	tile: { flex: 1 },
 	mapHolder: { position: 'absolute', start: 0, end: 0, bottom: 16, alignItems: 'center' },
 	map: {
 		flexDirection: 'row',

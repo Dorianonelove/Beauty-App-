@@ -101,7 +101,6 @@
 	"Каре": "Caschetto",
 	"Запись": "Prenotazione",
 	"Перенос записи": "Sposta appuntamento",
-	"Услуга": "Servizio",
 	"День": "Giorno",
 	"Время": "Ora",
 	"В этот день мастер не работает.": "Quel giorno il professionista non lavora.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Disdetto da Lei",
 	"Выйти": "Esci",
 	"Готово": "Fatto",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "I nomi standard si traducono automaticamente, quelli personalizzati restano invariati.",
 	"График работы": "Orari di lavoro",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Per iniezioni e laser servono documenti. Finché non sono verificati, i clienti non vedono il Suo profilo.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Mancano meno di {0} ore, quindi la disdetta ridurrà leggermente la Sua affidabilità.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Sblocca",
 	"Разрешите доступ к местоположению в настройках телефона.": "Consenta l’accesso alla posizione nelle impostazioni del telefono.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Descriva l’accaduto. Durante la verifica la Sua affidabilità non cambia.",
-	"Своё название": "Nome personalizzato",
 	"Сколько длится": "Quanto dura",
 	"Слишком много попыток. Подождите немного и повторите.": "Troppi tentativi. Attenda e riprovi.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Troppe foto. Elimini quelle vecchie per aggiungerne altre.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Servizio o nome del professionista",
 	"Фильтры": "Filtri",
 	"Все услуги": "Tutti i servizi",
-	"Найти услугу": "Cerca un servizio",
 	"Когда": "Quando",
 	"Выбрать дату": "Scegli una data",
 	"Дополнительно": "Altro",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Offerte last minute",
 	"Ещё окошки: {0}": "Altre offerte: {0}",
 	"Сортировка": "Ordina per",
-	"Услуги: {0}": "Servizi: {0}"
+	"Педикюр": "Pedicure",
+	"Название": "Nome"
 }

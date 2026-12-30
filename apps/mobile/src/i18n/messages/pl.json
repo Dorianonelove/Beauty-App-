@@ -101,7 +101,6 @@
 	"Каре": "Bob",
 	"Запись": "Rezerwacja",
 	"Перенос записи": "Zmiana terminu",
-	"Услуга": "Usługa",
 	"День": "Dzień",
 	"Время": "Godzina",
 	"В этот день мастер не работает.": "Tego dnia specjalista nie pracuje.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Odwołane przez Państwa",
 	"Выйти": "Wylogowanie",
 	"Готово": "Gotowe",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Nazwy standardowe są tłumaczone automatycznie, własne pozostają bez zmian.",
 	"График работы": "Godziny pracy",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Do iniekcji i lasera wymagane są dokumenty. Do czasu ich weryfikacji profil nie będzie widoczny dla klientów.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Do wizyty zostało mniej niż {0} godz., dlatego odwołanie nieznacznie obniży Państwa rzetelność.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Odblokuj",
 	"Разрешите доступ к местоположению в настройках телефона.": "Proszę zezwolić na dostęp do lokalizacji w ustawieniach telefonu.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Proszę opisać sytuację. Na czas weryfikacji Państwa rzetelność nie ulegnie zmianie.",
-	"Своё название": "Własna nazwa",
 	"Сколько длится": "Ile trwa",
 	"Слишком много попыток. Подождите немного и повторите.": "Zbyt wiele prób. Proszę chwilę poczekać i spróbować ponownie.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Zbyt wiele zdjęć. Proszę usunąć starsze, aby dodać nowe.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Usługa lub imię specjalisty",
 	"Фильтры": "Filtry",
 	"Все услуги": "Wszystkie usługi",
-	"Найти услугу": "Znajdź usługę",
 	"Когда": "Kiedy",
 	"Выбрать дату": "Wybierz datę",
 	"Дополнительно": "Dodatkowe",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Terminy last minute",
 	"Ещё окошки: {0}": "Więcej terminów: {0}",
 	"Сортировка": "Sortowanie",
-	"Услуги: {0}": "Usługi: {0}"
+	"Педикюр": "Pedicure",
+	"Название": "Nazwa"
 }

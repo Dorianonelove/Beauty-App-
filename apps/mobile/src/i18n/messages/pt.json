@@ -101,7 +101,6 @@
 	"Каре": "Bob",
 	"Запись": "Marcação",
 	"Перенос записи": "Alterar marcação",
-	"Услуга": "Serviço",
 	"День": "Dia",
 	"Время": "Hora",
 	"В этот день мастер не работает.": "O profissional não trabalha neste dia.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Cancelou",
 	"Выйти": "Sair",
 	"Готово": "Pronto",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Os nomes prontos são traduzidos automaticamente, o seu fica como está.",
 	"График работы": "Horário de trabalho",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Para injeções e laser são precisos documentos. Até serem verificados, os clientes não veem o seu perfil.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Faltam menos de {0} h para a visita, por isso cancelar baixa um pouco a sua fiabilidade.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Desbloquear",
 	"Разрешите доступ к местоположению в настройках телефона.": "Permita o acesso à localização nas definições do telefone.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Conte como foi. Enquanto verificamos, a sua fiabilidade não é afetada.",
-	"Своё название": "Nome próprio",
 	"Сколько длится": "Quanto demora",
 	"Слишком много попыток. Подождите немного и повторите.": "Demasiadas tentativas. Aguarde um pouco e repita.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Demasiadas fotos. Elimine as antigas para adicionar novas.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Serviço ou nome do profissional",
 	"Фильтры": "Filtros",
 	"Все услуги": "Todos os serviços",
-	"Найти услугу": "Procurar serviço",
 	"Когда": "Quando",
 	"Выбрать дату": "Escolher data",
 	"Дополнительно": "Mais opções",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Ofertas de última hora",
 	"Ещё окошки: {0}": "Mais ofertas: {0}",
 	"Сортировка": "Ordenar por",
-	"Услуги: {0}": "Serviços: {0}"
+	"Педикюр": "Pedicure",
+	"Название": "Nome"
 }

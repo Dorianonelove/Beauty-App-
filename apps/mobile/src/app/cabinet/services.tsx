@@ -5,7 +5,6 @@ import {
 	type MyMaster,
 	type Service,
 	needsDocuments,
-	SERVICE_TITLES,
 	serviceBody,
 } from '@beauty/contract';
 import { useState } from 'react';
@@ -70,9 +69,9 @@ function ServiceSheet({ service, category: suggested, onClose }: SheetProps) {
 	const { t, tr, duration } = useI18n();
 	const currency = useMyMaster().data?.currency ?? 'EUR';
 	const [category, setCategory] = useState(service?.category ?? suggested);
-	const [title, setTitle] = useState(service?.title ?? '');
-	const ready: readonly string[] = category ? SERVICE_TITLES[category] : [];
-	const [own, setOwn] = useState(service !== null && !ready.includes(service.title));
+	// A ready-made title is shown translated, and saved as it was unless the master edits it.
+	const shown = service ? tr(service.title) : '';
+	const [title, setTitle] = useState(shown);
 	const [price, setPrice] = useState(service ? String(service.priceMinor / 100) : '');
 	const [durationMin, setDuration] = useState(service?.durationMin ?? 60);
 	const save = useSaveMaster((body: object) =>
@@ -83,7 +82,7 @@ function ServiceSheet({ service, category: suggested, onClose }: SheetProps) {
 	const remove = useSaveMaster(() => api.delete<MyMaster>(`/master/services/${service!.id}`));
 	const body = serviceBody.safeParse({
 		category,
-		title,
+		title: service && title === shown ? service.title : title,
 		priceMinor: Math.round(Number(price.replace(',', '.').replace(/\s/g, '')) * 100),
 		durationMin,
 	});
@@ -97,10 +96,7 @@ function ServiceSheet({ service, category: suggested, onClose }: SheetProps) {
 						key={c}
 						title={t(CATEGORY_NAMES[c])}
 						selected={c === category}
-						onPress={() => {
-							setCategory(c);
-							if (!own && c !== category) setTitle('');
-						}}
+						onPress={() => setCategory(c)}
 					/>
 				))}
 			</Chips>
@@ -113,43 +109,7 @@ function ServiceSheet({ service, category: suggested, onClose }: SheetProps) {
 					</Text>
 				</Box>
 			) : null}
-			{category ? (
-				<>
-					<Text variant="label">{t('Услуга')}</Text>
-					<Chips>
-						{ready.map((name) => (
-							<Chip
-								key={name}
-								title={tr(name)}
-								selected={!own && name === title}
-								onPress={() => {
-									setOwn(false);
-									setTitle(name);
-								}}
-							/>
-						))}
-						<Chip
-							title={t('Своё название')}
-							selected={own}
-							onPress={() => {
-								if (!own) setTitle('');
-								setOwn(true);
-							}}
-						/>
-					</Chips>
-				</>
-			) : null}
-			{own ? (
-				<Field
-					label={t('Своё название')}
-					value={title}
-					onChangeText={setTitle}
-					maxLength={80}
-					hint={t(
-						'Стандартные названия переводятся автоматически, собственные остаются без изменений.',
-					)}
-				/>
-			) : null}
+			<Field label={t('Название')} value={title} onChangeText={setTitle} maxLength={80} />
 			<Field
 				label={`${t('Цена')}, ${currencySymbol(currency)}`}
 				value={price}

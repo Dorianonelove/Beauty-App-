@@ -126,7 +126,6 @@ interface CardOptions {
 	price?: { min: number; max: number } | undefined;
 	viewerId?: string | undefined;
 	from?: Point | undefined;
-	titles?: ReadonlySet<string> | undefined;
 	on?: string | undefined;
 }
 
@@ -141,7 +140,7 @@ interface BuiltCard {
 async function buildCards(
 	ctx: Context,
 	masters: PublishedMaster[],
-	{ category, price, from, viewerId, titles, on }: CardOptions = {},
+	{ category, price, from, viewerId, on }: CardOptions = {},
 ): Promise<BuiltCard[]> {
 	const { db } = ctx;
 	const ids = masters.map((m) => m.id);
@@ -159,7 +158,6 @@ async function buildCards(
 				.filter(
 					(s) =>
 						(!category || s.category === category) &&
-						(!titles || titles.has(s.title)) &&
 						(!price || (s.price_minor >= price.min && s.price_minor <= price.max)),
 				)
 				.sort((a, b) => a.price_minor - b.price_minor),
@@ -203,8 +201,7 @@ async function buildCards(
 				reviewCount: score?.count ?? 0,
 				distanceKm: distanceKm(from, m),
 				priceFromMinor: cheapest.price_minor,
-				matchedService:
-					price || titles ? { title: cheapest.title, priceMinor: cheapest.price_minor } : null,
+				matchedService: price ? { title: cheapest.title, priceMinor: cheapest.price_minor } : null,
 				currency: m.currency,
 				kidsAllowed: m.kids_allowed,
 				parking: m.parking,
@@ -275,7 +272,6 @@ export async function searchCatalog(
 		price,
 		from: pointOf(q),
 		viewerId,
-		titles: q.titles?.length ? new Set(q.titles) : undefined,
 		on: q.date,
 	};
 	const priceCeilingMinor = await priceCeiling(ctx.db, q.cityId);
@@ -311,12 +307,7 @@ export async function listHotOffers(ctx: Context, q: z.output<typeof hotQuery>, 
 		.where('masters.city_id', '=', q.cityId)
 		.where('masters.hot_discount', '=', true)
 		.execute();
-	const cards = await buildCards(ctx, masters, {
-		category: q.category,
-		titles: q.titles?.length ? new Set(q.titles) : undefined,
-		from: pointOf(q),
-		viewerId,
-	});
+	const cards = await buildCards(ctx, masters, { category: q.category, from: pointOf(q), viewerId });
 	const items = cards.flatMap(({ card, relevant, hot }): HotOffer[] => {
 		if (!hot) return [];
 		const service = relevant.reduce((a, b) => (b.duration_min < a.duration_min ? b : a));

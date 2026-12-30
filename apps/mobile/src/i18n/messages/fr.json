@@ -101,7 +101,6 @@
 	"Каре": "Carré",
 	"Запись": "Réservation",
 	"Перенос записи": "Déplacer le rendez-vous",
-	"Услуга": "Prestation",
 	"День": "Jour",
 	"Время": "Heure",
 	"В этот день мастер не работает.": "Le pro ne travaille pas ce jour-là.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Vous avez annulé",
 	"Выйти": "Se déconnecter",
 	"Готово": "Terminé",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Les noms tout prêts sont traduits automatiquement, le vôtre reste tel quel.",
 	"График работы": "Horaires de travail",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Pour les injections et le laser, des documents sont nécessaires. Tant qu’ils ne sont pas vérifiés, les clients ne voient pas votre profil.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Il reste moins de {0} h avant le rendez-vous, l’annulation baissera donc un peu votre fiabilité.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Débloquer",
 	"Разрешите доступ к местоположению в настройках телефона.": "Autorisez l’accès à la position dans les réglages du téléphone.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Racontez ce qui s’est passé. Pendant la vérification, votre fiabilité n’est pas affectée.",
-	"Своё название": "Nom personnalisé",
 	"Сколько длится": "Durée",
 	"Слишком много попыток. Подождите немного и повторите.": "Trop de tentatives. Attendez un peu et réessayez.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Trop de photos. Supprimez-en d’anciennes pour en ajouter.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Prestation ou nom du pro",
 	"Фильтры": "Filtres",
 	"Все услуги": "Toutes les prestations",
-	"Найти услугу": "Chercher une prestation",
 	"Когда": "Quand",
 	"Выбрать дату": "Choisir une date",
 	"Дополнительно": "Plus d’options",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Offres de dernière minute",
 	"Ещё окошки: {0}": "Autres offres : {0}",
 	"Сортировка": "Trier par",
-	"Услуги: {0}": "Prestations : {0}"
+	"Педикюр": "Pédicure",
+	"Название": "Intitulé"
 }
