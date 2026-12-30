@@ -1,14 +1,8 @@
-import {
-	CATEGORY_CODES,
-	CATEGORY_NAMES,
-	type CategoryCode,
-	LANGUAGE_CODES,
-	type LanguageCode,
-	SERVICE_TITLES,
-} from '@beauty/contract';
+import { CATEGORY_CODES, CATEGORY_NAMES, LANGUAGE_CODES, type LanguageCode } from '@beauty/contract';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useMasterCount } from '@/api/queries';
+import { CategoryTile } from '@/features/CategoryTile';
 import { addDays, capitalize, currencySymbol, languageOf, useI18n } from '@/i18n';
 import { Flag } from '@/i18n/Flag';
 import { useCity } from '@/lib/city';
@@ -125,65 +119,27 @@ function SheetActions({
 	);
 }
 
+/** Every category at a glance: one tap picks it and shows its masters. */
 export function ServicesSheet({ onClose }: SheetProps) {
-	const { t, tr, matching } = useI18n();
-	const f = useFilters();
-	const found = useMasterCount(f.query);
-	const [search, setSearch] = useState('');
-	const needle = search.trim();
-
-	const groups = CATEGORY_CODES.map((code) => {
-		const all: readonly string[] = SERVICE_TITLES[code];
-		const whole = !needle || matching(needle, [CATEGORY_NAMES[code]]).length > 0;
-		return { code, titles: whole ? all : matching(needle, all) };
-	}).filter((g) => g.titles.length > 0);
-
-	const toggle = (title: string) => {
-		const titles = f.titles.includes(title) ? f.titles.filter((x) => x !== title) : [...f.titles, title];
-		// Services from several groups may be picked, so no single category can stay selected.
-		f.set({ category: null, titles });
-	};
-	const pickCategory = (code: CategoryCode) => f.set({ category: f.category === code ? null : code });
-
+	const { t } = useI18n();
+	const { category, set } = useFilters();
 	return (
-		<Sheet
-			title={t('Все услуги')}
-			onClose={onClose}
-			footer={
-				<SheetActions
-					total={found?.total}
-					onReset={() => f.set({ category: null })}
-					onShow={onClose}
-				/>
-			}
-		>
-			<Field
-				label={t('Найти услугу')}
-				value={search}
-				onChangeText={setSearch}
-				autoCorrect={false}
-				maxLength={80}
-			/>
-			{groups.map(({ code, titles }) => (
-				<View key={code} style={styles.group}>
-					<Text variant="strong">{t(CATEGORY_NAMES[code])}</Text>
-					<Chips>
-						<Chip
-							title={t('Все')}
-							selected={f.category === code}
-							onPress={() => pickCategory(code)}
-						/>
-						{titles.map((title) => (
-							<Chip
-								key={title}
-								title={tr(title)}
-								selected={f.titles.includes(title)}
-								onPress={() => toggle(title)}
-							/>
-						))}
-					</Chips>
-				</View>
-			))}
+		<Sheet title={t('Все услуги')} onClose={onClose}>
+			<View style={styles.grid}>
+				{CATEGORY_CODES.map((code) => (
+					<CategoryTile
+						key={code}
+						icon={code}
+						title={t(CATEGORY_NAMES[code])}
+						selected={category === code}
+						onPress={() => {
+							set({ category: code });
+							onClose();
+						}}
+						style={styles.cell}
+					/>
+				))}
+			</View>
 		</Sheet>
 	);
 }
@@ -275,5 +231,6 @@ export function LanguageChips({ value, onChange, limit, onMore }: LanguageChipsP
 const styles = StyleSheet.create({
 	row: { flexDirection: 'row', gap: 12 },
 	fill: { flex: 1 },
-	group: { gap: 8 },
+	grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 },
+	cell: { width: '33.33%' },
 });

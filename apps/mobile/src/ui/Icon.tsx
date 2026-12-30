@@ -9,6 +9,15 @@ const SHAPES = {
 			<Rect x="6" y="9" width="12" height="12" rx="3" />
 		</>
 	),
+	pedicure: (
+		<>
+			<Path d="M8 9c3 0 5 2 5 5s-1 7-4 7-4-3-4-6 0-6 3-6z" />
+			<Circle cx="8" cy="4.5" r="1.7" />
+			<Circle cx="12.5" cy="5.5" r="1.3" />
+			<Circle cx="16" cy="8" r="1.2" />
+			<Circle cx="18" cy="11.5" r="1" />
+		</>
+	),
 	lashes: (
 		<Path d="M3 10c3 4 6 5 9 5s6-1 9-5M6 13.5 5 16M9 14.7l-.4 2.6M12 15v3M15 14.7l.4 2.6M18 13.5l1 2.5" />
 	),

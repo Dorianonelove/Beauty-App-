@@ -101,7 +101,6 @@
 	"Каре": "Küt kesim",
 	"Запись": "Randevu",
 	"Перенос записи": "Randevuyu ertele",
-	"Услуга": "Hizmet",
 	"День": "Gün",
 	"Время": "Saat",
 	"В этот день мастер не работает.": "Uzman bu gün çalışmıyor.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Siz iptal ettiniz",
 	"Выйти": "Çıkış yap",
 	"Готово": "Tamam",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Hazır adlar kendiliğinden çevrilir, sizinki olduğu gibi kalır.",
 	"График работы": "Çalışma saatleri",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Enjeksiyon ve lazer için belge gerekir. Belgeler incelenene kadar müşteriler profilinizi görmez.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Randevuya {0} saatten az kaldı, bu yüzden iptal güvenilirliğinizi biraz düşürür.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Engeli kaldır",
 	"Разрешите доступ к местоположению в настройках телефона.": "Telefon ayarlarından konum erişimine izin verin.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Nasıl olduğunu anlatın. Biz incelerken güvenilirliğiniz etkilenmez.",
-	"Своё название": "Kendi adınız",
 	"Сколько длится": "Ne kadar sürer",
 	"Слишком много попыток. Подождите немного и повторите.": "Çok fazla deneme. Biraz bekleyip tekrar deneyin.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Çok fazla fotoğraf. Yeni eklemek için eskileri silin.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Hizmet veya usta adı",
 	"Фильтры": "Filtreler",
 	"Все услуги": "Tüm hizmetler",
-	"Найти услугу": "Hizmet ara",
 	"Когда": "Ne zaman",
 	"Выбрать дату": "Tarih seç",
 	"Дополнительно": "Diğer",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Son dakika fırsatları",
 	"Ещё окошки: {0}": "Diğer fırsatlar: {0}",
 	"Сортировка": "Sıralama",
-	"Услуги: {0}": "Hizmetler: {0}"
+	"Педикюр": "Pedikür",
+	"Название": "Ad"
 }

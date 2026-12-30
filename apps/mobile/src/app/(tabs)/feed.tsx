@@ -11,7 +11,7 @@ import { Chip, IconButton } from '@/ui/controls';
 import { Box, Chips, Failure, Loading } from '@/ui/layout';
 import { Text } from '@/ui/Text';
 
-const MAIN: readonly CategoryCode[] = ['nails', 'lashes', 'brows', 'hair', 'makeup', 'skin'];
+const MAIN: readonly CategoryCode[] = ['nails', 'pedicure', 'lashes', 'brows', 'hair', 'makeup', 'skin'];
 
 export default function FeedScreen() {
 	const insets = useSafeAreaInsets();

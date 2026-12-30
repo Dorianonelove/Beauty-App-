@@ -135,7 +135,8 @@ const REFILL_UNTIL_DAYS = 60;
 function Refill({ items, today }: { items: ClientBooking[]; today: string }) {
 	const { t, date } = useI18n();
 	const repeat = useRepeat();
-	const isNails = (b: ClientBooking) => b.services.some((s) => s.category === 'nails');
+	const isNails = (b: ClientBooking) =>
+		b.services.some((s) => s.category === 'nails' || s.category === 'pedicure');
 	if (items.some((b) => b.isUpcoming && isNails(b))) return null;
 	const last = items
 		.filter((b) => b.status === 'completed' && isNails(b) && b.master.isAvailable)

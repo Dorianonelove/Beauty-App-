@@ -101,7 +101,6 @@
 	"Каре": "Bob",
 	"Запись": "Rezervim",
 	"Перенос записи": "Zhvendosja e rezervimit",
-	"Услуга": "Shërbimi",
 	"День": "Dita",
 	"Время": "Ora",
 	"В этот день мастер не работает.": "Mjeshtri nuk punon këtë ditë.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "E anuluat ju",
 	"Выйти": "Dil",
 	"Готово": "Gati",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Emrat e gatshëm përkthehen vetë, i juaji mbetet siç është.",
 	"График работы": "Orari i punës",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Për injeksionet dhe laserin nevojiten dokumente. Derisa të verifikohen, klientët nuk do ta shohin profilin tuaj.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Deri te vizita ka më pak se {0} orë, ndaj anulimi do ta ulë pak besueshmërinë tuaj.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Zhblloko",
 	"Разрешите доступ к местоположению в настройках телефона.": "Lejoni qasjen te vendndodhja në cilësimet e telefonit.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Tregoni si ishte. Ndërsa e shqyrtojmë, besueshmëria juaj nuk ndikohet.",
-	"Своё название": "Emër i vetin",
 	"Сколько длится": "Sa zgjat",
 	"Слишком много попыток. Подождите немного и повторите.": "Shumë përpjekje. Prisni pak dhe provoni përsëri.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Shumë foto. Fshini të vjetrat për të shtuar të reja.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Shërbimi ose emri i mjeshtrit",
 	"Фильтры": "Filtrat",
 	"Все услуги": "Të gjitha shërbimet",
-	"Найти услугу": "Gjej një shërbim",
 	"Когда": "Kur",
 	"Выбрать дату": "Zgjidh datën",
 	"Дополнительно": "Të tjera",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Oferta të minutës së fundit",
 	"Ещё окошки: {0}": "Oferta të tjera: {0}",
 	"Сортировка": "Renditja",
-	"Услуги: {0}": "Shërbime: {0}"
+	"Педикюр": "Pedikyr",
+	"Название": "Emri"
 }

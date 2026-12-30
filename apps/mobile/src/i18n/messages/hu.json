@@ -101,7 +101,6 @@
 	"Каре": "Bob",
 	"Запись": "Foglalás",
 	"Перенос записи": "Foglalás áthelyezése",
-	"Услуга": "Szolgáltatás",
 	"День": "Nap",
 	"Время": "Időpont",
 	"В этот день мастер не работает.": "Ezen a napon a szakember nem dolgozik.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Ön lemondta",
 	"Выйти": "Kilépés",
 	"Готово": "Kész",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "A kész neveket az app lefordítja, a sajátja úgy marad, ahogy van.",
 	"График работы": "Munkaidő",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Az injekciókhoz és a lézerhez dokumentumok kellenek. Amíg nem ellenőriztük őket, az ügyfelek nem látják a profilját.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Kevesebb mint {0} óra van a látogatásig, ezért a lemondás kissé csökkenti a megbízhatóságát.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Tiltás feloldása",
 	"Разрешите доступ к местоположению в настройках телефона.": "Engedélyezze a helyhozzáférést a telefon beállításaiban.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Mesélje el, mi történt. Amíg vizsgáljuk, ez nem befolyásolja a megbízhatóságát.",
-	"Своё название": "Saját név",
 	"Сколько длится": "Időtartam",
 	"Слишком много попыток. Подождите немного и повторите.": "Túl sok próbálkozás. Várjon kicsit és próbálja újra.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Túl sok fotó. Töröljön régieket, hogy újat adhasson hozzá.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Szolgáltatás vagy szakember neve",
 	"Фильтры": "Szűrők",
 	"Все услуги": "Összes szolgáltatás",
-	"Найти услугу": "Szolgáltatás keresése",
 	"Когда": "Mikor",
 	"Выбрать дату": "Dátum választása",
 	"Дополнительно": "További",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Last minute ajánlatok",
 	"Ещё окошки: {0}": "További ajánlatok: {0}",
 	"Сортировка": "Rendezés",
-	"Услуги: {0}": "Szolgáltatások: {0}"
+	"Педикюр": "Pedikűr",
+	"Название": "Megnevezés"
 }

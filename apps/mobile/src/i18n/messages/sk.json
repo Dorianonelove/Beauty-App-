@@ -101,7 +101,6 @@
 	"Каре": "Mikádo",
 	"Запись": "Objednávka",
 	"Перенос записи": "Presun termínu",
-	"Услуга": "Služba",
 	"День": "Deň",
 	"Время": "Čas",
 	"В этот день мастер не работает.": "V tento deň odborník nepracuje.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Zrušené vami",
 	"Выйти": "Odhlásiť sa",
 	"Готово": "Hotovo",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Hotové názvy sa preložia samy, váš zostane taký, aký je.",
 	"График работы": "Pracovný čas",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Na injekcie a laser sú potrebné doklady. Kým ich neoveríme, klienti váš profil neuvidia.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Do návštevy zostáva menej ako {0} h, preto zrušenie mierne zníži vašu spoľahlivosť.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Odblokovať",
 	"Разрешите доступ к местоположению в настройках телефона.": "Povoľte prístup k polohe v nastaveniach telefónu.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Povedzte, ako to bolo. Kým to preverujeme, vašu spoľahlivosť to neovplyvní.",
-	"Своё название": "Vlastný názov",
 	"Сколько длится": "Ako dlho trvá",
 	"Слишком много попыток. Подождите немного и повторите.": "Priveľa pokusov. Chvíľu počkajte a skúste znova.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Priveľa fotiek. Vymažte staré, aby ste pridali nové.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Služba alebo meno majstra",
 	"Фильтры": "Filtre",
 	"Все услуги": "Všetky služby",
-	"Найти услугу": "Nájsť službu",
 	"Когда": "Kedy",
 	"Выбрать дату": "Vybrať dátum",
 	"Дополнительно": "Ďalšie",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Termíny so zľavou",
 	"Ещё окошки: {0}": "Ďalšie termíny: {0}",
 	"Сортировка": "Zoradenie",
-	"Услуги: {0}": "Služby: {0}"
+	"Педикюр": "Pedikúra",
+	"Название": "Názov"
 }

@@ -101,7 +101,6 @@
 	"Каре": "Bob",
 	"Запись": "Pemesanan",
 	"Перенос записи": "Ubah jadwal janji",
-	"Услуга": "Layanan",
 	"День": "Hari",
 	"Время": "Jam",
 	"В этот день мастер не работает.": "Ahli libur pada hari ini.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Anda membatalkan",
 	"Выйти": "Keluar",
 	"Готово": "Selesai",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Nama siap pakai diterjemahkan otomatis, nama Anda sendiri tetap apa adanya.",
 	"График работы": "Jam kerja",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Suntik dan laser memerlukan dokumen. Sebelum diperiksa, klien tidak akan melihat profil Anda.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Kunjungan kurang dari {0} jam lagi, jadi pembatalan akan sedikit menurunkan keandalan Anda.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Buka blokir",
 	"Разрешите доступ к местоположению в настройках телефона.": "Izinkan akses lokasi di pengaturan ponsel.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Ceritakan kejadiannya. Selama kami periksa, keandalan Anda tidak terpengaruh.",
-	"Своё название": "Nama sendiri",
 	"Сколько длится": "Berapa lama",
 	"Слишком много попыток. Подождите немного и повторите.": "Terlalu banyak percobaan. Tunggu sebentar dan ulangi.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Terlalu banyak foto. Hapus yang lama untuk menambah yang baru.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Layanan atau nama ahli",
 	"Фильтры": "Filter",
 	"Все услуги": "Semua layanan",
-	"Найти услугу": "Cari layanan",
 	"Когда": "Kapan",
 	"Выбрать дату": "Pilih tanggal",
 	"Дополнительно": "Lainnya",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Promo menit terakhir",
 	"Ещё окошки: {0}": "Promo lainnya: {0}",
 	"Сортировка": "Urutkan",
-	"Услуги: {0}": "Layanan: {0}"
+	"Педикюр": "Pedikur",
+	"Название": "Nama"
 }

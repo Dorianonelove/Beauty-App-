@@ -101,7 +101,6 @@
 	"Каре": "Bob",
 	"Запись": "Termin",
 	"Перенос записи": "Termin verschieben",
-	"Услуга": "Leistung",
 	"День": "Tag",
 	"Время": "Uhrzeit",
 	"В этот день мастер не работает.": "An diesem Tag wird nicht gearbeitet.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Von Ihnen abgesagt",
 	"Выйти": "Abmelden",
 	"Готово": "Fertig",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Fertige Namen werden automatisch übersetzt, Ihr eigener bleibt, wie er ist.",
 	"График работы": "Arbeitszeiten",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Für Injektionen und Laser sind Dokumente nötig. Bis sie geprüft sind, sehen Kunden Ihr Profil nicht.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Bis zum Termin sind es weniger als {0} Std., deshalb senkt die Absage Ihre Zuverlässigkeit etwas.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Freigeben",
 	"Разрешите доступ к местоположению в настройках телефона.": "Erlauben Sie den Standortzugriff in den Telefoneinstellungen.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Erzählen Sie, wie es war. Während wir das klären, bleibt Ihre Zuverlässigkeit unverändert.",
-	"Своё название": "Eigener Name",
 	"Сколько длится": "Dauer",
 	"Слишком много попыток. Подождите немного и повторите.": "Zu viele Versuche. Warten Sie kurz und versuchen Sie es erneut.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Zu viele Fotos. Löschen Sie alte, um neue hinzuzufügen.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Leistung oder Name",
 	"Фильтры": "Filter",
 	"Все услуги": "Alle Leistungen",
-	"Найти услугу": "Leistung suchen",
 	"Когда": "Wann",
 	"Выбрать дату": "Datum wählen",
 	"Дополнительно": "Weitere Optionen",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Last-Minute-Angebote",
 	"Ещё окошки: {0}": "Weitere Angebote: {0}",
 	"Сортировка": "Sortierung",
-	"Услуги: {0}": "Leistungen: {0}"
+	"Педикюр": "Pediküre",
+	"Название": "Bezeichnung"
 }

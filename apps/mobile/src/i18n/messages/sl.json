@@ -101,7 +101,6 @@
 	"Каре": "Bob",
 	"Запись": "Rezervacija",
 	"Перенос записи": "Prestavitev termina",
-	"Услуга": "Storitev",
 	"День": "Dan",
 	"Время": "Ura",
 	"В этот день мастер не работает.": "Mojster ta dan ne dela.",
@@ -220,7 +219,6 @@
 	"Вы отменили": "Odpovedali ste vi",
 	"Выйти": "Odjava",
 	"Готово": "Končano",
-	"Стандартные названия переводятся автоматически, собственные остаются без изменений.": "Pripravljena imena se prevedejo sama, vaše ostane, kot je.",
 	"График работы": "Delovni čas",
 	"Для инъекций и лазера нужны документы. Пока их не проверят, клиенты не увидят ваш профиль.": "Za injekcije in laser so potrebni dokumenti. Dokler niso preverjeni, stranke vašega profila ne bodo videle.",
 	"До визита меньше {0} ч, поэтому отмена немного снизит вашу надёжность.": "Do termina je manj kot {0} h, zato bo odpoved malo znižala vašo zanesljivost.",
@@ -314,7 +312,6 @@
 	"Разблокировать": "Odblokiraj",
 	"Разрешите доступ к местоположению в настройках телефона.": "Dovolite dostop do lokacije v nastavitvah telefona.",
 	"Опишите ситуацию. На время рассмотрения ваша надёжность не изменится.": "Povejte, kako je bilo. Dokler preverjamo, to ne vpliva na vašo zanesljivost.",
-	"Своё название": "Lastno ime",
 	"Сколько длится": "Kako dolgo traja",
 	"Слишком много попыток. Подождите немного и повторите.": "Preveč poskusov. Malo počakajte in poskusite znova.",
 	"Слишком много фото. Удалите старые, чтобы добавить новые.": "Preveč fotografij. Izbrišite stare, da dodate nove.",
@@ -361,7 +358,6 @@
 	"Услуга или имя мастера": "Storitev ali ime mojstra",
 	"Фильтры": "Filtri",
 	"Все услуги": "Vse storitve",
-	"Найти услугу": "Poišči storitev",
 	"Когда": "Kdaj",
 	"Выбрать дату": "Izberi datum",
 	"Дополнительно": "Dodatno",
@@ -372,5 +368,6 @@
 	"Горящие окошки": "Termini s popustom",
 	"Ещё окошки: {0}": "Več terminov: {0}",
 	"Сортировка": "Razvrščanje",
-	"Услуги: {0}": "Storitve: {0}"
+	"Педикюр": "Pedikura",
+	"Название": "Naziv"
 }

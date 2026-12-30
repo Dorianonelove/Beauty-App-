@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const CATEGORY_CODES = [
 	'nails',
+	'pedicure',
 	'lashes',
 	'brows',
 	'pmu',
@@ -17,6 +18,7 @@ export const categoryCode = z.enum(CATEGORY_CODES);
 export type CategoryCode = z.infer<typeof categoryCode>;
 export const CATEGORY_NAMES = {
 	nails: 'Маникюр',
+	pedicure: 'Педикюр',
 	lashes: 'Ресницы',
 	brows: 'Брови',
 	pmu: 'Перманент',

@@ -39,8 +39,6 @@ export const ANY_PRICE: PriceRange = { min: 0, max: null };
 interface Choice {
 	text: string;
 	category: CategoryCode | null;
-	/** Ready-made service titles picked in the list of all services. */
-	titles: readonly string[];
 	date: string | null;
 	flags: ReadonlySet<FlagFilter>;
 	languages: readonly LanguageCode[];
@@ -50,7 +48,6 @@ interface Choice {
 const NOTHING: Choice = {
 	text: '',
 	category: null,
-	titles: [],
 	date: null,
 	flags: new Set(),
 	languages: [],
@@ -94,14 +91,9 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 	}
 	const [point, setPoint] = useState<Point | null>(null);
 	const [locationDenied, setLocationDenied] = useState(false);
-	const set = useCallback(
-		(change: Partial<Choice>) =>
-			// A newly picked category replaces the services picked before it.
-			setChoice((old) => ({ ...old, ...('category' in change ? { titles: [] } : {}), ...change })),
-		[],
-	);
+	const set = useCallback((change: Partial<Choice>) => setChoice((old) => ({ ...old, ...change })), []);
 	const text = useDeferredValue(choice.text.trim());
-	const { category, titles, date, flags, languages, price, sort } = choice;
+	const { category, date, flags, languages, price, sort } = choice;
 	const hasPrice = price.min > 0 || price.max !== null;
 
 	const query = useMemo<CatalogQuery | null>(() => {
@@ -114,7 +106,6 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 			terms: matching(text, SEARCHABLE),
 			languages: [...languages],
 			category: category ?? undefined,
-			titles: [...titles],
 			date: date ?? undefined,
 			discounted: on('discounted'),
 			kidsAllowed: on('kidsAllowed'),
@@ -125,7 +116,7 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 			maxDistanceKm: flags.has('near') ? 1 : undefined,
 			...point,
 		};
-	}, [cityId, text, matching, category, titles, date, flags, languages, price, hasPrice, sort, point]);
+	}, [cityId, text, matching, category, date, flags, languages, price, hasPrice, sort, point]);
 
 	const locate = useCallback(async () => {
 		const found = await askLocation();
