@@ -24,7 +24,7 @@ if (await db.selectFrom('masters').select('id').executeTakeFirst()) {
 
 const SERVICES: Record<CategoryCode, [factor: number, minutes: number][]> = {
 	nails: [[1, 90], [0.6, 50], [1.7, 150]],
-	pedicure: [[1, 100], [0.7, 60]],
+	pedicure: [[1, 100]],
 	lashes: [[1, 100], [1.25, 120], [0.9, 60]],
 	brows: [[1, 50], [1.4, 60], [0.6, 25]],
 	pmu: [[1, 120], [1.1, 150]],
